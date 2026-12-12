@@ -6,7 +6,7 @@ const S={
   pen:lsGet('pen','auto'),curve:lsGet('curve',1),minPress:lsGet('minPress',0),cursor:lsGet('cursor',true),qs:lsGet('qs',true),
   predict:lsGet('predict',true),palm:lsGet('palm',true),fingerPick:lsGet('fingerPick',true),
   cal:lsGet('cal',null),calOn:lsGet('calOn',false),vstab:lsGet('vstab',true),palmLearn:lsGet('palmLearn',true),adapt:lsGet('adapt',true),
-  magicTarget:'layer',palette:lsGet('palette',0),behind:false,memTier:lsGet('memTier','normal'),fillBg:'auto',
+  magicTarget:'layer',palette:lsGet('palette',0),behind:false,selOp:'new',lassoPoly:false,memTier:lsGet('memTier','normal'),fillBg:'auto',
   lefty:lsGet('lefty',false),uiScale:lsGet('uiScale',1),keys:lsGet('keys',{}),gest:Object.assign({tap2:'undo',tap3:'redo',dbl:'none',pinchFit:true},lsGet('gest',{}))
 };
 
@@ -101,10 +101,16 @@ function beginAction(info,e){
   P.act={type:info.type,id:info.id,tool,p0:p};
   if(tool==='brush'||tool==='eraser'){
     const L=activeLayer();if(!L.visible){toast('La capa «'+L.name+'» está oculta');P.act=null;return}
+    if(isLocked(L)){P.act=null;return}
     strokeBegin({x:p.x,y:p.y,p:pressureOf(e,0),tl:tiltOf(e)},tool==='eraser');
     P.act.still={x:info.x,y:info.y};placeCursor();
     if(Diag.on)Diag.sample(e,1);
-  }else if(tool==='lasso'){Lasso.pts=[p];Lasso.select=S.lasso==='select';V.uiDirty=true}
+  }else if(tool==='lasso'&&S.lassoPoly){
+    P.act.poly=true;Lasso.select=S.lasso==='select';
+    if(!Lasso.polyOn||!Lasso.pts){Lasso.pts=[p];Lasso.polyOn=true}
+    else{const f=toScr(Lasso.pts[0].x,Lasso.pts[0].y);if(Lasso.pts.length>=3&&Math.hypot(f.x-info.x,f.y-info.y)<22){Lasso.polyOn=false;P.act=null;lassoEnd();renderOpts();return}Lasso.pts.push(p)}
+    V.uiDirty=true;renderOpts();
+  }else if(tool==='lasso'){Lasso.polyOn=false;Lasso.pts=[p];Lasso.select=S.lasso==='select';V.uiDirty=true}
   else if(tool==='transform'){if(!Float.cur&&!Float.begin(activeLayer())){P.act=null;return}xformDown(p,info)}
   else if(tool==='picker'){P.act.picking=true;pickUpdate(info)}
 }
@@ -130,7 +136,8 @@ function onMove(e){
     strokeFlush();
     if(Diag.on)Diag.sample(e,evs.length);
     if(S.qs&&s&&!s.locked&&dist(info,a.still)>4){a.still={x:info.x,y:info.y};clearTimeout(a.qs);a.qs=setTimeout(()=>{if(P.act===a&&Stroke.live&&!Stroke.live.locked)quickShape()},650)}
-  }else if(a.tool==='lasso'&&Lasso.pts){const q=toDoc(info.x,info.y),l=Lasso.pts[Lasso.pts.length-1];if(dist(q,l)>1.5/V.s){Lasso.pts.push(q);V.uiDirty=true}}
+  }else if(a.tool==='lasso'&&a.poly&&Lasso.pts){Lasso.pts[Lasso.pts.length-1]=toDoc(info.x,info.y);V.uiDirty=true}
+  else if(a.tool==='lasso'&&Lasso.pts){const q=toDoc(info.x,info.y),l=Lasso.pts[Lasso.pts.length-1];if(dist(q,l)>1.5/V.s){Lasso.pts.push(q);V.uiDirty=true}}
   else if(a.tool==='transform')xformMove(toDoc(info.x,info.y));
   else if(a.tool==='shape')ShapeEdit.drag(a.h,toDoc(info.x,info.y));
   else if(a.tool==='fill'){
@@ -168,14 +175,14 @@ function finishAction(a,info,cancelled){
   if(a.picking){V.loupe=null;placeLoupe();if(a.col){setColor(a.col);if(a.tool==='picker'&&!a.finger&&S.prevTool!=='picker')setTool(S.prevTool)}return}
   if(a.tool==='brush'||a.tool==='eraser'){if(cancelled&&info.type==='touch')strokeAbort();else strokeEnd()}
   else if(a.tool==='fill'){if(a.drag){if(Hist.merge(a.h0,'relleno múltiple'))toast('Zonas rellenadas: '+(Hist.stack[Hist.pos-1].patches.length),1400)}else if(Math.hypot(info.x-info.x0,info.y-info.y0)<12){const q=toDoc(info.x0,info.y0);doFill(q.x,q.y)}}
-  else if(a.tool==='lasso')lassoEnd();
+  else if(a.tool==='lasso'){if(!a.poly)lassoEnd()}
   else if(a.tool==='transform')xformUp();
 }
 function cancelAction(){
   const a=P.act;if(!a)return;clearTimeout(a.qs);P.act=null;
   if(a.picking){V.loupe=null;placeLoupe()}
   if(a.tool==='brush'||a.tool==='eraser')strokeAbort();
-  else if(a.tool==='lasso'){Lasso.pts=null;V.uiDirty=true}
+  else if(a.tool==='lasso'){if(!a.poly){Lasso.pts=null;V.uiDirty=true}}
   else if(a.tool==='transform')xformUp();
 }
 function pickUpdate(info){const q=toDoc(info.x,info.y),col=pickAt(q.x,q.y);if(col){V.loupe={x:info.x,y:info.y,col};if(P.act)P.act.col=col;placeLoupe()}}
@@ -201,7 +208,7 @@ function bindInput(){
     if(mod)return;
     if(k===' '){P.space=true;e.preventDefault();return}
     if(k==='enter'&&Float.cur){Float.commit();setTool(S.prevTool==='transform'?'brush':S.prevTool);return}
-    if(k==='escape'){if(Float.cur){Float.cancel();return}if(document.body.classList.contains('clean')){toggleClean(false);return}Pop.close();return}
+    if(k==='escape'){if(Lasso.polyOn){polyCancel();return}if(Sel.paths.length){Sel.clear();renderOpts();return}if(Float.cur){Float.cancel();return}if(document.body.classList.contains('clean')){toggleClean(false);return}Pop.close();return}
     const act=Object.keys(KEYDEF).find(a=>keyOf(a)===k);
     if(act){e.preventDefault();runAction(act);return}
   });

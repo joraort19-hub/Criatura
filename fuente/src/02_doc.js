@@ -49,7 +49,7 @@ function allocWork(){
 function ensureBak(){if(!W.bak||W.bak.width!==doc.w||W.bak.height!==doc.h){W.bak=mkCanvas(doc.w,doc.h);W.bkc=W.bak.getContext('2d')}return W.bkc}
 function freeBak(){if(W.bak){queueFree(W.bak);W.bak=null;W.bkc=null}}
 
-function newLayer(name,o={}){const c=mkCanvas(doc.w,doc.h);return Object.assign({id:uid(),name,canvas:c,ctx:c.getContext('2d'),visible:true,opacity:1,blend:'source-over',clip:false,lockAlpha:false,ref:false,ver:1,saved:0,blob:null,bounds:null,thumbVer:-1},o)}
+function newLayer(name,o={}){const c=mkCanvas(doc.w,doc.h);return Object.assign({id:uid(),name,canvas:c,ctx:c.getContext('2d'),visible:true,opacity:1,blend:'source-over',clip:false,lockAlpha:false,ref:false,locked:false,ver:1,saved:0,blob:null,bounds:null,thumbVer:-1},o)}
 /* bounds: límite superior de la zona con contenido (evita leer el lienzo completo) */
 function growBounds(L,r){L.bounds=rClip(rUnion(L.bounds,r),doc.w,doc.h)}
 const activeLayer=()=>doc.layers[doc.active];
@@ -153,7 +153,7 @@ function contentBox(L){
 }
 
 /* ===== Historial: copias de lienzo (sin leer píxeles, sin pérdida) que se intercambian al deshacer y rehacer ===== */
-const META=['name','opacity','blend','clip','lockAlpha','ref'];
+const META=['name','opacity','blend','clip','lockAlpha','ref','locked'];
 function snapMeta(){return{active:doc.active,paper:doc.paper,layers:doc.layers.map(l=>{const o={l};META.forEach(k=>o[k]=l[k]);return o})}}
 function restoreMeta(m){doc.layers=m.layers.map(o=>{META.forEach(k=>o.l[k]=o[k]);return o.l});doc.active=clamp(m.active,0,doc.layers.length-1);doc.paper=m.paper}
 function snapRegion(src,r){const c=mkCanvas(r.w,r.h);c.getContext('2d').drawImage(src,r.x,r.y,r.w,r.h,0,0,r.w,r.h);return c}
@@ -241,12 +241,13 @@ const Layers={
   dup(){const S2=activeLayer();metaOp('duplicar capa',()=>{const L=newLayer(S2.name+' copia',{opacity:S2.opacity,blend:S2.blend,clip:S2.clip,lockAlpha:S2.lockAlpha,bounds:S2.bounds?{...S2.bounds}:null});L.ctx.drawImage(S2.canvas,0,0);doc.layers.splice(doc.active+1,0,L);doc.active++},LAYER_BYTES())},
   del(){
     if(doc.layers.length<2){toast('El dibujo necesita al menos una capa');return}
+    if(isLocked(activeLayer()))return;
     metaOp('eliminar capa',()=>{doc.layers.splice(doc.active,1);doc.active=clamp(doc.active-1,0,doc.layers.length-1);if(doc.layers[0].clip)doc.layers[0].clip=false},LAYER_BYTES());
   },
   move(d){const i=doc.active,j=i+d;if(j<0||j>=doc.layers.length)return;metaOp('mover capa',()=>{const L=doc.layers;[L[i],L[j]]=[L[j],L[i]];doc.active=j;if(L[0].clip)L[0].clip=false})},
   mergeDown(){
     const i=doc.active;if(i<1){toast('No hay una capa debajo para combinar');return}
-    const U=doc.layers[i],D=doc.layers[i-1];
+    const U=doc.layers[i],D=doc.layers[i-1];if(isLocked(U)||isLocked(D))return;
     const box=contentBox(U);
     metaOp('combinar capas',()=>{
       let patches=[];
@@ -261,7 +262,7 @@ const Layers={
       doc.layers.splice(i,1);doc.active=i-1;return patches;
     },LAYER_BYTES());
   },
-  clear(){const L=activeLayer();const b=contentBox(L);if(!b){toast('La capa ya está vacía');return}commitPixels(L,b,()=>L.ctx.clearRect(b.x,b.y,b.w,b.h),'vaciar capa');L.bounds=null;renderLayers()},
+  clear(){const L=activeLayer();if(isLocked(L))return;const b=contentBox(L);if(!b){toast('La capa ya está vacía');return}commitPixels(L,b,()=>L.ctx.clearRect(b.x,b.y,b.w,b.h),'vaciar capa');L.bounds=null;renderLayers()},
   set(prop,val,label){const L=activeLayer();if(L[prop]===val)return;metaOp(label||'ajuste de capa',()=>{L[prop]=val;if(prop==='clip'&&doc.active===0)L.clip=false})},
   select(i){if(Float.cur)Float.commit();doc.active=clamp(i,0,doc.layers.length-1);renderLayers();updateLayerHint()}
 };

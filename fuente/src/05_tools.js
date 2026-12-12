@@ -148,7 +148,7 @@ onmessage=e=>{const d=e.data;try{
 };
 
 /* ===== Lazo: rellenar, borrar o seleccionar para mover ===== */
-const Lasso={pts:null,select:false};
+const Lasso={pts:null,select:false,polyOn:false};
 function lassoPath(pts,mirror){const p=new Path2D();pts.forEach((q,i)=>{const x=mirror?doc.w-q.x:q.x;i?p.lineTo(x,q.y):p.moveTo(x,q.y)});p.closePath();return p}
 function lassoBox(pts){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const p of pts){x0=Math.min(x0,p.x);y0=Math.min(y0,p.y);x1=Math.max(x1,p.x);y1=Math.max(y1,p.y)}return{x:x0-2,y:y0-2,w:x1-x0+4,h:y1-y0+4}}
 function lassoEnd(){
@@ -156,34 +156,43 @@ function lassoEnd(){
   if(!pts||pts.length<3)return;
   const box=lassoBox(pts);if(box.w*V.s<6||box.h*V.s<6)return;
   const L=activeLayer();if(!L.visible){toast('La capa está oculta');return}
-  if(S.lasso==='select'){Float.begin(L,lassoPath(pts),rClip(box,doc.w,doc.h));return}
-  const erase=S.lasso==='erase';
-  let r=box;if(S.sym)r=rUnion(r,{x:doc.w-box.x-box.w,y:box.y,w:box.w,h:box.h});
-  commitPixels(L,r,()=>{const c=L.ctx;c.save();c.globalCompositeOperation=erase?'destination-out':(L.lockAlpha?'source-atop':'source-over');c.fillStyle=S.color;c.fill(lassoPath(pts));if(S.sym)c.fill(lassoPath(pts,true));c.restore()},erase?'borrar con lazo':'relleno con lazo');
+  if(isLocked(L))return;
+  if(S.lasso==='select'){
+    if(S.selOp==='new'&&!Sel.paths.length){Float.begin(L,lassoPath(pts),rClip(box,doc.w,doc.h));return}
+    if(S.selOp==='new')Sel.paths=[];
+    if(S.selOp==='sub'&&!Sel.paths.length){toast('Primero selecciona algo y después resta');return}
+    Sel.paths.push({pts,sub:S.selOp==='sub'});V.uiDirty=true;renderOpts();return;
+  }
+  const erase=S.lasso==='erase',mats=symMats();
+  let r=box;for(const M of mats)r=rUnion(r,matRect(M,box));
+  commitPixels(L,r,()=>{const c=L.ctx;c.save();c.globalCompositeOperation=erase?'destination-out':(L.lockAlpha?'source-atop':'source-over');c.fillStyle=S.color;c.fill(lassoPath(pts));for(const M of mats)c.fill(lassoPathM(pts,M));c.restore()},erase?'borrar con lazo':'relleno con lazo');
   if(Pop.open==='layers')renderLayersSoon();
 }
 
 /* ===== Selección flotante y transformar ===== */
 const Float={
   cur:null,drag:null,
-  begin(L,path,box){
+  begin(L,path,box,mask){
     if(!L.visible){toast('La capa está oculta');return false}
+    if(isLocked(L))return false;
     if(!box){box=contentBox(L);if(!box){toast('La capa está vacía: no hay nada que transformar');return false}}
     const bk=ensureBak();bk.clearRect(0,0,doc.w,doc.h);bk.drawImage(L.canvas,0,0);
     const fc=mkCanvas(box.w,box.h),f=fc.getContext('2d');
-    if(path){f.save();f.translate(-box.x,-box.y);f.clip(path);f.drawImage(L.canvas,0,0);f.restore();L.ctx.save();L.ctx.globalCompositeOperation='destination-out';L.ctx.fill(path);L.ctx.restore()}
+    if(mask){f.drawImage(L.canvas,box.x,box.y,box.w,box.h,0,0,box.w,box.h);f.globalCompositeOperation='destination-in';f.drawImage(mask,0,0);L.ctx.save();L.ctx.globalCompositeOperation='destination-out';L.ctx.drawImage(mask,box.x,box.y);L.ctx.restore();queueFree(mask)}
+    else if(path){f.save();f.translate(-box.x,-box.y);f.clip(path);f.drawImage(L.canvas,0,0);f.restore();L.ctx.save();L.ctx.globalCompositeOperation='destination-out';L.ctx.fill(path);L.ctx.restore()}
     else{f.drawImage(L.canvas,box.x,box.y,box.w,box.h,0,0,box.w,box.h);L.ctx.clearRect(box.x,box.y,box.w,box.h)}
     this.cur={layer:L,canvas:fc,w:box.w,h:box.h,cx:box.x+box.w/2,cy:box.y+box.h/2,sx:1,sy:1,rot:0,fh:1,fv:1,orig:{...box},isNew:false,last:{...box}};
     setTool('transform',true);markDirty(box);return true;
   },
   place(L,canvas,cx,cy,scale,label){
     if(this.cur)this.commit();
+    if(isLocked(L))return false;
     if(!L.visible){L.visible=true;renderLayers()}
     const bk=ensureBak();bk.clearRect(0,0,doc.w,doc.h);bk.drawImage(L.canvas,0,0);
     this.cur={layer:L,canvas,w:canvas.width,h:canvas.height,cx,cy,sx:scale,sy:scale,rot:0,fh:1,fv:1,orig:null,isNew:true,last:null,label};
     this.cur.last=this.box();setTool('transform',true);markDirty(this.cur.last);
   },
-  corners(f=this.cur){const c=Math.cos(f.rot),s=Math.sin(f.rot),hw=f.w/2*f.sx,hh=f.h/2*f.sy;return[[-hw,-hh],[hw,-hh],[hw,hh],[-hw,hh]].map(([x,y])=>({x:f.cx+x*c-y*s,y:f.cy+x*s+y*c}))},
+  corners(f=this.cur){if(f.quad)return f.quad;const c=Math.cos(f.rot),s=Math.sin(f.rot),hw=f.w/2*f.sx,hh=f.h/2*f.sy;return[[-hw,-hh],[hw,-hh],[hw,hh],[-hw,hh]].map(([x,y])=>({x:f.cx+x*c-y*s,y:f.cy+x*s+y*c}))},
   box(){const p=this.corners();let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;p.forEach(q=>{x0=Math.min(x0,q.x);y0=Math.min(y0,q.y);x1=Math.max(x1,q.x);y1=Math.max(y1,q.y)});return{x:x0-3,y:y0-3,w:x1-x0+6,h:y1-y0+6}},
   changed(){const f=this.cur;const b=this.box();markDirty(rUnion(f.last,b));f.last=b;V.uiDirty=true},
   commit(){
@@ -202,9 +211,10 @@ const Float={
     markDirty(rUnion(f.orig,f.last));freeBak();queueFree(f.canvas);renderOpts();updateUndoUI();
   }
 };
-function drawFloat(c,f){c.save();c.translate(f.cx,f.cy);c.rotate(f.rot);c.scale(f.sx*f.fh,f.sy*f.fv);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(f.canvas,-f.w/2,-f.h/2);c.restore()}
+function drawFloat(c,f){if(f.quad){drawQuad(c,f.canvas,f.quad);return}c.save();c.translate(f.cx,f.cy);c.rotate(f.rot);c.scale(f.sx*f.fh,f.sy*f.fv);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(f.canvas,-f.w/2,-f.h/2);c.restore()}
 function handlePoints(){
   const f=Float.cur,P=Float.corners(),mid=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
+  if(f.quad)return{c:P,e:[],rot:null,top:null};
   const top=mid(P[0],P[1]);const up={x:Math.sin(f.rot),y:-Math.cos(f.rot)};const off=44/V.s;
   return{c:P,e:[top,mid(P[1],P[2]),mid(P[2],P[3]),mid(P[3],P[0])],rot:{x:top.x+up.x*off,y:top.y+up.y*off},top};
 }
@@ -213,14 +223,15 @@ function drawHandles(c){
   c.save();c.setLineDash([]);
   c.beginPath();P.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.closePath();
   c.lineWidth=3*px;c.strokeStyle='rgba(6,38,53,.5)';c.stroke();c.lineWidth=1.5*px;c.strokeStyle='#5ec8f2';c.stroke();
-  c.beginPath();c.moveTo(H.top.x,H.top.y);c.lineTo(H.rot.x,H.rot.y);c.stroke();
+  if(H.rot){c.beginPath();c.moveTo(H.top.x,H.top.y);c.lineTo(H.rot.x,H.rot.y);c.stroke()}
   const dot=(p,r,fill)=>{c.beginPath();c.arc(p.x,p.y,r*px,0,Math.PI*2);c.fillStyle=fill;c.fill();c.lineWidth=2*px;c.strokeStyle='#5ec8f2';c.stroke()};
-  P.forEach(p=>dot(p,9,'#fff'));H.e.forEach(p=>dot(p,6,'#fff'));dot(H.rot,9,'#5ec8f2');
+  P.forEach(p=>dot(p,9,'#fff'));H.e.forEach(p=>dot(p,6,'#fff'));if(H.rot)dot(H.rot,9,'#5ec8f2');
   c.restore();
 }
 function xformDown(p,scr){
   const f=Float.cur;if(!f)return;
   const H=handlePoints(),dist=q=>{const s=toScr(q.x,q.y);return Math.hypot(s.x-scr.x,s.y-scr.y)};
+  if(f.quad){let bi=-1,bd=28;f.quad.forEach((q,i)=>{const d=dist(q);if(d<bd){bd=d;bi=i}});Float.drag=bi>=0?{mode:'quad',i:bi}:{mode:'qmove',p0:p,q0:f.quad.map(q=>({...q}))};return}
   const base={p0:p,cx:f.cx,cy:f.cy,sx:f.sx,sy:f.sy,rot:f.rot};
   /* Gana el asa más cercana; en selecciones pequeñas, el centro gana a las asas para poder moverlas */
   let best=null;const take=(d,r,mode,i)=>{if(d<r&&(!best||d<best.d))best={d,mode,i}};
@@ -235,7 +246,9 @@ function inQuad(p,Q){let sg=0;for(let i=0;i<4;i++){const a=Q[i],b=Q[(i+1)%4],c=(
 function proj(p,f,ax){const c=Math.cos(f.rot),s=Math.sin(f.rot),dx=p.x-f.cx,dy=p.y-f.cy;return ax==='x'?dx*c+dy*s:-dx*s+dy*c}
 function xformMove(p){
   const f=Float.cur,d=Float.drag;if(!f||!d)return;
-  if(d.mode==='move'){f.cx=d.cx+(p.x-d.p0.x);f.cy=d.cy+(p.y-d.p0.y)}
+  if(d.mode==='quad'){f.quad[d.i]={x:p.x,y:p.y}}
+  else if(d.mode==='qmove'){f.quad=d.q0.map(q=>({x:q.x+p.x-d.p0.x,y:q.y+p.y-d.p0.y}))}
+  else if(d.mode==='move'){f.cx=d.cx+(p.x-d.p0.x);f.cy=d.cy+(p.y-d.p0.y)}
   else if(d.mode==='scale'){const k=Math.hypot(p.x-f.cx,p.y-f.cy)/d.d0;f.sx=Math.max(.02,d.sx*k);f.sy=Math.max(.02,d.sy*k)}
   else if(d.mode==='axis'){const pr=proj(p,{...f,rot:d.rot,cx:d.cx,cy:d.cy},d.ax);const k=Math.abs(d.pr0)>1?pr/d.pr0:1;if(d.ax==='x')f.sx=clamp(d.sx*k,-50,50)||.02;else f.sy=clamp(d.sy*k,-50,50)||.02}
   else if(d.mode==='rot'){let a=d.rot+Math.atan2(p.y-f.cy,p.x-f.cx)-d.a0;const st=Math.PI/12,n=Math.round(a/st);if(Math.abs(a-n*st)<.045)a=n*st;f.rot=a}
@@ -277,7 +290,7 @@ function partCanvas(P,k,lw,col){
 }
 function placePart(id){
   const P=PARTS.find(p=>p.id===id);if(!P)return;
-  const L=activeLayer();
+  const L=activeLayer();if(isLocked(L))return;
   const vis=Math.min(V.w-180,V.h-180)/V.s;const target=clamp(vis*.28,40,Math.min(doc.w,doc.h)*.6);
   const k=target/Math.max(P.w,P.h*1.2);
   const lw=Math.max(2,bstate('brush','tinta').size*.9);
@@ -293,6 +306,7 @@ function isDark(hex){const[r,g,b]=hexToRgb(hex);return(r*.299+g*.587+b*.114)<110
 function stampGuides(){
   const tpl=doc.guide.tpl;if(tpl==='libre'){toast('Elige primero una plantilla');return}
   let L=findLayer('Boceto');if(!L)L=activeLayer();
+  if(isLocked(L))return;
   if(!L.visible){L.visible=true}
   commitPixels(L,{x:0,y:0,w:doc.w,h:doc.h},()=>{const c=L.ctx;c.save();c.strokeStyle='#6aa9e0';c.fillStyle='#6aa9e0';c.lineWidth=Math.max(2,Math.min(doc.w,doc.h)/600);c.lineCap='round';drawGuideShapes(c,tpl,doc.w,doc.h,false);c.restore()},'guías al boceto');
   doc.guide.visible=false;Layers.select(doc.layers.indexOf(L));renderGuides();toast('Guías copiadas a la capa '+L.name);
@@ -303,7 +317,8 @@ const Magic={
   on:false,targets:[],raf:0,
   open(){
     if(Float.cur)Float.commit();
-    const grp=S.magicTarget==='group'?clipGroup(doc.active):[activeLayer()];
+    if(isLocked(activeLayer()))return false;
+    const grp=(S.magicTarget==='group'?clipGroup(doc.active):[activeLayer()]).filter(l=>!l.locked);
     this.targets=[];
     for(const L of grp){const b=contentBox(L);if(b)this.targets.push({L,b,orig:L.ctx.getImageData(b.x,b.y,b.w,b.h),work:new ImageData(b.w,b.h),before:snapRegion(L.canvas,b)})}
     if(!this.targets.length){toast('No hay color que cambiar en esta capa');return false}

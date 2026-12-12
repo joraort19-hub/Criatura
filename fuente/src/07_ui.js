@@ -10,6 +10,7 @@ const RENDER={layers:()=>renderLayers(),color:()=>renderColor(),brush:()=>render
 /* ===== Herramientas ===== */
 function setTool(t,keep){
   if(ShapeEdit.on)ShapeEdit.done();
+  if(t!=='lasso'){if(Lasso.polyOn){Lasso.polyOn=false;Lasso.pts=null}if(t!=='transform')Sel.clear()}
   if(t!=='transform'&&Float.cur)Float.commit();
   if(t==='transform'&&!keep&&!Float.cur){Float.begin(activeLayer());return}
   if(S.tool!==t&&S.tool!=='picker'&&S.tool!=='transform')S.prevTool=S.tool;
@@ -43,9 +44,14 @@ function renderOpts(){
     <label class="mini"><span class="olbl">Bajo la línea</span><input type="range" id="o-exp" min="0" max="6" value="${f.expand}"><output>${f.expand}</output></label>
     ${f.sample!=='ref'?`<label class="mini"><span class="olbl">Tolerancia</span><input type="range" id="o-tol" min="0" max="60" value="${f.tol}"><output>${f.tol}</output></label>`:''}<button class="ob" type="button" id="o-base" title="Rellena todas las zonas cerradas sin color">Base automática</button>${symChip()}<span class="sep"></span>${layerChip()}`;
   }else if(t==='lasso'){
-    h=`<div class="seg" id="o-lasso"><button type="button" data-v="fill" class="${S.lasso==='fill'?'on':''}">Rellenar</button><button type="button" data-v="erase" class="${S.lasso==='erase'?'on':''}">Borrar</button><button type="button" data-v="select" class="${S.lasso==='select'?'on':''}">Seleccionar y mover</button></div><span class="sep"></span>${layerChip()}`;
+    h=`<div class="seg" id="o-lasso"><button type="button" data-v="fill" class="${S.lasso==='fill'?'on':''}">Rellenar</button><button type="button" data-v="erase" class="${S.lasso==='erase'?'on':''}">Borrar</button><button type="button" data-v="select" class="${S.lasso==='select'?'on':''}">Seleccionar y mover</button></div>
+    <button class="ob${S.lassoPoly?' on':''}" type="button" id="o-poly" title="Marca el contorno con toques, punto por punto">Por puntos</button>
+    ${Lasso.polyOn&&Lasso.pts&&Lasso.pts.length>=3?`<button class="ob pri" type="button" id="o-polyok">${ic('check')}Cerrar</button>`:''}
+    ${S.lasso==='select'?`<div class="seg" id="o-selop"><button type="button" data-v="new" class="${S.selOp==='new'?'on':''}">Nueva</button><button type="button" data-v="add" class="${S.selOp==='add'?'on':''}">Sumar</button><button type="button" data-v="sub" class="${S.selOp==='sub'?'on':''}">Restar</button></div>`:''}
+    ${Sel.paths.length?`<button class="ob pri" type="button" id="o-selgo">${ic('move')}Mover selección</button><button class="ob" type="button" id="o-selx">${ic('x')}Quitar</button>`:''}
+    <button class="ob" type="button" id="o-paste">Pegar</button>${symChip()}<span class="sep"></span>${layerChip()}`;
   }else if(t==='transform'){
-    h=Float.cur?`<button class="ob" type="button" data-x="fh">${ic('fliph')}Voltear</button><button class="ob" type="button" data-x="fv">${ic('flipv')}Voltear vertical</button><button class="ob" type="button" data-x="r90">${ic('rotate')}Girar 90°</button><button class="ob" type="button" data-x="reset">${ic('reset')}Restablecer</button><span class="sep"></span><button class="ob" type="button" data-x="cancel">${ic('x')}Cancelar</button><button class="ob pri" type="button" data-x="ok">${ic('check')}Aplicar</button>`:`<span class="olbl">Toca el lienzo para transformar la capa ${esc(activeLayer().name)}</span>`;
+    h=Float.cur?`<button class="ob" type="button" data-x="fh">${ic('fliph')}Voltear</button><button class="ob" type="button" data-x="fv">${ic('flipv')}Voltear vertical</button><button class="ob" type="button" data-x="r90">${ic('rotate')}Girar 90°</button><button class="ob${Float.cur.quad?' on':''}" type="button" data-x="quad">Distorsionar</button><button class="ob" type="button" data-x="copy">${ic('copy')}Copiar</button><button class="ob" type="button" data-x="part">Guardar como pieza</button><button class="ob" type="button" data-x="reset">${ic('reset')}Restablecer</button><span class="sep"></span><button class="ob" type="button" data-x="cancel">${ic('x')}Cancelar</button><button class="ob pri" type="button" data-x="ok">${ic('check')}Aplicar</button>`:`<span class="olbl">Toca el lienzo para transformar la capa ${esc(activeLayer().name)}</span>`;
   }else if(t==='picker'){
     h=`<span class="olbl">Toca el lienzo para tomar un color. Con cualquier herramienta también puedes mantener un dedo quieto sobre el lienzo.</span>`;
   }
@@ -60,12 +66,22 @@ function renderOpts(){
   const oba=$('#o-base',o);if(oba)oba.onclick=()=>autoBase();
   const osy=$('#o-sym',o);if(osy)osy.onclick=()=>Pop.toggle('sym',osy);
   segBind($('#o-sample',o),v=>{S.fill.sample=v;lsSet('fill',S.fill);renderOpts()});
-  segBind($('#o-lasso',o),v=>{S.lasso=v});
+  segBind($('#o-lasso',o),v=>{S.lasso=v;if(v!=='select')Sel.clear();renderOpts()});
+  segBind($('#o-selop',o),v=>{S.selOp=v});
+  const opo=$('#o-poly',o);if(opo)opo.onclick=()=>{S.lassoPoly=!S.lassoPoly;if(!S.lassoPoly&&Lasso.polyOn){Lasso.polyOn=false;Lasso.pts=null;V.uiDirty=true}renderOpts();toast(S.lassoPoly?'Lazo por puntos: toca para marcar cada punto y vuelve al primero para cerrar':'Lazo a mano alzada',2600)};
+  const opk=$('#o-polyok',o);if(opk)opk.onclick=()=>{Lasso.polyOn=false;lassoEnd();renderOpts()};
+  const osg=$('#o-selgo',o);if(osg)osg.onclick=()=>Sel.go();
+  const osx=$('#o-selx',o);if(osx)osx.onclick=()=>{Sel.clear();renderOpts()};
+  const ops=$('#o-paste',o);if(ops)ops.onclick=()=>Clip.paste();
   [['o-gap','gap'],['o-exp','expand'],['o-tol','tol']].forEach(([id,k])=>{const i=$('#'+id,o);if(i)i.oninput=()=>{S.fill[k]=+i.value;i.nextElementSibling.textContent=i.value;lsSet('fill',S.fill)}});
   $$('[data-x]',o).forEach(b=>b.onclick=()=>{
     const f=Float.cur;if(!f)return;const a=b.dataset.x;
+    if(a==='quad'){toggleDistort();return}
+    if(a==='copy'){Clip.copy();return}
+    if(a==='part'){saveUserPart();return}
+    if(f.quad&&(a==='fh'||a==='fv'||a==='r90')){const q=f.quad,m={x:(q[0].x+q[1].x+q[2].x+q[3].x)/4,y:(q[0].y+q[1].y+q[2].y+q[3].y)/4};f.quad=a==='fh'?[q[1],q[0],q[3],q[2]]:a==='fv'?[q[3],q[2],q[1],q[0]]:q.map(p=>({x:m.x-(p.y-m.y),y:m.y+(p.x-m.x)}));Float.changed();return}
     if(a==='fh')f.fh*=-1;else if(a==='fv')f.fv*=-1;else if(a==='r90')f.rot+=Math.PI/2;
-    else if(a==='reset'){f.sx=f.sy=f.isNew?f.sx:1;f.rot=0;f.fh=f.fv=1;if(f.orig){f.cx=f.orig.x+f.orig.w/2;f.cy=f.orig.y+f.orig.h/2}}
+    else if(a==='reset'){f.quad=null;f.sx=f.sy=f.isNew?f.sx:1;f.rot=0;f.fh=f.fv=1;if(f.orig){f.cx=f.orig.x+f.orig.w/2;f.cy=f.orig.y+f.orig.h/2}}
     else if(a==='cancel'){Float.cancel();setTool(S.prevTool==='transform'?'brush':S.prevTool);return}
     else if(a==='ok'){Float.commit();setTool(S.prevTool==='transform'?'brush':S.prevTool);return}
     Float.changed();
@@ -169,8 +185,8 @@ function renderLayers(){
   const Ls=doc.layers;let h='';
   for(let i=Ls.length-1;i>=0;i--){
     const L=Ls[i],act=i===doc.active;
-    const tags=[L.blend!=='source-over'?blendName(L.blend):'',L.opacity<1?Math.round(L.opacity*100)+'%':'',L.ref?'Referencia de relleno':'',L.lockAlpha?'Alfa bloqueado':''].filter(Boolean).join(', ')||'Normal';
-    h+=`<div class="lr${act?' act':''}${L.clip&&i>0?' clip':''}${L.visible?'':' hid'}"><canvas width="104" height="104" data-th="${i}"></canvas><button class="lm" type="button" data-sel="${i}"><span class="ln">${esc(L.name)}</span><span class="lt">${esc(tags)}</span></button><button class="ib" type="button" data-vis="${i}" aria-label="${L.visible?'Ocultar':'Mostrar'} ${esc(L.name)}">${ic(L.visible?'eye':'eyeoff')}</button></div>`;
+    const tags=[L.locked?'Bloqueada':'',L.blend!=='source-over'?blendName(L.blend):'',L.opacity<1?Math.round(L.opacity*100)+'%':'',L.ref?'Referencia de relleno':'',L.lockAlpha?'Alfa bloqueado':''].filter(Boolean).join(', ')||'Normal';
+    h+=`<div class="lr${act?' act':''}${L.clip&&i>0?' clip':''}${L.visible?'':' hid'}"><canvas width="104" height="104" data-th="${i}"></canvas><button class="lm" type="button" data-sel="${i}"><span class="ln">${L.locked?ic('lock'):''}${esc(L.name)}</span><span class="lt">${esc(tags)}</span></button><button class="ib" type="button" data-vis="${i}" aria-label="${L.visible?'Ocultar':'Mostrar'} ${esc(L.name)}">${ic(L.visible?'eye':'eyeoff')}</button></div>`;
     if(act&&S.layerOpts)h+=layerOptsHTML(L,i);
   }
   h+=`<div class="paper-row"><div class="pw" style="background:${doc.paperVisible?doc.paper:'repeating-conic-gradient(#dcd8e0 0 25%,#f2f0f4 0 50%) 0 0/12px 12px'}"></div><span>Papel</span><button class="ib" type="button" id="l-paper-vis" aria-label="${doc.paperVisible?'Ocultar':'Mostrar'} papel">${ic(doc.paperVisible?'eye':'eyeoff')}</button></div>
@@ -188,8 +204,11 @@ function layerOptsHTML(L,i){
     ${tg('lo-clip',L.clip,'Recortar a la capa de abajo',i===0)}
     ${tg('lo-lock',L.lockAlpha,'Bloquear transparencia')}
     ${tg('lo-ref',L.ref,'Referencia para el relleno')}
+    ${tg('lo-locked',L.locked,'Candado: no se puede dibujar ni borrar')}
     <div class="acts">
-      <button type="button" data-la="dup">${ic('copy')}Duplicar</button>
+      <button type="button" data-la="copy">${ic('copy')}Copiar</button>
+      <button type="button" data-la="paste">${ic('save')}Pegar</button>
+      <button type="button" data-la="dup">${ic('layers')}Duplicar</button>
       <button type="button" data-la="merge">${ic('merge')}Combinar abajo</button>
       <button type="button" data-la="clear">${ic('erase2')}Vaciar</button>
       <button type="button" data-la="up">${ic('up')}Subir</button>
@@ -210,13 +229,16 @@ function bindLayers(){
     if(b.id==='lo-clip'){Layers.set('clip',!activeLayer().clip,'recorte');return}
     if(b.id==='lo-lock'){Layers.set('lockAlpha',!activeLayer().lockAlpha,'bloquear transparencia');return}
     if(b.id==='lo-ref'){Layers.set('ref',!activeLayer().ref,'referencia');return}
+    if(b.id==='lo-locked'){Layers.set('locked',!activeLayer().locked,'candado de capa');renderOpts();return}
     const a=b.dataset.la;if(!a)return;
+    if(a==='copy'){Clip.copy();return}
+    if(a==='paste'){Pop.close();Clip.paste();return}
     if(a==='dup'){if(doc.layers.length>=maxLayers()){toast(layersMsg());return}Layers.dup()}
     else if(a==='merge')Layers.mergeDown();
     else if(a==='clear')Layers.clear();
     else if(a==='up')Layers.move(1);
     else if(a==='down')Layers.move(-1);
-    else if(a==='del'){const L=activeLayer();dialog({title:'Eliminar «'+L.name+'»',text:'Puedes recuperarla con Deshacer.',ok:'Eliminar',danger:true}).then(ok=>{if(ok){Layers.del();S.layerOpts=false;renderLayers()}})}
+    else if(a==='del'){const L=activeLayer();if(isLocked(L))return;dialog({title:'Eliminar «'+L.name+'»',text:'Puedes recuperarla con Deshacer.',ok:'Eliminar',danger:true}).then(ok=>{if(ok){Layers.del();S.layerOpts=false;renderLayers()}})}
   });
   list.addEventListener('input',e=>{
     if(e.target.id==='lo-opa'){if(!opaSnap)opaSnap=snapMeta();activeLayer().opacity=e.target.value/100;e.target.nextElementSibling.textContent=e.target.value+'%';fullRecompose()}
@@ -308,7 +330,7 @@ function bindMenu(){
 async function projectBackup(){
   const layers=[];
   for(const L of doc.layers){
-    const o={name:L.name,visible:L.visible,opacity:L.opacity,blend:L.blend,clip:L.clip,lockAlpha:L.lockAlpha,ref:L.ref},B=L.bounds;
+    const o={name:L.name,visible:L.visible,opacity:L.opacity,blend:L.blend,clip:L.clip,lockAlpha:L.lockAlpha,ref:L.ref,locked:!!L.locked},B=L.bounds;
     if(B){const v=await Enc.raw(L.canvas,B);if(v.kind==='rgba')o.rgba={x:B.x,y:B.y,w:v.w,h:v.h,data:await blobToDataURL(new Blob([v.buf]))};else o.png=await blobToDataURL(await Enc.encode(L.canvas))}
     layers.push(o);
   }
@@ -320,7 +342,7 @@ async function importProject(file){
     if(j.w*j.h>4096*4096*1.01)throw new Error('tamaño');
     doc={id:uid(),name:(j.name||'Personaje')+' (importado)',w:j.w,h:j.h,paper:j.paper||'#fbf6ea',paperVisible:j.paperVisible!==false,guide:j.guide||{tpl:'libre',opacity:.6,visible:false},layers:[],active:0,created:Date.now(),updated:Date.now()};
     allocWork();
-    for(const l of j.layers.slice(0,maxLayers())){const L=newLayer(String(l.name||'Capa').slice(0,40),{visible:l.visible!==false,opacity:clamp(+l.opacity||1,0,1),blend:BLENDS.some(b=>b[0]===l.blend)?l.blend:'source-over',clip:!!l.clip,lockAlpha:!!l.lockAlpha,ref:!!l.ref});const q=l.rgba;if(q&&typeof q.data==='string'&&q.data.startsWith('data:')&&q.w>0&&q.h>0&&q.x>=0&&q.y>=0&&q.x+q.w<=doc.w&&q.y+q.h<=doc.h){if(await drawStored({kind:'rgba',w:q.w,h:q.h,buf:await(await dataURLToBlob(q.data)).arrayBuffer()},L.ctx,q.x,q.y))L.bounds={x:q.x,y:q.y,w:q.w,h:q.h}}else if(typeof l.png==='string'&&l.png.startsWith('data:image/')){await blobToCanvasDraw(await dataURLToBlob(l.png),L.ctx);L.bounds={x:0,y:0,w:doc.w,h:doc.h}}doc.layers.push(L)}
+    for(const l of j.layers.slice(0,maxLayers())){const L=newLayer(String(l.name||'Capa').slice(0,40),{visible:l.visible!==false,opacity:clamp(+l.opacity||1,0,1),blend:BLENDS.some(b=>b[0]===l.blend)?l.blend:'source-over',clip:!!l.clip,lockAlpha:!!l.lockAlpha,ref:!!l.ref,locked:!!l.locked});const q=l.rgba;if(q&&typeof q.data==='string'&&q.data.startsWith('data:')&&q.w>0&&q.h>0&&q.x>=0&&q.y>=0&&q.x+q.w<=doc.w&&q.y+q.h<=doc.h){if(await drawStored({kind:'rgba',w:q.w,h:q.h,buf:await(await dataURLToBlob(q.data)).arrayBuffer()},L.ctx,q.x,q.y))L.bounds={x:q.x,y:q.y,w:q.w,h:q.h}}else if(typeof l.png==='string'&&l.png.startsWith('data:image/')){await blobToCanvasDraw(await dataURLToBlob(l.png),L.ctx);L.bounds={x:0,y:0,w:doc.w,h:doc.h}}doc.layers.push(L)}
     if(!doc.layers.length)throw new Error('vacío');
     doc.active=clamp(j.active|0,0,doc.layers.length-1);Journal.reset();Hist.reset();enterStudio();Store.saveNow();toast('Proyecto importado');
   }catch(e){console.warn(e);toast('No se pudo importar: el archivo no es una copia de Criatura válida',3600)}
@@ -569,7 +591,7 @@ function newProjectDialog(){
 
 /* ===== Conexión de la interfaz ===== */
 function bindUI(){
-  bindColor();bindLayers();bindBrushes();bindPartsGuides();bindMenu();bindMagic();bindGallery();bindCtl();
+  bindColor();bindLayers();bindLayerDrag();bindBrushes();bindPartsGuides();bindMenu();bindMagic();bindGallery();bindCtl();
   document.addEventListener('pointerdown',e=>{if(!Pop.open)return;const el=$('#pop-'+Pop.open);if(el.contains(e.target)||(Pop.btn&&Pop.btn.contains(e.target))||V.el.stage.contains(e.target))return;if(e.target.closest('#modal'))return;Pop.close()},true);
   $$('#tools [data-tool]').forEach(b=>b.onclick=()=>{const t=b.dataset.tool;if(t===S.tool&&(t==='brush'||t==='eraser')){Pop.toggle('brush',$('#o-brush')||b);return}setTool(t)});
   $('#b-parts').onclick=e=>Pop.toggle('parts',e.currentTarget);

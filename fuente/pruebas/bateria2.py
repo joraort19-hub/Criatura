@@ -444,7 +444,77 @@ def g_dibujo(a, tag=''):
     rec(G, '35. La base automática no pisa las zonas que ya tienen color, y avisa si eliges la capa de línea', r['n2'] == 2 and r['respeta'] and r['n3'] == 0 and 'capa de color' in r['t'], r)
     a.E("()=>{T.c.setTool('fill')}"); a.wait(60); rec(G, '35. El botón «Base automática» está en las opciones del relleno', a.E("()=>!!document.querySelector('#o-base')"))
 
-GROUPS = [('seguridad', g_seguridad), ('mantenimiento', g_mantenimiento), ('lapiz2', g_lapiz2), ('memoria', g_memoria), ('controles', g_controles), ('dibujo', g_dibujo)]
+# ---------------------------------------------------------------- Tanda 6a
+def g_seleccion(a, tag=''):
+    G = 'Lazo, transformar y capas' + tag
+    print('\n' + G)
+    a.E("async()=>{await T.reset(1024,1024);const c=T.c;c.doc.active=0;c.setTool('lasso');c.S.lasso='fill';c.S.lassoPoly=true;c.S.selOp='new';c.setColor('#00aa00');c.fitView();c.renderOpts();await T.settle(2)}")
+    pts = [(300, 300), (700, 300), (700, 700), (300, 700)]
+    for q in pts:
+        x, y = a.scr(*q); a.pg.mouse.click(x, y); a.wait(50)
+    mid = a.E("()=>({a:T.alpha(0,500,500),on:T.c.Lasso.polyOn,n:T.c.Lasso.pts.length,ink:T.uiInk(),btn:!!document.querySelector('#o-polyok')})")
+    x, y = a.scr(*pts[0]); a.pg.mouse.click(x, y); a.wait(100)
+    r = a.E("()=>({a:T.alpha(0,500,500),f:T.alpha(0,800,800),on:T.c.Lasso.polyOn,h:T.c.Hist.pos})")
+    rec(G, '36. Lazo por puntos: cada toque marca un punto y al volver al primero se cierra y rellena', mid['a'] == 0 and mid['on'] and mid['n'] == 4 and mid['ink'] > 0 and mid['btn'] and r['a'] == 255 and r['f'] == 0 and not r['on'] and r['h'] == 1, (mid, r))
+    for q in [(100, 100), (250, 100), (250, 250)]:
+        x, y = a.scr(*q); a.pg.mouse.click(x, y); a.wait(50)
+    a.pg.click('#o-polyok'); a.wait(100)
+    r = a.E("()=>({a:T.alpha(0,220,140),h:T.c.Hist.pos})")
+    a.pg.keyboard.press('l'); x, y = a.scr(900, 900); a.pg.mouse.click(x, y); a.pg.keyboard.press('Escape'); a.wait(60)
+    esc_ok = a.E("()=>!T.c.Lasso.polyOn&&!T.c.Lasso.pts")
+    rec(G, '36. El botón «Cerrar» termina el lazo por puntos y Esc lo cancela', r['a'] == 255 and r['h'] == 2 and esc_ok, (r, esc_ok))
+    r = a.E("""async()=>{await T.reset(1024,1024);const c=T.c;T.fillRect(0,100,100,800,800,'#3366ff');const h0=T.hashLayer(T.L(0));c.doc.active=0;c.S.lassoPoly=false;c.S.lasso='select';c.S.selOp='add';
+      const sq=(x,y,s)=>[{x,y},{x:x+s,y},{x:x+s,y:y+s},{x,y:y+s}];
+      c.Lasso.pts=sq(200,200,200);c.lassoEnd();const sinFlotar=!c.Float.cur&&c.Sel.paths.length===1;c.Lasso.pts=sq(600,600,200);c.lassoEnd();c.S.selOp='sub';c.Lasso.pts=sq(250,250,100);c.lassoEnd();
+      await T.settle(2);const ink=T.uiInk();const ok=c.Sel.go();const f=c.Float.cur;f.cx+=0;f.cy-=0;const agujero=[T.alpha(0,220,220),T.alpha(0,300,300),T.alpha(0,700,700),T.alpha(0,500,500)];
+      f.cy+=0;f.cx+=0;c.Float.cur.cx+=1000;c.Float.changed();c.Float.commit();
+      const o={sinFlotar,ink,ok,agujero,queda:[T.alpha(0,220,220),T.alpha(0,300,300),T.alpha(0,700,700),T.alpha(0,500,500)],pos:c.Hist.pos};c.Hist.undo();o.undo=T.hashLayer(T.L(0))===h0;c.S.selOp='new';return o}""")
+    rec(G, '36. Con «Sumar» y «Restar» se arma una selección de varios trozos antes de moverla', r['sinFlotar'] and r['ink'] > 0 and r['ok'] and r['agujero'] == [0, 255, 0, 255] and r['queda'] == [0, 255, 0, 255], r)
+    rec(G, '36. Mover la selección combinada es un solo paso y Deshacer la devuelve exacta', r['pos'] == 1 and r['undo'], r)
+    r = a.E("""async()=>{await T.reset(1024,1024);const c=T.c;T.fillRect(0,300,350,200,100,'#ff0000');const h0=T.hashLayer(T.L(0));c.doc.active=0;c.Float.begin(T.L(0));c.toggleDistort();const q=c.Float.cur.quad.map(p=>[p.x,p.y]);
+      c.Float.cur.quad=[{x:300,y:300},{x:500,y:340},{x:500,y:460},{x:300,y:500}];c.Float.changed();c.Float.commit();
+      const fila=T.L(0).ctx.getImageData(310,400,180,1).data;let huecos=0;for(let i=3;i<fila.length;i+=4)if(fila[i]<250)huecos++;
+      const o={q,dentro:[T.alpha(0,320,320),T.alpha(0,480,440),T.alpha(0,400,400)],fuera:[T.alpha(0,480,320),T.alpha(0,480,480),T.alpha(0,290,400)],huecos,color:T.px(0,400,400)};c.Hist.undo();o.undo=T.hashLayer(T.L(0))===h0;return o}""")
+    rec(G, '37. «Distorsionar» deforma la imagen moviendo cada esquina por separado, sin costuras', r['q'] == [[300, 350], [500, 350], [500, 450], [300, 450]] and r['dentro'] == [255, 255, 255] and r['fuera'] == [0, 0, 0] and r['huecos'] == 0 and r['color'][0] > 250 and r['color'][1] < 5 and r['undo'], r)
+    a.E("async()=>{await T.reset(1024,1024);T.fillRect(0,300,350,200,100,'#ff0000');T.c.doc.active=0;T.c.fitView();await T.settle(1);T.c.setTool('transform')}"); a.wait(100)
+    a.pg.click('[data-x="quad"]'); a.wait(100)
+    x, y = a.scr(500, 350); x2, y2 = a.scr(600, 250); a.pg.mouse.move(x, y); a.pg.mouse.down(); a.pg.mouse.move(x2, y2, steps=5); a.pg.mouse.up(); a.wait(80)
+    q1 = a.E("()=>({q:T.c.Float.cur.quad.map(p=>[Math.round(p.x),Math.round(p.y)]),on:document.querySelector('[data-x=quad]').classList.contains('on')})")
+    a.pg.click('[data-x="reset"]'); a.wait(60); q2 = a.E("()=>T.c.Float.cur.quad"); a.pg.click('[data-x="cancel"]')
+    rec(G, '37. En pantalla se arrastra una esquina para distorsionar y «Restablecer» quita la distorsión', q1['on'] and abs(q1['q'][1][0] - 600) <= 2 and abs(q1['q'][1][1] - 250) <= 2 and q1['q'][0] == [300, 350] and q2 is None, (q1, q2))
+    r = a.E("""async()=>{await T.reset(1024,1024);const c=T.c;T.fillRect(0,300,350,200,100,'#ff0000');c.doc.active=0;await c.Clip.copy();const dims=[c.Clip.c.width,c.Clip.c.height];
+      c.doc.active=3;await c.Clip.paste();const fl=!!c.Float.cur;c.Float.commit();const b=T.box(3);c.Clip.c=null;
+      await T.reset(1024,1024);c.doc.active=4;await c.Clip.paste();c.Float.commit();const b2=T.box(4),col=b2?T.px(4,b2.x+b2.w/2,b2.y+b2.h/2):null;return{dims,fl,b,b2,col}}""")
+    rec(G, '38. Lo copiado de una capa se pega en otra capa con el mismo tamaño', r['dims'] == [200, 100] and r['fl'] and r['b'] and r['b']['w'] == 200 and r['b']['h'] == 100, r)
+    rec(G, '38. Lo copiado se conserva y se puede pegar en otro personaje', r['b2'] and r['b2']['w'] == 200 and r['col'][0] > 250 and r['col'][3] == 255, r)
+    a.E("async()=>{await T.reset(1024,1024);T.fillRect(0,300,350,200,100,'#00aa00');T.c.doc.active=0;T.c.setTool('brush')}")
+    a.pg.keyboard.press('Control+c'); a.wait(250); a.E("()=>{T.c.doc.active=3}"); a.pg.keyboard.press('Control+v'); a.wait(250)
+    fl = a.E("()=>!!T.c.Float.cur"); a.pg.keyboard.press('Enter'); a.wait(80)
+    rec(G, '38. Ctrl o ⌘ + C y V copian y pegan', fl and a.E("()=>!!T.box(3)"), fl)
+    r = a.E("""async()=>{await T.reset(1024,1024);const c=T.c;for(let i=0;i<5;i++)T.fillRect(i,100+i*120,100+i*120,300,300,['#f00','#0f0','#00f','#ff0','#0ff'][i]);c.doc.layers.forEach(l=>{l.clip=false;l.blend='source-over';l.opacity=1});c.fullRecompose();
+      const ids=c.doc.layers.map(l=>l.id);c.Layers.moveTo(4,1);const o={orden:c.doc.layers.map(l=>ids.indexOf(l.id)),act:c.doc.active,dif:T.diffComp().max};c.Hist.undo();o.undo=c.doc.layers.map(l=>ids.indexOf(l.id)).join('')==='01234';return o}""")
+    rec(G, '39. Una capa se puede mover varios puestos de una vez y el dibujo se recompone bien', r['orden'] == [0, 4, 1, 2, 3] and r['act'] == 1 and r['dif'] <= 2 and r['undo'], r)
+    a.E("async()=>{await T.reset(1024,1024);window.__ids=T.c.doc.layers.map(l=>l.id)}")
+    a.pg.click('#t-layers'); a.wait(200)
+    bb = a.E("()=>{const r=document.querySelector('canvas[data-th=\"4\"]').getBoundingClientRect(),r2=document.querySelector('canvas[data-th=\"2\"]').getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2,r2.top+r2.height/2]}")
+    a.pg.mouse.move(bb[0], bb[1]); a.pg.mouse.down(); a.pg.mouse.move(bb[0], (bb[1] + bb[2]) / 2, steps=4); a.pg.mouse.move(bb[0], bb[2] + 4, steps=4); a.wait(60)
+    drag = a.E("()=>!!document.querySelector('.lr.dragging')"); a.pg.mouse.up(); a.wait(150)
+    r = a.E("()=>({orden:T.c.doc.layers.map(l=>window.__ids.indexOf(l.id)),h:T.c.Hist.pos})"); a.pg.keyboard.press('Escape')
+    rec(G, '39. En el panel de capas se arrastra la miniatura para cambiar el orden', drag and r['orden'] == [0, 1, 4, 2, 3] and r['h'] == 1, (drag, r))
+    r = a.E("""async()=>{await T.reset(1024,1024);const c=T.c;T.fillRect(4,300,300,200,200,'#3366ff');c.doc.active=4;c.Layers.set('locked',true,'candado de capa');const h0=T.hashLayer(T.L(4)),p0=c.Hist.pos;document.querySelector('#toast').textContent='';
+      c.setTool('fill');c.doFill(100,100);const t=T.toast();c.S.lasso='fill';c.Lasso.pts=[{x:50,y:50},{x:400,y:50},{x:400,y:400}];c.lassoEnd();const fl=c.Float.begin(T.L(4));c.Layers.clear();c.Layers.mergeDown();const mg=c.Magic.open();c.Layers.del();c.placePart('ojos');await c.Clip.paste();
+      const o={t,igual:T.hashLayer(T.L(4))===h0,pos:c.Hist.pos===p0,fl,mg,n:c.doc.layers.length,flota:!!c.Float.cur};
+      await c.Store.saveNow();const id=c.doc.id;await c.showGallery();await c.openProject(id);await T.settle(1);o.guardado=c.doc.layers[4].locked===true;
+      c.doc.active=4;c.Layers.set('locked',false,'candado de capa');c.doFill(100,100);o.libre=T.alpha(4,100,100)===255;c.Hist.undo();c.Hist.undo();o.undoCandado=c.doc.layers[4].locked===true;return o}""")
+    rec(G, '40. Una capa con candado no admite relleno, lazo, transformar, vaciar, combinar, eliminar ni pegar', 'bloqueada' in r['t'] and r['igual'] and r['pos'] and r['fl'] is False and r['mg'] is False and r['n'] == 5 and not r['flota'], r)
+    rec(G, '40. El candado se guarda con el personaje, se puede quitar y también deshacer', r['guardado'] and r['libre'] and r['undoCandado'], r)
+    a.E("async()=>{await T.reset(1024,1024);const c=T.c;c.doc.active=4;c.Layers.set('locked',true,'candado');c.setTool('brush');T.setBrush('tinta');c.fitView();await T.settle(1)}")
+    a.mouse_stroke([(300, 300), (600, 600)]); a.wait(80)
+    r = a.E("()=>({b:T.box(4),t:T.toast()})")
+    a.pg.click('#t-layers'); a.wait(200); icon = a.E("()=>!!document.querySelector('.lr.act .ln svg')&&document.querySelector('.lr.act .lt').textContent.includes('Bloqueada')"); a.pg.keyboard.press('Escape')
+    rec(G, '40. Al intentar dibujar en una capa con candado no pasa nada y la app lo avisa; la capa muestra el candado', r['b'] is None and 'bloqueada' in r['t'] and icon, (r, icon))
+
+GROUPS = [('seguridad', g_seguridad), ('mantenimiento', g_mantenimiento), ('lapiz2', g_lapiz2), ('memoria', g_memoria), ('controles', g_controles), ('dibujo', g_dibujo), ('seleccion', g_seleccion)]
 
 def main():
     t0 = time.time(); args = sys.argv[1:]

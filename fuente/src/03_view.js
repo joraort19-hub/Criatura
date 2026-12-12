@@ -65,15 +65,18 @@ function drawGuides(){
 /* Lazo, asas de transformar y punta predicha del trazo */
 function drawUi(){
   const c=V.uX,cv=V.el.ui;
-  const lasso=Lasso.pts&&Lasso.pts.length>1,tail=Stroke.live&&Stroke.live.tail;
-  if(!lasso&&!Float.cur&&!tail&&!GapMark.pts&&!ShapeEdit.on){if(V.uiDrawn){c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);V.uiDrawn=false}return}
+  const lasso=Lasso.pts&&(Lasso.pts.length>1||Lasso.polyOn),tail=Stroke.live&&Stroke.live.tail;
+  if(!Sel.paths.length&&!lasso&&!Float.cur&&!tail&&!GapMark.pts&&!ShapeEdit.on){if(V.uiDrawn){c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);V.uiDrawn=false}return}
   c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);V.uiDrawn=true;
   setDocTransform(c);const px=1/V.s;
+  for(const sp of Sel.paths){const pa=lassoPathM(sp.pts);c.save();c.lineWidth=1.6*px;c.strokeStyle='#fff';c.stroke(pa);c.strokeStyle=sp.sub?'#ff5a6e':'#1c1921';c.setLineDash([6*px,6*px]);c.stroke(pa);c.restore()}
   if(lasso){
-    const p=Lasso.pts;c.save();c.beginPath();c.moveTo(p[0].x,p[0].y);for(let i=1;i<p.length;i++)c.lineTo(p[i].x,p[i].y);
-    if(S.lasso==='fill'&&!Lasso.select){c.closePath();c.globalAlpha=.35;c.fillStyle=S.color;c.fill();c.globalAlpha=1}
-    c.lineWidth=1.6*px;c.strokeStyle='#fff';c.stroke();c.strokeStyle='#1c1921';c.setLineDash([6*px,6*px]);c.stroke();
-    if(S.sym){c.scale(-1,1);c.translate(-doc.w,0);c.globalAlpha=.6;c.stroke()}
+    const p=Lasso.pts,pa=new Path2D();pa.moveTo(p[0].x,p[0].y);for(let i=1;i<p.length;i++)pa.lineTo(p[i].x,p[i].y);
+    c.save();
+    if(S.lasso==='fill'&&!Lasso.select&&p.length>2){const pf=new Path2D(pa);pf.closePath();c.globalAlpha=.35;c.fillStyle=S.color;c.fill(pf);c.globalAlpha=1}
+    c.lineWidth=1.6*px;c.strokeStyle='#fff';c.stroke(pa);c.strokeStyle='#1c1921';c.setLineDash([6*px,6*px]);c.stroke(pa);
+    if(!Lasso.select)for(const M of symMats()){c.save();c.transform(M.a,M.b,M.c,M.d,M.e,M.f);c.globalAlpha=.6;c.stroke(pa);c.restore()}
+    if(Lasso.polyOn){c.setLineDash([]);p.forEach((q,i)=>{c.beginPath();c.arc(q.x,q.y,(i?5:9)*px,0,Math.PI*2);c.fillStyle=i?'#fff':'#5ec8f2';c.fill();c.lineWidth=1.5*px;c.strokeStyle='#1c1921';c.stroke()})}
     c.restore();
   }
   if(Float.cur)drawHandles(c);
