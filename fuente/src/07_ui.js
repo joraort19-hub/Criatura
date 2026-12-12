@@ -61,8 +61,8 @@ function segBind(el,fn){if(!el)return;$$('button',el).forEach(b=>b.onclick=()=>{
 /* ===== Deslizadores verticales de tamaño y opacidad ===== */
 function vslider(el,{get,set,toT,fromT,fmt,dot}){
   const fl=$('.fl',el),th=$('.th',el),bub=$('.bub',el),lbl=$('.bub span',el),dt=$('.bub i',el);
-  const show=()=>{const t=clamp(toT(get()),0,1),H=el.clientHeight-20,y=10+(1-t)*H;th.style.top=y+'px';bub.style.top=y+'px';fl.style.height=(t*100)+'%';lbl.textContent=fmt(get());if(dt&&dot){const d=dot();dt.style.width=dt.style.height=d+'px'}el.setAttribute('aria-valuetext',fmt(get()))};
-  const at=e=>{const r=el.getBoundingClientRect();set(fromT(clamp(1-(e.clientY-r.top-10)/(r.height-20),0,1)));show();placeCursor()};
+  const show=()=>{const t=clamp(toT(get()),0,1),y=`calc(${(1-t)*100}% + ${10-(1-t)*20}px)`;th.style.top=y;bub.style.top=y;fl.style.height=(t*100)+'%';lbl.textContent=fmt(get());if(dt&&dot){const d=dot();dt.style.width=dt.style.height=d+'px'}el.setAttribute('aria-valuetext',fmt(get()))};
+  const at=e=>{const r=el.getBoundingClientRect(),z=S.uiScale||1;set(fromT(clamp(1-(e.clientY-r.top-10*z)/(r.height-20*z),0,1)));show();placeCursor()};
   el.addEventListener('pointerdown',e=>{e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch(_){}el.classList.add('drag');at(e)});
   el.addEventListener('pointermove',e=>{if(el.classList.contains('drag'))at(e)});
   const end=()=>{if(el.classList.contains('drag')){el.classList.remove('drag');saveBS()}};
@@ -553,7 +553,7 @@ function newProjectDialog(){
 
 /* ===== Conexión de la interfaz ===== */
 function bindUI(){
-  bindColor();bindLayers();bindBrushes();bindPartsGuides();bindMenu();bindMagic();bindGallery();
+  bindColor();bindLayers();bindBrushes();bindPartsGuides();bindMenu();bindMagic();bindGallery();bindCtl();
   document.addEventListener('pointerdown',e=>{if(!Pop.open)return;const el=$('#pop-'+Pop.open);if(el.contains(e.target)||(Pop.btn&&Pop.btn.contains(e.target))||V.el.stage.contains(e.target))return;if(e.target.closest('#modal'))return;Pop.close()},true);
   $$('#tools [data-tool]').forEach(b=>b.onclick=()=>{const t=b.dataset.tool;if(t===S.tool&&(t==='brush'||t==='eraser')){Pop.toggle('brush',$('#o-brush')||b);return}setTool(t)});
   $('#b-parts').onclick=e=>Pop.toggle('parts',e.currentTarget);

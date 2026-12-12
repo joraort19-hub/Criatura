@@ -14,10 +14,10 @@ function viewResize(){
   V.viewDirty=V.guideDirty=V.uiDirty=true;V.uiDrawn=true;
 }
 function attachDoc(){const st=V.el.stage;if(W.comp.parentNode!==st)st.insertBefore(W.comp,V.el.guides);W.comp.style.width=doc.w+'px';W.comp.style.height=doc.h+'px';V.viewDirty=true}
-function fitScale(){const top=118,bot=28,side=Math.min(96,V.w*.1);return Math.min(Math.max(80,V.w-side*2)/doc.w,Math.max(80,V.h-top-bot)/doc.h)}
+function fitScale(){const z=S.uiScale||1,top=118*z,bot=28,side=Math.min(96*z,V.w*.1);return Math.min(Math.max(80,V.w-side*2)/doc.w,Math.max(80,V.h-top-bot)/doc.h)}
 function fitView(){
   if(!doc)return;
-  const top=118,bot=28,side=Math.min(96,V.w*.1);
+  const z=S.uiScale||1,top=118*z,bot=28,side=Math.min(96*z,V.w*.1);
   const aw=Math.max(80,V.w-side*2),ah=Math.max(80,V.h-top-bot);
   V.s=Math.min(aw/doc.w,ah/doc.h);V.r=0;
   const cx=side+aw/2,cy=top+ah/2;

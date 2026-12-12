@@ -211,6 +211,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
       <button type="button" id="q-shadow" title="Sombra del color actual" aria-label="Sombra del color actual"></button>
     </div>
     <button class="ib sm" id="q-fit" type="button" aria-label="Encajar lienzo" title="Encajar lienzo"><i data-ic="fit"></i></button>
+    <button class="ib sm" id="q-gray" type="button" aria-label="Ver en grises" title="Ver en grises (valores)"><i data-ic="eye"></i></button>
   </aside>
 
 <style>
@@ -249,6 +250,12 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .slider input{flex:1}
 .slider output{width:44px;text-align:right;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
 </style>
+
+  <div class="pop" id="pop-hist" hidden style="right:calc(150px + var(--sr));top:calc(62px + var(--st));width:280px">
+    <h3>Historial<small id="h-count" style="font:500 13px var(--ui);color:var(--mute);margin-left:4px"></small></h3>
+    <div class="body" id="h-list"></div>
+  </div>
+  <button id="ui-back" type="button" class="glass" aria-label="Mostrar la interfaz" title="Mostrar la interfaz"><i data-ic="eye"></i></button>
 
   <div class="pop" id="pop-layers" hidden style="right:max(10px,var(--sr));top:calc(62px + var(--st));width:330px">
     <h3>Capas<small id="l-count" style="font:500 13px var(--ui);color:var(--mute);margin-left:4px"></small><span class="sp"></span><button class="ib sm" id="l-add" type="button" aria-label="Nueva capa" title="Nueva capa"><i data-ic="plus"></i></button></h3>

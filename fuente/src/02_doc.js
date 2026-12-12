@@ -187,7 +187,7 @@ const Hist={
     this.stack.push(e);this.pos++;this.bytes+=e.bytes;
     if(e.metaBefore)Journal.needFull=true;(e.patches||[]).forEach(p=>Journal.note(p.layer,p));
     while((this.bytes>this.MAXB||this.stack.length>this.MAX)&&this.stack.length>1){const x=this.stack.shift();this.pos--;this.bytes-=x.bytes;freeEntry(x)}
-    this.kick();updateUndoUI();docChanged();
+    this.kick();updateUndoUI();docChanged();if(Pop.open==='hist')renderHist();
   },
   undo(){
     if(Magic.on){Magic.cancel();closeMagic();return}
@@ -210,6 +210,7 @@ const Hist={
     if(e.metaBefore){fullRecompose();renderLayers();renderOpts();Journal.needFull=true}else ps.forEach(p=>markDirty(p));
     ps.forEach(p=>Journal.note(p.layer,p));
     if(Pop.open==='layers')renderLayersSoon();
+    if(Pop.open==='hist'&&!this.going)renderHist();
     updateUndoUI();docChanged();
   }
 };

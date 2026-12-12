@@ -6,7 +6,8 @@ const S={
   pen:lsGet('pen','auto'),curve:lsGet('curve',1),minPress:lsGet('minPress',0),cursor:lsGet('cursor',true),qs:lsGet('qs',true),
   predict:lsGet('predict',true),palm:lsGet('palm',true),fingerPick:lsGet('fingerPick',true),
   cal:lsGet('cal',null),calOn:lsGet('calOn',false),vstab:lsGet('vstab',true),palmLearn:lsGet('palmLearn',true),adapt:lsGet('adapt',true),
-  magicTarget:'layer',palette:lsGet('palette',0),memTier:lsGet('memTier','normal'),fillBg:'auto'
+  magicTarget:'layer',palette:lsGet('palette',0),memTier:lsGet('memTier','normal'),fillBg:'auto',
+  lefty:lsGet('lefty',false),uiScale:lsGet('uiScale',1),keys:lsGet('keys',{}),gest:Object.assign({tap2:'undo',tap3:'redo',dbl:'none',pinchFit:true},lsGet('gest',{}))
 };
 
 /* ===== Entrada: Apple Pencil, dedos, ratón y teclado ===== */
@@ -39,7 +40,7 @@ function navMove(){
   V.x=m.x-V.s*(x*c-q.y*s);V.y=m.y-V.s*(x*s+q.y*c);V.viewDirty=true;
 }
 /* Pellizco rápido hacia dentro: el lienzo se encaja en la pantalla */
-function navEnd(){const n=P.nav;P.nav=null;P.navMouse=false;if(n&&n.pinch&&nowMs()-n.t0<450&&V.s<fitScale()*.8){fitView();showHud('Lienzo encajado')}}
+function navEnd(){const n=P.nav;P.nav=null;P.navMouse=false;if(S.gest.pinchFit&&n&&n.pinch&&nowMs()-n.t0<450&&V.s<fitScale()*.8){fitView();showHud('Lienzo encajado')}}
 function zoomAt(x,y,k){const q=toDoc(x,y);V.s=clamp(V.s*k,minScale(),64);const px=q.x*vm(),c=Math.cos(V.r),s=Math.sin(V.r);V.x=x-V.s*(px*c-q.y*s);V.y=y-V.s*(px*s+q.y*c);V.viewDirty=true;showHud(zoomText())}
 
 function onDown(e){
@@ -143,7 +144,13 @@ function onUp(e){
     if(!g.moved&&nowMs()-g.t0<400&&g.max>=2&&nowMs()-P.penT>500&&!(P.act&&P.act.type!=='touch')){
       if(P.act&&P.act.type==='touch')cancelAction();
       if(P.nav&&P.nav.view0){Object.assign(V,P.nav.view0);V.viewDirty=true}
-      P.nav=null;if(g.max===2)Hist.undo();else Hist.redo();return;
+      P.nav=null;runAction(g.max===2?S.gest.tap2:S.gest.tap3);return;
+    }
+    // doble toque con un dedo (solo cuando el dedo no dibuja)
+    if(!g.moved&&g.max===1&&nowMs()-g.t0<250&&penOnly()&&S.gest.dbl!=='none'&&nowMs()-P.penT>500&&!P.act){
+      const lt=P.lastTap;
+      if(lt&&nowMs()-lt.t<350&&Math.hypot(info.x-lt.x,info.y-lt.y)<44){P.lastTap=null;if(P.nav&&P.nav.view0){Object.assign(V,P.nav.view0);V.viewDirty=true}P.nav=null;runAction(S.gest.dbl);return}
+      P.lastTap={t:nowMs(),x:info.x,y:info.y};
     }
   }
   if(P.nav&&(info.type==='touch'||P.navMouse)){if(navPointers().length)navInit();else navEnd();return}
@@ -186,14 +193,11 @@ function bindInput(){
     if(mod&&k==='z'){e.preventDefault();e.shiftKey?Hist.redo():Hist.undo();return}
     if(mod&&k==='y'){e.preventDefault();Hist.redo();return}
     if(mod)return;
-    const map={b:'brush',e:'eraser',g:'fill',l:'lasso',v:'transform',i:'picker'};
-    if(map[k]){setTool(map[k]);return}
     if(k===' '){P.space=true;e.preventDefault();return}
-    if(k==='['||k===']'){const st=curBrushState();st.size=clamp(Math.round(st.size*(k===']'?1.15:1/1.15)),1,500);saveBS();syncSliders();placeCursor();return}
     if(k==='enter'&&Float.cur){Float.commit();setTool(S.prevTool==='transform'?'brush':S.prevTool);return}
-    if(k==='escape'){if(Float.cur){Float.cancel();return}Pop.close();return}
-    if(k==='0'){fitView();return}
-    if(k==='s'){toggleSym();return}
+    if(k==='escape'){if(Float.cur){Float.cancel();return}if(document.body.classList.contains('clean')){toggleClean(false);return}Pop.close();return}
+    const act=Object.keys(KEYDEF).find(a=>keyOf(a)===k);
+    if(act){e.preventDefault();runAction(act);return}
   });
   addEventListener('keyup',e=>{if(e.key===' ')P.space=false});
 }

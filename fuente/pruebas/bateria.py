@@ -893,7 +893,7 @@ def g_interfaz(a):
     a.pg.click('#t-gallery'); a.wait(900)
     a.pg.click('#g-new'); a.wait(200)
     r = a.E("()=>({t:document.querySelectorAll('#np-tpl .tpl').length,s:document.querySelectorAll('#np-size button').length})")
-    rec(G, 'Nuevo personaje ofrece 7 plantillas y 4 tamaños', r['t'] == 7 and r['s'] == 4, r)
+    rec(G, 'Nuevo personaje ofrece 7 plantillas y 6 tamaños', r['t'] == 7 and r['s'] == 6, r)
     a.pg.click('#np-tpl [data-k="volador"]'); a.pg.click('#np-size [data-k="h"]'); a.pg.click('#np-paper [data-k="none"]'); a.pg.click('#np-ok'); a.wait(600)
     r = a.E("()=>({w:T.c.doc.w,h:T.c.doc.h,tpl:T.c.doc.guide.tpl,pv:T.c.doc.paperVisible})")
     rec(G, 'Crear un personaje con plantilla, tamaño y papel elegidos', r == {'w': 2048, 'h': 1536, 'tpl': 'volador', 'pv': False}, r)

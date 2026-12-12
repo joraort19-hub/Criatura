@@ -256,7 +256,99 @@ def g_memoria(a, tag=''):
     ok = r['pts'] and any(abs(p['x'] - 700) < 40 and abs(p['y'] - 515) < 40 for p in r['pts'])
     rec(G, '34. Si el color se sale, un círculo marca dónde está abierta la línea', bool(ok) and 'se salió' in r['t'] and r['ink'] > 0, r)
 
-GROUPS = [('seguridad', g_seguridad), ('mantenimiento', g_mantenimiento), ('lapiz2', g_lapiz2), ('memoria', g_memoria)]
+# ---------------------------------------------------------------- Tanda 4
+def g_controles(a, tag=''):
+    G = 'Controles' + tag
+    print('\n' + G)
+    a.E("async()=>{await T.reset(1024,1024);T.c.fitView();await T.settle(2)}")
+    inside = """()=>{const ok=s=>{const e=document.querySelector(s);if(!e||e.hidden)return true;const r=e.getBoundingClientRect();return r.width===0||(r.left>=-1&&r.top>=-1&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1)};return['#top','#left','#tools','#opts'].every(ok)}"""
+    a.pg.click('#t-menu'); a.wait(150); a.pg.click('[data-act="ctl"]'); a.wait(200)
+    a.pg.click('#ct-hand [data-v="1"]'); a.wait(80)
+    r = a.E("()=>{const l=document.querySelector('#left').getBoundingClientRect(),t=document.querySelector('#tools').getBoundingClientRect();return{l:l.left>innerWidth/2,t:t.right<innerWidth/2,ls:JSON.parse(localStorage.getItem('criatura.lefty'))}}")
+    rec(G, '21. Modo zurdo: los deslizadores pasan a la derecha y las herramientas a la izquierda, y se recuerda', r['l'] and r['t'] and r['ls'] is True, r)
+    a.pg.click('#ct-hand [data-v="0"]')
+    for z, name in [(1.15, 'Grande'), (.88, 'Compacto')]:
+        a.pg.click(f'#ct-size [data-v="{z}"]'); a.wait(120)
+        a.E("()=>document.querySelector('#modal [data-close]').click()"); a.wait(120)
+        r = a.E("()=>{const t=document.querySelector('#top').getBoundingClientRect(),d=document.querySelector('#doc').getBoundingClientRect(),b=document.querySelector('[data-tool=brush]').getBoundingClientRect();return{h:t.height,w:t.width,iw:innerWidth,doc:d.top>=t.bottom-1&&d.bottom<=innerHeight+1,b:b.width}}")
+        ok_in = a.E(inside)
+        rec(G, f'23. Tamaño de interfaz «{name}»: la barra y los botones cambian de tamaño y todo cabe en pantalla', abs(r['h'] - 54 * z) < 1.5 and abs(r['b'] - 44 * z) < 1.5 and abs(r['w'] - r['iw']) < 2 and ok_in and r['doc'], r)
+        pops_ok = True
+        for btn, pid in [('#t-layers', 'pop-layers'), ('#t-color', 'pop-color'), ('#t-menu', 'pop-menu')]:
+            a.pg.click(btn); a.wait(120)
+            pops_ok &= a.E("([p])=>{const r=document.getElementById(p).getBoundingClientRect();return r.left>=0&&r.top>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1}", [pid])
+            a.pg.keyboard.press('Escape'); a.wait(60)
+        bb = a.E("()=>{const r=document.querySelector('#s-size').getBoundingClientRect();return[r.left+r.width/2,r.top,r.height]}")
+        a.pg.mouse.click(bb[0], bb[1] + bb[2] * .5); a.wait(60)
+        mid = a.E("()=>T.c.bstate('brush',T.c.S.brush).size")
+        rec(G, f'23. Con tamaño «{name}» los paneles caben y el deslizador de tamaño responde donde tocas', pops_ok and 15 <= mid <= 32, (pops_ok, mid))
+        a.pg.click('#t-menu'); a.wait(150); a.pg.click('[data-act="ctl"]'); a.wait(200)
+    a.pg.click('#ct-size [data-v="1"]'); a.wait(80)
+    # atajos
+    a.pg.click('#ct-keys [data-key="brush"]'); a.pg.keyboard.press('q'); a.wait(60)
+    a.pg.click('#ct-keys [data-key="eraser"]'); a.pg.keyboard.press('g'); a.wait(60)
+    k = a.E("()=>({brush:T.c.keyOf('brush'),eraser:T.c.keyOf('eraser'),fill:T.c.keyOf('fill'),txt:document.querySelector('#ct-keys [data-key=brush]').textContent})")
+    a.E("()=>document.querySelector('#modal [data-close]').click()"); a.wait(80)
+    a.E("()=>T.c.setTool('lasso')"); a.pg.keyboard.press('q'); t1 = a.E("()=>T.c.S.tool"); a.pg.keyboard.press('g'); t2 = a.E("()=>T.c.S.tool"); a.pg.keyboard.press('b'); t3 = a.E("()=>T.c.S.tool")
+    rec(G, '24. Un atajo se puede cambiar por otra tecla; si la tecla ya se usaba, la otra acción queda libre', k['brush'] == 'q' and k['eraser'] == 'g' and k['fill'] == '' and k['txt'] == 'Q' and t1 == 'brush' and t2 == 'eraser' and t3 == 'eraser', (k, t1, t2, t3))
+    a.pg.click('#t-menu'); a.wait(150); a.pg.click('[data-act="ctl"]'); a.wait(200); a.pg.click('#ct-reset'); a.wait(60)
+    a.E("()=>document.querySelector('#modal [data-close]').click()"); a.pg.keyboard.press('b'); t = a.E("()=>T.c.S.tool")
+    rec(G, '24. «Restablecer atajos» devuelve las teclas originales', t == 'brush' and a.E("()=>T.c.keyOf('fill')") == 'g', t)
+    a.pg.keyboard.press('x'); t1 = a.E("()=>T.c.S.tool"); a.pg.keyboard.press('x'); t2 = a.E("()=>T.c.S.tool")
+    a.pg.keyboard.press('k'); g1 = a.E("()=>document.querySelector('#studio').classList.contains('gray')"); a.pg.keyboard.press('k')
+    a.pg.keyboard.press('Tab'); c1 = a.E("()=>getComputedStyle(document.querySelector('#top')).display"); a.pg.click('#ui-back'); c2 = a.E("()=>getComputedStyle(document.querySelector('#top')).display")
+    rec(G, '24. Atajos nuevos: X alterna pincel y borrador, K muestra los grises y Tab oculta la interfaz', t1 == 'eraser' and t2 == 'brush' and g1 and c1 == 'none' and c2 != 'none', (t1, t2, g1, c1, c2))
+    r = a.E("""async()=>{await T.reset(1024,1024);const c=T.c;T.fillRect(0,100,100,800,800,'#e0527a');const h=T.hashAll(),p0=T.comp(500,500);c.toggleGray(true);await T.settle(2);
+      const f=getComputedStyle(document.querySelector('#doc')).filter,b=document.querySelector('#q-gray').classList.contains('on');const igual=T.hashAll()===h&&String(T.comp(500,500))===String(p0);c.toggleGray(false);return{f,b,igual}}""")
+    rec(G, '43. La vista en grises se aplica solo en pantalla: los píxeles del dibujo no cambian', 'grayscale(1)' in r['f'] and r['b'] and r['igual'], r)
+    # historial de pasos
+    r = a.E("""async()=>{await T.reset(1024,1024);const c=T.c;T.outline(4,300,300,300,300,8);const H=[T.hashAll(false)];for(let i=0;i<5;i++){T.stroke(T.line(100,150+i*120,900,150+i*120),{brush:'tinta',layer:4});H.push(T.hashAll(false))}
+      c.doc.active=0;c.doFill(450,450);H.push(T.hashAll(false));window.__H=H;return H.length}""")
+    a.pg.click('#t-menu'); a.wait(150); a.pg.click('[data-act="hist"]'); a.wait(200)
+    rows = a.E("()=>[...document.querySelectorAll('#h-list .hrow')].map(b=>b.innerText.replace(/[ \\n\\t]+/g,' ').trim())")
+    a.pg.click('#h-list [data-h="2"]'); a.wait(200)
+    s2 = a.E("()=>({pos:T.c.Hist.pos,igual:T.hashAll(false)===window.__H[2],on:document.querySelector('#h-list .hrow.on').dataset.h,cnt:document.querySelector('#h-count').textContent})")
+    a.pg.click('#h-list [data-h="6"]'); a.wait(200)
+    s6 = a.E("()=>({pos:T.c.Hist.pos,igual:T.hashAll(false)===window.__H[6]})")
+    a.pg.click('#h-list [data-h="0"]'); a.wait(200)
+    s0 = a.E("()=>({pos:T.c.Hist.pos,igual:T.hashAll(false)===window.__H[0]})"); a.pg.keyboard.press('Escape')
+    rec(G, '25. El historial lista cada paso con su nombre', len(rows) == 7 and rows[0] == '0 Estado inicial' and rows[1] == '1 Trazo' and rows[6] == '6 Relleno', rows)
+    rec(G, '25. Tocar un paso salta a ese estado exacto, hacia atrás y hacia adelante', s2['pos'] == 2 and s2['igual'] and s2['on'] == '2' and s2['cnt'] == 'Paso 2 de 6' and s6['pos'] == 6 and s6['igual'] and s0['pos'] == 0 and s0['igual'], (s2, s6, s0))
+    x, y = a.E("()=>{const r=document.querySelector('#t-undo').getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]}")
+    a.E("()=>{T.c.Hist.go(3)}"); a.wait(150)
+    a.pg.mouse.move(x, y); a.pg.mouse.down(); a.wait(650); a.pg.mouse.up(); a.wait(100)
+    r = a.E("()=>({open:!document.querySelector('#pop-hist').hidden,pos:T.c.Hist.pos})"); a.pg.keyboard.press('Escape')
+    rec(G, '25. Mantener pulsado Deshacer abre el historial sin deshacer nada', r['open'] and r['pos'] == 3, r)
+    if a.cdp:
+        def setup(g):
+            a.E("async([g])=>{await T.reset(1024,1024);const c=T.c;c.doc.active=4;T.setBrush('tinta');c.S.pen='auto';c.S.palm=true;c.Palm.reset();c.P.penSeen=true;c.P.penT=-1e9;c.P.lastTap=null;Object.assign(c.S.gest,{tap2:'undo',tap3:'redo',dbl:'none',pinchFit:true},g);T.stroke(T.line(100,100,900,100),{brush:'tinta',layer:4});c.fitView();c.V.s*=2;c.V.viewDirty=true;await T.settle(2)}", [g])
+        setup({'tap2': 'fit', 'tap3': 'none'})
+        a.touch('touchStart', [(500, 500), (600, 500)]); a.wait(40); a.touch('touchEnd', []); a.wait(100)
+        r1 = a.E("()=>({fit:Math.abs(T.c.V.s-T.c.fitScale())<1e-6,h:T.c.Hist.pos})")
+        a.touch('touchStart', [(500, 500), (600, 500), (700, 500)]); a.wait(40); a.touch('touchEnd', []); a.wait(100)
+        r2 = a.E("()=>T.c.Hist.pos")
+        rec(G, '22. El toque con dos dedos se puede cambiar (aquí, encajar el lienzo) y el de tres dedos se puede desactivar', r1['fit'] and r1['h'] == 1 and r2 == 1, (r1, r2))
+        setup({'dbl': 'swap'})
+        for _ in range(2):
+            a.touch('touchStart', [(500, 500)]); a.wait(40); a.touch('touchEnd', []); a.wait(90)
+        t = a.E("()=>T.c.S.tool")
+        a.touch('touchStart', [(500, 500)]); a.wait(40); a.touch('touchEnd', []); a.wait(600)
+        t_single = a.E("()=>T.c.S.tool")
+        rec(G, '22. El doble toque con un dedo ejecuta la acción elegida (alternar pincel y borrador); un solo toque no hace nada', t == 'eraser' and t_single == 'eraser', (t, t_single))
+        setup({'pinchFit': False}); s0 = a.E("()=>T.c.V.s")
+        a.touch('touchStart', [(400, 400), (800, 400)])
+        for k in range(1, 6): a.touch('touchMove', [(400 + k * 30, 400), (800 - k * 30, 400)])
+        a.touch('touchEnd', []); a.wait(100)
+        r = a.E("()=>({s:T.c.V.s,fit:T.c.fitScale()})")
+        rec(G, '22. Con el pellizco rápido desactivado, pellizcar solo aleja', abs(r['s'] - r['fit']) > 1e-3 and r['s'] < s0, r)
+        a.E("()=>{Object.assign(T.c.S.gest,{tap2:'undo',tap3:'redo',dbl:'none',pinchFit:true})}")
+    a.pg.click('#t-menu'); a.wait(150); a.pg.click('[data-act="ctl"]'); a.wait(200)
+    a.pg.select_option('#ct-dbl', 'gray'); a.pg.click('#ct-pf'); a.pg.click('#ct-mem [data-v="alta"]'); a.wait(60)
+    r = a.E("()=>({g:JSON.parse(localStorage.getItem('criatura.gest')),m:JSON.parse(localStorage.getItem('criatura.memTier')),max:T.c.maxLayers(2048,2048)})")
+    a.pg.select_option('#ct-dbl', 'none'); a.pg.click('#ct-pf'); a.pg.click('#ct-mem [data-v="normal"]'); a.E("()=>document.querySelector('#modal [data-close]').click()")
+    rec(G, '22. Los gestos y la memoria para capas se eligen en la ventana de controles y se recuerdan', r['g']['dbl'] == 'gray' and r['g']['pinchFit'] is False and r['m'] == 'alta' and r['max'] == 25, r)
+
+GROUPS = [('seguridad', g_seguridad), ('mantenimiento', g_mantenimiento), ('lapiz2', g_lapiz2), ('memoria', g_memoria), ('controles', g_controles)]
 
 def main():
     t0 = time.time(); args = sys.argv[1:]
