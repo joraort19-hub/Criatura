@@ -1,0 +1,1574 @@
+[
+{
+"g": "Seguridad del trabajo",
+"n": "8. Después de un trazo se guarda solo la zona que cambió (diario)",
+"ok": true,
+"d": "{'n': 1, 'bytes': 11430, 'vacia': True, 'save': 'Guardado', 'base': True}"
+},
+{
+"g": "Seguridad del trabajo",
+"n": "15. Guardar la zona de un trazo ocupa mucho menos que la capa entera",
+"ok": true,
+"d": "11430 bytes"
+},
+{
+"g": "Seguridad del trabajo",
+"n": "8. Si la app se cierra antes del guardado completo, el trazo se recupera al abrir",
+"ok": true,
+"d": "{'igual': True}"
+},
+{
+"g": "Seguridad del trabajo",
+"n": "8. Se recuperan relleno, lazo y deshacer hechos después del último guardado",
+"ok": true,
+"d": "{'igual': True}"
+},
+{
+"g": "Seguridad del trabajo",
+"n": "8. Un cambio de capas provoca un guardado completo y la capa nueva se conserva",
+"ok": true,
+"d": "{'capas': 6, 'igual': True}"
+},
+{
+"g": "Seguridad del trabajo",
+"n": "15. El guardado completo reúne las zonas y vacía el diario",
+"ok": true,
+"d": "{'antes': 3, 'despues': 0, 'capa': True}"
+},
+{
+"g": "Seguridad del trabajo",
+"n": "11. Al pasar a segundo plano se guarda de inmediato",
+"ok": true,
+"d": "True"
+},
+{
+"g": "Seguridad del trabajo",
+"n": "11. Una transformación a medias se aplica antes de guardar al salir (no se pierde el contenido)",
+"ok": true,
+"d": "{'b': {'x': 600, 'y': 400, 'w': 100, 'h': 100}, 'a': 255}"
+},
+{
+"g": "Seguridad del trabajo",
+"n": "9. El respaldo reúne todos los personajes en un solo archivo",
+"ok": true,
+"d": "{'n': 2, 'size': 43595, 'res': {'added': 2, 'skipped': 0}, 'ok': True, 'again': {'added': 0, 'skipped': 2}, 'metas': 2}"
+},
+{
+"g": "Seguridad del trabajo",
+"n": "9. Restaurar el respaldo devuelve cada personaje idéntico (incluido el diario pendiente)",
+"ok": true,
+"d": "{'n': 2, 'size': 43595, 'res': {'added': 2, 'skipped': 0}, 'ok': True, 'again': {'added': 0, 'skipped': 2}, 'metas': 2}"
+},
+{
+"g": "Seguridad del trabajo",
+"n": "9. Restaurar dos veces no duplica personajes",
+"ok": true,
+"d": "{'n': 2, 'size': 43595, 'res': {'added': 2, 'skipped': 0}, 'ok': True, 'again': {'added': 0, 'skipped': 2}, 'metas': 2}"
+},
+{
+"g": "Seguridad del trabajo",
+"n": "9. Si un personaje cambió desde el respaldo, se restaura como copia y no reemplaza nada",
+"ok": true,
+"d": "{'res': {'added': 1, 'skipped': 1}, 'n': 3, 'copia': True}"
+},
+{
+"g": "Seguridad del trabajo",
+"n": "9. Un archivo que no es un respaldo se rechaza con aviso",
+"ok": true,
+"d": "{'t': 'No se pudo restaurar: el archivo no es un respaldo de Criatura válido', 'n': 3}"
+},
+{
+"g": "Seguridad del trabajo",
+"n": "10. Una versión guardada se restaura como personaje nuevo, idéntica a como estaba",
+"ok": true,
+"d": "{'n': 1, 'igual': True, 'name': 'Con versiones (versión del 12 dic)', 'id': 'mxkbn1unsztarb', 'nid': 'mxkbn20i8zqj8b'}"
+},
+{
+"g": "Seguridad del trabajo",
+"n": "10. Se conservan como máximo 5 versiones por personaje",
+"ok": true,
+"d": "{'n': 5, 'ok': True}"
+},
+{
+"g": "Seguridad del trabajo",
+"n": "10. Al abrir un personaje se guarda sola una versión, y no se repite antes de 12 horas",
+"ok": true,
+"d": "{'n1': 1, 'n2': 1}"
+},
+{
+"g": "Seguridad del trabajo",
+"n": "12. El indicador de espacio suma cada personaje y sus versiones",
+"ok": true,
+"d": "{'rows': 6, 'total': 234485, 'suma': 234485, 'conVers': True, 'p': False, 'quota': 10737860608}"
+},
+{
+"g": "Seguridad del trabajo",
+"n": "7. Se pide al sistema almacenamiento protegido y se conoce la respuesta",
+"ok": true,
+"d": "False"
+},
+{
+"g": "Seguridad del trabajo",
+"n": "9. La galería recuerda hacer un respaldo cuando nunca se ha hecho",
+"ok": true,
+"d": "{'v': True, 't': 'Todavía no has hecho un respaldo de tus personajes.\\nRespaldar ahora'}"
+},
+{
+"g": "Seguridad del trabajo",
+"n": "12. La ventana «Respaldo y espacio» muestra protección, último respaldo y espacio por personaje",
+"ok": true,
+"d": "Respaldo y espacio\nAlmacenamiento protegido\nEl sistema todavía no lo concede. Suele concederlo cuando la app está en la "
+},
+{
+"g": "Seguridad del trabajo",
+"n": "9. «Respaldar todo» entrega el archivo y anota la fecha del respaldo",
+"ok": true,
+"d": "('Criatura respaldo 2026-12-12.criatura-respaldo', {'last': True, 'note': True})"
+},
+{
+"g": "Seguridad del trabajo",
+"n": "10. El menú de cada personaje abre sus versiones anteriores",
+"ok": true,
+"d": "Versiones de «Prueba»\n\nCada vez que abres el personaje (como máximo cada 12 horas) se guarda una ver"
+},
+{
+"g": "Autoprueba y mantenimiento",
+"n": "18. La autoprueba ejecuta al menos 30 comprobaciones en el equipo",
+"ok": true,
+"d": "32"
+},
+{
+"g": "Autoprueba y mantenimiento",
+"n": "18. La autoprueba no encuentra fallas en este equipo",
+"ok": true,
+"d": "{'n': 32, 'bad': [], 'ok': 26, 'igual': True, 'kv': None, 'txt': 'Autoprueba de Criatura Studio 3.0 · 12/12/2026, 5:18:28 a.m.'}"
+},
+{
+"g": "Autoprueba y mantenimiento",
+"n": "18. La autoprueba no toca el dibujo ni deja datos de prueba",
+"ok": true,
+"d": "{'n': 32, 'bad': [], 'ok': 26, 'igual': True, 'kv': None, 'txt': 'Autoprueba de Criatura Studio 3.0 · 12/12/2026, 5:18:28 a.m.'}"
+},
+{
+"g": "Autoprueba y mantenimiento",
+"n": "18. La ventana de autoprueba muestra el resultado de cada comprobación",
+"ok": true,
+"d": "{'s': '26 de 32 comprobaciones correctas, 6 avisos. Los avisos no impiden dibujar.', 'rows': 32, 'dis': False}"
+},
+{
+"g": "Autoprueba y mantenimiento",
+"n": "6. La grabación de 10 segundos registra los eventos del lápiz con su presión e inclinación",
+"ok": true,
+"d": "{'version': '3.0', 'segundos': 3, 'eventos': 41, 'lapiz_eventos': 41, 'lapiz_muestras_por_segundo': 35, 'lapiz_mayor_pausa_ms': 61.8, 'presion_min': 0.31, 'presion_max': 0.69, 'inclinacion_max': 30, 'muestras_agrupadas': False, 'prediccion'"
+},
+{
+"g": "Autoprueba y mantenimiento",
+"n": "6. Al terminar muestra el resumen y permite guardar el archivo",
+"ok": true,
+"d": "Grabación del lápiz\n\nEstos son los datos"
+},
+{
+"g": "Autoprueba y mantenimiento",
+"n": "6. El archivo de la grabación se entrega en formato JSON",
+"ok": true,
+"d": "Criatura grabacion del lapiz.json"
+},
+{
+"g": "Autoprueba y mantenimiento",
+"n": "20. Un error queda anotado en el registro, con versión y equipo",
+"ok": true,
+"d": "{'n': 1, 'txt': True, 'ls': 1, 'ver': True}"
+},
+{
+"g": "Autoprueba y mantenimiento",
+"n": "19. Si hay una versión más nueva aparece el aviso con el botón Actualizar",
+"ok": true,
+"d": "{'hay': True, 'no': False, 'vis': True, 't': 'Hay una versión nueva de Criatura (9.9).\\nActualizar'}"
+},
+{
+"g": "Autoprueba y mantenimiento",
+"n": "19. La lista de novedades de la versión se puede consultar",
+"ok": true,
+"d": "{'n': 8, 't': 'Novedades de la versión 3.0', 'seen': '3.0'}"
+},
+{
+"g": "Autoprueba y mantenimiento",
+"n": "El menú muestra la versión 3.0",
+"ok": true,
+"d": "Criatura Studio · versión 3.0"
+},
+{
+"g": "Lápiz y respuesta",
+"n": "1. La calibración lleva tu presión más suave a 0, la más fuerte a 1 y la media al centro",
+"ok": true,
+"d": "{'cal': {'lo': 0.084, 'hi': 0.586, 'g': 1.095, 'n': 400}, 'bajo': 0, 'alto': 1, 'medio': 0.4988555655389377, 'pocos': None}"
+},
+{
+"g": "Lápiz y respuesta",
+"n": "1. Cinco trazos en la ventana de calibración producen una curva personal y se guarda",
+"ok": true,
+"d": "({'dis': False, 't': 'Listo. Tu trazo más suave: 11 %, el más fuerte: 75 %. Puedes seguir trazando para afinar.'}, {'on': True, 'cal': {'lo': 0.105, 'hi': 0.75, 'g': 1.108, 'n': 105}, 'ls': {'lo': 0.105, 'hi': 0.75, 'g': 1.108, 'n': 105}})"
+},
+{
+"g": "Lápiz y respuesta",
+"n": "1. En el menú se alterna entre la curva Personal y las curvas fijas",
+"ok": true,
+"d": "(True, False, True)"
+},
+{
+"g": "Lápiz y respuesta",
+"n": "2. Al trazar despacio el estabilizador sujeta más; al trazar rápido casi suelta la tinta",
+"ok": true,
+"d": "{'lento': 16.49999999999999, 'rapido': 3.850000000000015, 'fijoL': 11.000000000000005, 'fijoR': 11.000000000000005}"
+},
+{
+"g": "Lápiz y respuesta",
+"n": "3. La punta predicha funciona también en el lápiz de boceto y el crayón (el aerógrafo no se puede anticipar)",
+"ok": true,
+"d": "{'tinta': True, 'boceto': True, 'crayon': True, 'aero': False, 'pincel': True}"
+},
+{
+"g": "Lápiz y respuesta",
+"n": "3. Con el crayón se dibuja la punta predicha mientras trazas",
+"ok": true,
+"d": "142"
+},
+{
+"g": "Lápiz y respuesta",
+"n": "4. Tras varios trazos la app aprende de qué lado apoyas la mano",
+"ok": true,
+"d": "{'n': 9, 'l': 'Mano aprendida: abajo a la derecha', 'z': {'mx': 240, 'my': 170, 'rx': 150, 'ry': 150}}"
+},
+{
+"g": "Lápiz y respuesta",
+"n": "4. Un toque donde suele caer tu mano se ignora aunque sea pequeño",
+"ok": true,
+"d": "([253, 118], [253, 118])"
+},
+{
+"g": "Lápiz y respuesta",
+"n": "4. Un toque del otro lado sí mueve el lienzo",
+"ok": true,
+"d": "([253, 118], [313, 118])"
+},
+{
+"g": "Lápiz y respuesta",
+"n": "4. El menú muestra lo aprendido y al apagarlo se olvida",
+"ok": true,
+"d": "('Mano aprendida: abajo a la derecha', 0)"
+},
+{
+"g": "Lápiz y respuesta",
+"n": "5. Si los cuadros se alargan al dibujar, se activa el modo ligero (vista previa más simple)",
+"ok": true,
+"d": "{'normal': 1600, 'ligero': 1226, 'lite': True, 'dpr': 1, 'cola': False, 'vuelve': True, 'apagado': True, 'dpr2': 2}"
+},
+{
+"g": "Lápiz y respuesta",
+"n": "5. Cuando la fluidez vuelve, regresa la calidad completa; y se puede desactivar",
+"ok": true,
+"d": "{'normal': 1600, 'ligero': 1226, 'lite': True, 'dpr': 1, 'cola': False, 'vuelve': True, 'apagado': True, 'dpr2': 2}"
+},
+{
+"g": "Memoria y velocidad",
+"n": "13. El máximo de capas depende del tamaño del lienzo (14 en 2048 px, 40 en 1200 px) y del ajuste de memoria",
+"ok": true,
+"d": "{'m2048': 14, 'm1200': 40, 'm4096': 5, 'alta': 25, 'txt': '5 de 14'}"
+},
+{
+"g": "Memoria y velocidad",
+"n": "14. Los pasos antiguos del historial se comprimen sin pérdida y ocupan menos memoria",
+"ok": true,
+"d": "{'b0': 6412720, 'b1': 3852001, 'z': 8, 'rec12': True, 'u': True, 'r': True, 'max': 300}"
+},
+{
+"g": "Memoria y velocidad",
+"n": "14. Deshacer y rehacer a través de pasos comprimidos devuelve el dibujo exacto",
+"ok": true,
+"d": "{'b0': 6412720, 'b1': 3852001, 'z': 8, 'rec12': True, 'u': True, 'r': True, 'max': 300}"
+},
+{
+"g": "Memoria y velocidad",
+"n": "16. El relleno en segundo plano da exactamente el mismo resultado que el normal",
+"ok": true,
+"d": "{'usa': True, 'inmediato': 0, 'igual': True, 'hu': 0, 'capa': [255, 136, 0, 255], 't': 'Toca dentro de una zona, no sobre la línea', 'auto': False}"
+},
+{
+"g": "Memoria y velocidad",
+"n": "16. En segundo plano también funcionan los bordes de «Esta capa» y el aviso al tocar la línea",
+"ok": true,
+"d": "{'usa': True, 'inmediato': 0, 'igual': True, 'hu': 0, 'capa': [255, 136, 0, 255], 't': 'Toca dentro de una zona, no sobre la línea', 'auto': False}"
+},
+{
+"g": "Memoria y velocidad",
+"n": "17. En un lienzo de 4096 px el trazo sigue siendo fluido",
+"ok": true,
+"d": "0.6 / 1.9 ms"
+},
+{
+"g": "Memoria y velocidad",
+"n": "17. En 4096 px el relleno va en segundo plano y respeta la línea",
+"ok": true,
+"d": "{'med': 0.6000000005587935, 'p95': 1.8999999994412065, 'bg': True, 'lag': 110.70000000018626, 'dentro': 255, 'fuera': 0, 'igual': True, 'max': 5, 'w': 4096}"
+},
+{
+"g": "Memoria y velocidad",
+"n": "17. Un personaje de 4096 px se guarda y se reabre idéntico",
+"ok": true,
+"d": "{'med': 0.6000000005587935, 'p95': 1.8999999994412065, 'bg': True, 'lag': 110.70000000018626, 'dentro': 255, 'fuera': 0, 'igual': True, 'max': 5, 'w': 4096}"
+},
+{
+"g": "Memoria y velocidad",
+"n": "17. Al crear un personaje se ofrecen los tamaños 3072 y 4096, marcados como experimentales",
+"ok": true,
+"d": "['Cuadrado 2048×2048', 'Vertical 1536×2048', 'Horizontal 2048×1536', 'Ligero 1200×1200', 'Grande 3072×3072 (experimental)', 'Máximo 4096×4096 (experimental)']"
+},
+{
+"g": "Memoria y velocidad",
+"n": "34. Si el color se sale, un círculo marca dónde está abierta la línea",
+"ok": true,
+"d": "{'pts': [{'x': 697, 'y': 519.5}], 't': 'El color se salió por donde está marcado: cierra la línea ahí o sube «Huecos»', 'ink': 590}"
+},
+{
+"g": "Controles",
+"n": "21. Modo zurdo: los deslizadores pasan a la derecha y las herramientas a la izquierda, y se recuerda",
+"ok": true,
+"d": "{'l': True, 't': True, 'ls': True}"
+},
+{
+"g": "Controles",
+"n": "23. Tamaño de interfaz «Grande»: la barra y los botones cambian de tamaño y todo cabe en pantalla",
+"ok": true,
+"d": "{'h': 62.09375, 'w': 1180, 'iw': 1180, 'doc': True, 'b': 50.59375}"
+},
+{
+"g": "Controles",
+"n": "23. Con tamaño «Grande» los paneles caben y el deslizador de tamaño responde donde tocas",
+"ok": true,
+"d": "(True, 22)"
+},
+{
+"g": "Controles",
+"n": "23. Tamaño de interfaz «Compacto»: la barra y los botones cambian de tamaño y todo cabe en pantalla",
+"ok": true,
+"d": "{'h': 47.515625, 'w': 1180, 'iw': 1180, 'doc': True, 'b': 38.71875}"
+},
+{
+"g": "Controles",
+"n": "23. Con tamaño «Compacto» los paneles caben y el deslizador de tamaño responde donde tocas",
+"ok": true,
+"d": "(True, 22)"
+},
+{
+"g": "Controles",
+"n": "24. Un atajo se puede cambiar por otra tecla; si la tecla ya se usaba, la otra acción queda libre",
+"ok": true,
+"d": "({'brush': 'q', 'eraser': 'g', 'fill': '', 'txt': 'Q'}, 'brush', 'eraser', 'eraser')"
+},
+{
+"g": "Controles",
+"n": "24. «Restablecer atajos» devuelve las teclas originales",
+"ok": true,
+"d": "brush"
+},
+{
+"g": "Controles",
+"n": "24. Atajos nuevos: X alterna pincel y borrador, K muestra los grises y Tab oculta la interfaz",
+"ok": true,
+"d": "('eraser', 'brush', True, 'none', 'flex')"
+},
+{
+"g": "Controles",
+"n": "43. La vista en grises se aplica solo en pantalla: los píxeles del dibujo no cambian",
+"ok": true,
+"d": "{'f': 'grayscale(1)', 'b': True, 'igual': True}"
+},
+{
+"g": "Controles",
+"n": "25. El historial lista cada paso con su nombre",
+"ok": true,
+"d": "['0 Estado inicial', '1 Trazo', '2 Trazo', '3 Trazo', '4 Trazo', '5 Trazo', '6 Relleno']"
+},
+{
+"g": "Controles",
+"n": "25. Tocar un paso salta a ese estado exacto, hacia atrás y hacia adelante",
+"ok": true,
+"d": "({'pos': 2, 'igual': True, 'on': '2', 'cnt': 'Paso 2 de 6'}, {'pos': 6, 'igual': True}, {'pos': 0, 'igual': True})"
+},
+{
+"g": "Controles",
+"n": "25. Mantener pulsado Deshacer abre el historial sin deshacer nada",
+"ok": true,
+"d": "{'open': True, 'pos': 3}"
+},
+{
+"g": "Controles",
+"n": "22. El toque con dos dedos se puede cambiar (aquí, encajar el lienzo) y el de tres dedos se puede desactivar",
+"ok": true,
+"d": "({'fit': True, 'h': 1}, 1)"
+},
+{
+"g": "Controles",
+"n": "22. El doble toque con un dedo ejecuta la acción elegida (alternar pincel y borrador); un solo toque no hace nada",
+"ok": true,
+"d": "('eraser', 'eraser')"
+},
+{
+"g": "Controles",
+"n": "22. Con el pellizco rápido desactivado, pellizcar solo aleja",
+"ok": true,
+"d": "{'s': 0.3291015625, 'fit': 0.658203125}"
+},
+{
+"g": "Controles",
+"n": "22. Los gestos y la memoria para capas se eligen en la ventana de controles y se recuerdan",
+"ok": true,
+"d": "{'g': {'tap2': 'undo', 'tap3': 'redo', 'dbl': 'gray', 'pinchFit': False}, 'm': 'alta', 'max': 25}"
+},
+{
+"g": "Pinceles, formas y relleno",
+"n": "26. Los ajustes de un pincel se guardan como pincel propio y se puede pintar con él",
+"ok": true,
+"d": "{'id': 'umxkbo46ptci2vm', 'custom': True, 'hard': 0.9, 'sel': True, 'ls': 1, 'n': 8, 'pinta': True}"
+},
+{
+"g": "Pinceles, formas y relleno",
+"n": "26. El pincel propio sigue en la lista al volver a abrir la app y se puede eliminar (los de la app no)",
+"ok": true,
+"d": "{'esta': True, 'del': True, 'ya': True, 'tinta': True, 'brush': 'tinta'}"
+},
+{
+"g": "Pinceles, formas y relleno",
+"n": "26. El panel de pinceles muestra los ajustes finos, «Guardar como pincel nuevo» y «Restablecer»",
+"ok": true,
+"d": "({'n': 4, 'uni': True, 'save': True}, True, False)"
+},
+{
+"g": "Pinceles, formas y relleno",
+"n": "27. Inclinar el lápiz ensancha también el pincel de color y el aerógrafo (la tinta no cambia)",
+"ok": true,
+"d": "{'pincel': [32, 54], 'aero': [62, 121], 'tinta': [8, 8]}"
+},
+{
+"g": "Pinceles, formas y relleno",
+"n": "28. Con «Grosor uniforme» la línea mide lo mismo con poca o mucha presión",
+"ok": true,
+"d": "{'suave': 4, 'fuerte': 10, 'uSuave': 10, 'uFuerte': 10}"
+},
+{
+"g": "Pinceles, formas y relleno",
+"n": "29. «Suavizar trazo» alisa el último trazo sin mover sus extremos y sin añadir pasos al historial",
+"ok": true,
+"d": "{'val': True, 'ok': True, 'pos': 1, 'pos2': 1, 'cambio': True, 'e0': 48, 'e1': 16, 'ini': 255, 'fin': 255, 'vuelve': True, 'undo': True, 'pos3': 0}"
+},
+{
+"g": "Pinceles, formas y relleno",
+"n": "29. Con el suavizado en 0 vuelve el trazo original, y un solo Deshacer lo quita entero",
+"ok": true,
+"d": "{'val': True, 'ok': True, 'pos': 1, 'pos2': 1, 'cambio': True, 'e0': 48, 'e1': 16, 'ini': 255, 'fin': 255, 'vuelve': True, 'undo': True, 'pos3': 0}"
+},
+{
+"g": "Pinceles, formas y relleno",
+"n": "29. El deslizador «Suavizar trazo» aparece tras dibujar, actúa al moverlo y desaparece al hacer otra cosa",
+"ok": true,
+"d": "(True, {'h': 2337534219, 'still': True, 'pos': 1}, True)"
+},
+{
+"g": "Pinceles, formas y relleno",
+"n": "30. «Pintar detrás» deja intacto lo ya pintado y colorea solo lo vacío, y se ve así mientras trazas",
+"ok": true,
+"d": "{'dentro': [255, 0, 0, 255], 'fuera': [0, 0, 255, 255], 'igual': True}"
+},
+{
+"g": "Pinceles, formas y relleno",
+"n": "31. Un rectángulo trazado a mano se vuelve rectángulo recto, con su tamaño",
+"ok": true,
+"d": "{'kind': 'rect', 'c': {'x': 509.651158222124, 'y': 494.5758492219588}, 'hw': 208.91606839919922, 'hh': 144.7977268636406, 'ang': 0}"
+},
+{
+"g": "Pinceles, formas y relleno",
+"n": "31. Un rectángulo inclinado conserva su inclinación, y un casi cuadrado queda cuadrado",
+"ok": true,
+"d": "({'kind': 'rect', 'c': {'x': 512.5391548159979, 'y': 513.4689169077606}, 'hw': 217.9661205484074, 'hh': 120.4234479777894, 'ang': 0.5078243244141127}, {'kind': 'rect', 'c': {'x': 451.22854297792395, 'y': 447.42530240887936}, 'hw': 147.29110"
+},
+{
+"g": "Pinceles, formas y relleno",
+"n": "31. Un triángulo trazado a mano se vuelve triángulo",
+"ok": true,
+"d": "{'kind': 'tri', 'p': [{'x': 511.3559128250927, 'y': 253.94767239317298}, {'x': 772.1553068524876, 'y': 691.0741097715597}, {'x': 241.55009140269948, 'y': 698.9423720503671}]}"
+},
+{
+"g": "Pinceles, formas y relleno",
+"n": "31. Una S trazada a mano se vuelve una curva limpia",
+"ok": true,
+"d": "{'rect': 'rect', 'rot': 'rect', 'cuad': 'rect', 'tri': 'tri', 'cir': 'circle', 'ell': 'ellipse', 'curva': 'curve', 'arco': 'arc', 'linea': 'line'}"
+},
+{
+"g": "Pinceles, formas y relleno",
+"n": "31. Círculos, elipses, arcos y líneas se siguen reconociendo igual",
+"ok": true,
+"d": "{'rect': 'rect', 'rot': 'rect', 'cuad': 'rect', 'tri': 'tri', 'cir': 'circle', 'ell': 'ellipse', 'curva': 'curve', 'arco': 'arc', 'linea': 'line'}"
+},
+{
+"g": "Pinceles, formas y relleno",
+"n": "32. «Editar forma» permite mover y cambiar el tamaño de la forma con asas; «Cancelar» la deja como estaba",
+"ok": true,
+"d": "{'val': True, 'on': True, 'cancela': True, 'nuevo': 255, 'viejo': 0, 'pos': True, 'off': True, 'undoQuita': True}"
+},
+{
+"g": "Pinceles, formas y relleno",
+"n": "32. Deshacer mientras editas quita la forma completa",
+"ok": true,
+"d": "{'val': True, 'on': True, 'cancela': True, 'nuevo': 255, 'viejo': 0, 'pos': True, 'off': True, 'undoQuita': True}"
+},
+{
+"g": "Pinceles, formas y relleno",
+"n": "32. Con el lápiz o el ratón se arrastra un asa de la forma y «Listo» la fija",
+"ok": true,
+"d": "{'fin': 255, 'antes': 0, 'mid': 255, 'pos': 1}"
+},
+{
+"g": "Pinceles, formas y relleno",
+"n": "33. Arrastrar el relleno por varias zonas las rellena todas, sin tocar lo de fuera",
+"ok": true,
+"d": "{'a': [255, 255, 255], 'fuera': 0, 'pos': 1, 'label': 'relleno múltiple', 'undo': True}"
+},
+{
+"g": "Pinceles, formas y relleno",
+"n": "33. Todas las zonas rellenadas al arrastrar cuentan como un solo paso de deshacer",
+"ok": true,
+"d": "{'a': [255, 255, 255], 'fuera': 0, 'pos': 1, 'label': 'relleno múltiple', 'undo': True}"
+},
+{
+"g": "Pinceles, formas y relleno",
+"n": "35. «Base automática» rellena de una vez todas las zonas cerradas y deja fuera lo abierto y el exterior",
+"ok": true,
+"d": "{'n': 3, 'a': [255, 255, 255], 'abierta': 0, 'fuera': 0, 'bajoLinea': 255, 'pos': 1, 'undo': True, 'n2': 2, 'respeta': True, 'n3': 0, 't': 'Elige una capa de color: la capa de línea es la referencia'}"
+},
+{
+"g": "Pinceles, formas y relleno",
+"n": "35. La base automática no pisa las zonas que ya tienen color, y avisa si eliges la capa de línea",
+"ok": true,
+"d": "{'n': 3, 'a': [255, 255, 255], 'abierta': 0, 'fuera': 0, 'bajoLinea': 255, 'pos': 1, 'undo': True, 'n2': 2, 'respeta': True, 'n3': 0, 't': 'Elige una capa de color: la capa de línea es la referencia'}"
+},
+{
+"g": "Pinceles, formas y relleno",
+"n": "35. El botón «Base automática» está en las opciones del relleno",
+"ok": true,
+"d": ""
+},
+{
+"g": "Lazo, transformar y capas",
+"n": "36. Lazo por puntos: cada toque marca un punto y al volver al primero se cierra y rellena",
+"ok": true,
+"d": "({'a': 0, 'on': True, 'n': 4, 'ink': 70909, 'btn': True}, {'a': 255, 'f': 0, 'on': False, 'h': 1})"
+},
+{
+"g": "Lazo, transformar y capas",
+"n": "36. El botón «Cerrar» termina el lazo por puntos y Esc lo cancela",
+"ok": true,
+"d": "({'a': 255, 'h': 2}, True)"
+},
+{
+"g": "Lazo, transformar y capas",
+"n": "36. Con «Sumar» y «Restar» se arma una selección de varios trozos antes de moverla",
+"ok": true,
+"d": "{'sinFlotar': True, 'ink': 2638, 'ok': True, 'agujero': [0, 255, 0, 255], 'queda': [0, 255, 0, 255], 'pos': 1, 'undo': True}"
+},
+{
+"g": "Lazo, transformar y capas",
+"n": "36. Mover la selección combinada es un solo paso y Deshacer la devuelve exacta",
+"ok": true,
+"d": "{'sinFlotar': True, 'ink': 2638, 'ok': True, 'agujero': [0, 255, 0, 255], 'queda': [0, 255, 0, 255], 'pos': 1, 'undo': True}"
+},
+{
+"g": "Lazo, transformar y capas",
+"n": "37. «Distorsionar» deforma la imagen moviendo cada esquina por separado, sin costuras",
+"ok": true,
+"d": "{'q': [[300, 350], [500, 350], [500, 450], [300, 450]], 'dentro': [255, 255, 255], 'fuera': [0, 0, 0], 'huecos': 0, 'color': [255, 0, 0, 255], 'undo': True}"
+},
+{
+"g": "Lazo, transformar y capas",
+"n": "37. En pantalla se arrastra una esquina para distorsionar y «Restablecer» quita la distorsión",
+"ok": true,
+"d": "({'q': [[300, 350], [600, 250], [500, 450], [300, 450]], 'on': True}, None)"
+},
+{
+"g": "Lazo, transformar y capas",
+"n": "38. Lo copiado de una capa se pega en otra capa con el mismo tamaño",
+"ok": true,
+"d": "{'dims': [200, 100], 'fl': True, 'b': {'x': 412, 'y': 394, 'w': 200, 'h': 100}, 'b2': {'x': 412, 'y': 394, 'w': 200, 'h': 100}, 'col': [255, 0, 0, 255]}"
+},
+{
+"g": "Lazo, transformar y capas",
+"n": "38. Lo copiado se conserva y se puede pegar en otro personaje",
+"ok": true,
+"d": "{'dims': [200, 100], 'fl': True, 'b': {'x': 412, 'y': 394, 'w': 200, 'h': 100}, 'b2': {'x': 412, 'y': 394, 'w': 200, 'h': 100}, 'col': [255, 0, 0, 255]}"
+},
+{
+"g": "Lazo, transformar y capas",
+"n": "38. Ctrl o ⌘ + C y V copian y pegan",
+"ok": true,
+"d": "True"
+},
+{
+"g": "Lazo, transformar y capas",
+"n": "39. Una capa se puede mover varios puestos de una vez y el dibujo se recompone bien",
+"ok": true,
+"d": "{'orden': [0, 4, 1, 2, 3], 'act': 1, 'dif': 0, 'undo': True}"
+},
+{
+"g": "Lazo, transformar y capas",
+"n": "39. En el panel de capas se arrastra la miniatura para cambiar el orden",
+"ok": true,
+"d": "(True, {'orden': [0, 1, 4, 2, 3], 'h': 1})"
+},
+{
+"g": "Lazo, transformar y capas",
+"n": "40. Una capa con candado no admite relleno, lazo, transformar, vaciar, combinar, eliminar ni pegar",
+"ok": true,
+"d": "{'t': 'La capa «Línea» está bloqueada', 'igual': True, 'pos': True, 'fl': False, 'mg': False, 'n': 5, 'flota': False, 'guardado': True, 'libre': True, 'undoCandado': True}"
+},
+{
+"g": "Lazo, transformar y capas",
+"n": "40. El candado se guarda con el personaje, se puede quitar y también deshacer",
+"ok": true,
+"d": "{'t': 'La capa «Línea» está bloqueada', 'igual': True, 'pos': True, 'fl': False, 'mg': False, 'n': 5, 'flota': False, 'guardado': True, 'libre': True, 'undoCandado': True}"
+},
+{
+"g": "Lazo, transformar y capas",
+"n": "40. Al intentar dibujar en una capa con candado no pasa nada y la app lo avisa; la capa muestra el candado",
+"ok": true,
+"d": "({'b': None, 't': 'La capa «Línea» está bloqueada. Quita el candado en Capas para cambiarla.'}, True)"
+},
+{
+"g": "Color y pintura mágica",
+"n": "41. Se crea una paleta propia con los colores recientes y queda guardada",
+"ok": true,
+"d": "{'n': 1, 'sel': True, 'cols': ['#112233', '#445566'], 'ls': 1, 'dib': {'n': 2, 'rosa': True, 'azul': True, 'name': 'Del dibujo'}}"
+},
+{
+"g": "Color y pintura mágica",
+"n": "41. «Desde el dibujo» arma una paleta con los colores principales de la imagen",
+"ok": true,
+"d": "{'n': 2, 'rosa': True, 'azul': True, 'name': 'Del dibujo'}"
+},
+{
+"g": "Color y pintura mágica",
+"n": "41. En el panel de color se añaden y quitan colores de la paleta, se crean paletas y se eliminan",
+"ok": true,
+"d": "(3, 2, ['Mi paleta', 'Del dibujo', 'Otra'], {'n': ['Mi paleta', 'Del dibujo'], 'fijas': 9})"
+},
+{
+"g": "Color y pintura mágica",
+"n": "42. Las armonías calculan el complementario, los análogos, la tríada y la tétrada del color",
+"ok": true,
+"d": "{'comp': True, 'tri': True, 'ana': True, 'tet': True}"
+},
+{
+"g": "Color y pintura mágica",
+"n": "42. En el panel de color se elige el tipo de armonía y tocar un tono lo usa",
+"ok": true,
+"d": "(['#e0527a', '#7ae052', '#527ae0', '#e69eb2', '#b2e69e', '#9eb2e6'], {'c': '#7ae052', 'h': 'tri'})"
+},
+{
+"g": "Color y pintura mágica",
+"n": "44. Cada variante de color guarda sus propios colores y se alterna entre ellas sin perder ninguna",
+"ok": true,
+"d": "{'i': 1, 'rojo': [255, 0, 0, 255], 'linea': 255, 'hist': 0, 'azul': [0, 0, 255, 255], 'guardadas': ['Original', 'Azul'], 'cur': 1, 'abre': [0, 0, 255, 255], 'resp': 2}"
+},
+{
+"g": "Color y pintura mágica",
+"n": "44. La línea se comparte entre variantes; las variantes se guardan con el personaje y entran en el respaldo",
+"ok": true,
+"d": "{'i': 1, 'rojo': [255, 0, 0, 255], 'linea': 255, 'hist': 0, 'azul': [0, 0, 255, 255], 'guardadas': ['Original', 'Azul'], 'cur': 1, 'abre': [0, 0, 255, 255], 'resp': 2}"
+},
+{
+"g": "Color y pintura mágica",
+"n": "44. La ventana de variantes lista cada una y «Activar» cambia los colores del personaje",
+"ok": true,
+"d": "('Variantes de color\\n\\nCada variante guarda sus propios colores', [255, 0, 0, 255])"
+},
+{
+"g": "Color y pintura mágica",
+"n": "45. «Solo un color» cambia el color que tocas (y los muy parecidos) y deja intactos los demás",
+"ok": true,
+"d": "{'antes': True, 'rojo': [0, 113, 0, 255], 'parecido': [0, 115, 0, 255], 'azul': [0, 0, 255, 255], 'fijo': [34, 204, 136, 255], 'fueraTol': [240, 16, 16, 255], 'pos': 1, 'final': [[34, 204, 136, 255], [0, 0, 255, 255]], 'undo': True}"
+},
+{
+"g": "Color y pintura mágica",
+"n": "45. Se puede llevar ese color exactamente al color actual, con el parecido que elijas, y deshacer",
+"ok": true,
+"d": "{'antes': True, 'rojo': [0, 113, 0, 255], 'parecido': [0, 115, 0, 255], 'azul': [0, 0, 255, 255], 'fijo': [34, 204, 136, 255], 'fueraTol': [240, 16, 16, 255], 'pos': 1, 'final': [[34, 204, 136, 255], [0, 0, 255, 255]], 'undo': True}"
+},
+{
+"g": "Color y pintura mágica",
+"n": "45. Mientras eliges el color, la ventana se encoge y deja ver la mayor parte del dibujo",
+"ok": true,
+"d": "0.69 del lienzo visible"
+},
+{
+"g": "Color y pintura mágica",
+"n": "45. En la ventana de pintura mágica se toca el color en el dibujo y solo ese cambia",
+"ok": true,
+"d": "{'sw': 'rgb(0, 0, 255)', 'azul': [0, 90, 0, 255], 'rojo': [255, 0, 0, 255], 'vis': True}"
+},
+{
+"g": "Piezas, guías, simetría, referencia y exportación",
+"n": "46. Una parte del dibujo se guarda como pieza propia y se coloca en otra capa lista para mover",
+"ok": true,
+"d": "{'n': 1, 'name': 'Mejilla', 'w': 160, 'ok': True, 'fl': True, 'bx': {'x': 432, 'y': 394, 'w': 160, 'h': 100}, 'col': [255, 143, 171, 255]}"
+},
+{
+"g": "Piezas, guías, simetría, referencia y exportación",
+"n": "46. «Mis piezas» aparece en el panel de piezas y se pueden eliminar",
+"ok": true,
+"d": "({'mine': 1, 'save': True}, 0)"
+},
+{
+"g": "Piezas, guías, simetría, referencia y exportación",
+"n": "47. Cada forma de las guías se mueve y se escala con sus puntos, sin alterar la plantilla original",
+"ok": true,
+"d": "{'ok': True, 'movido': True, 'radio': True, 'tinta': 255, 'vieja': 0, 'guard': True, 'reset': True, 'intacta': True}"
+},
+{
+"g": "Piezas, guías, simetría, referencia y exportación",
+"n": "47. Las guías ajustadas se guardan con el personaje, se copian así al Boceto y se pueden restablecer",
+"ok": true,
+"d": "{'ok': True, 'movido': True, 'radio': True, 'tinta': 255, 'vieja': 0, 'guard': True, 'reset': True, 'intacta': True}"
+},
+{
+"g": "Piezas, guías, simetría, referencia y exportación",
+"n": "47. En pantalla se arrastra un punto de la guía y «Listo» termina la edición",
+"ok": true,
+"d": "({'listo': True, 'ink': 8094}, [590, 610.02, 512, 747.52], [572.7715133531158, 793.0986646884273])"
+},
+{
+"g": "Piezas, guías, simetría, referencia y exportación",
+"n": "48. Simetría horizontal y de cuatro lados: el trazo se repite donde corresponde",
+"ok": true,
+"d": "{'v': [255, 255, 0], 'h': [255, 255, 0], 'q': [255, 255, 255, 255], 'r': [255, 255, 255, 255, 255, 255], 'centro': [255, 255, 0], 'lazo': [255, 255], 'rell': [255, 255], 'exacta': True}"
+},
+{
+"g": "Piezas, guías, simetría, referencia y exportación",
+"n": "48. Simetría radial de 6 sectores y eje movido de lugar",
+"ok": true,
+"d": "{'v': [255, 255, 0], 'h': [255, 255, 0], 'q': [255, 255, 255, 255], 'r': [255, 255, 255, 255, 255, 255], 'centro': [255, 255, 0], 'lazo': [255, 255], 'rell': [255, 255], 'exacta': True}"
+},
+{
+"g": "Piezas, guías, simetría, referencia y exportación",
+"n": "48. El lazo y el relleno también siguen la simetría elegida",
+"ok": true,
+"d": "{'v': [255, 255, 0], 'h': [255, 255, 0], 'q': [255, 255, 255, 255], 'r': [255, 255, 255, 255, 255, 255], 'centro': [255, 255, 0], 'lazo': [255, 255], 'rell': [255, 255], 'exacta': True}"
+},
+{
+"g": "Piezas, guías, simetría, referencia y exportación",
+"n": "48. El panel de simetría cambia el tipo y los sectores, y «Mover el centro» coloca el eje arrastrando",
+"ok": true,
+"d": "({'m': 'r', 'n': 8, 'mats': 7, 'chip': 'Radial ×8', 'ink': 4186}, {'c': {'x': 0.341796875, 'y': 0.439453125}, 'on': False, 'h': 0})"
+},
+{
+"g": "Piezas, guías, simetría, referencia y exportación",
+"n": "49. La referencia flotante muestra la imagen y tocarla toma el color de ese punto",
+"ok": true,
+"d": "({'ok': True, 'vis': True, 'w': 260, 'cw': 400}, '#aa2266', '#22aa66')"
+},
+{
+"g": "Piezas, guías, simetría, referencia y exportación",
+"n": "49. La ventana se mueve, se oculta en la galería y vuelve con su imagen y su lugar al reabrir el personaje",
+"ok": true,
+"d": "([210, 190], {'oculta': True, 'vuelve': True, 'x': 210, 'y': 190, 'px': [170, 34, 102, 255], 'cerrada': True, 'reabre': True})"
+},
+{
+"g": "Piezas, guías, simetría, referencia y exportación",
+"n": "50. Exportar al 50 % y al 200 % entrega la imagen con ese tamaño",
+"ok": true,
+"d": "([512, 384, 'Prueba 50%.png', [512, 384]], [2048, 1536])"
+},
+{
+"g": "Piezas, guías, simetría, referencia y exportación",
+"n": "50. «Recortar al contenido» entrega solo la zona dibujada, y sin papel queda transparente",
+"ok": true,
+"d": "([652, 404], [652, 404], 0)"
+},
+{
+"g": "Piezas, guías, simetría, referencia y exportación",
+"n": "50. También se exporta en JPG",
+"ok": true,
+"d": "['image/jpeg', 'Prueba.jpg']"
+},
+{
+"g": "Piezas, guías, simetría, referencia y exportación",
+"n": "50. El PSD se abre con un lector de Photoshop y conserva las 5 capas con sus nombres (también con ñ)",
+"ok": true,
+"d": "['Color base', 'Sombras', 'Brillos ñ', 'Boceto', 'Línea']"
+},
+{
+"g": "Piezas, guías, simetría, referencia y exportación",
+"n": "50. El PSD conserva el modo de fusión, la opacidad, el recorte y la visibilidad de cada capa",
+"ok": true,
+"d": "(['normal', 'multiply', 'screen', 'normal', 'normal'], [255, 255, 217, 128, 255])"
+},
+{
+"g": "Piezas, guías, simetría, referencia y exportación",
+"n": "50. En el PSD los píxeles de cada capa y de la imagen combinada son exactos",
+"ok": true,
+"d": "((200, 100, 600, 400), [255, 0, 0, 255], [128, 0, 0, 255], [42, 34, 48, 255])"
+},
+{
+"g": "Piezas, guías, simetría, referencia y exportación",
+"n": "50. El ZIP trae una imagen PNG por capa más la combinada, sin errores de archivo",
+"ok": true,
+"d": "['01 Color base.png', '02 Sombras.png', '03 Brillos ñ.png', '04 Boceto.png', '05 Línea.png', 'Combinado.png']"
+},
+{
+"g": "Piezas, guías, simetría, referencia y exportación",
+"n": "50. La ventana «Exportar» entrega el archivo en el formato elegido",
+"ok": true,
+"d": "Prueba.psd"
+},
+{
+"g": "Consola",
+"n": "chromium: sin errores de JavaScript en la segunda batería",
+"ok": true,
+"d": "[]"
+},
+{
+"g": "Seguridad del trabajo (WebKit)",
+"n": "8. Después de un trazo se guarda solo la zona que cambió (diario)",
+"ok": true,
+"d": "{'n': 1, 'bytes': 11613, 'vacia': True, 'save': 'Guardado', 'base': True}"
+},
+{
+"g": "Seguridad del trabajo (WebKit)",
+"n": "15. Guardar la zona de un trazo ocupa mucho menos que la capa entera",
+"ok": true,
+"d": "11613 bytes"
+},
+{
+"g": "Seguridad del trabajo (WebKit)",
+"n": "8. Si la app se cierra antes del guardado completo, el trazo se recupera al abrir",
+"ok": true,
+"d": "{'igual': True}"
+},
+{
+"g": "Seguridad del trabajo (WebKit)",
+"n": "8. Se recuperan relleno, lazo y deshacer hechos después del último guardado",
+"ok": true,
+"d": "{'igual': True}"
+},
+{
+"g": "Seguridad del trabajo (WebKit)",
+"n": "8. Un cambio de capas provoca un guardado completo y la capa nueva se conserva",
+"ok": true,
+"d": "{'capas': 6, 'igual': True}"
+},
+{
+"g": "Seguridad del trabajo (WebKit)",
+"n": "15. El guardado completo reúne las zonas y vacía el diario",
+"ok": true,
+"d": "{'antes': 3, 'despues': 0, 'capa': True}"
+},
+{
+"g": "Seguridad del trabajo (WebKit)",
+"n": "11. Al pasar a segundo plano se guarda de inmediato",
+"ok": true,
+"d": "True"
+},
+{
+"g": "Seguridad del trabajo (WebKit)",
+"n": "11. Una transformación a medias se aplica antes de guardar al salir (no se pierde el contenido)",
+"ok": true,
+"d": "{'b': {'x': 600, 'y': 400, 'w': 100, 'h': 100}, 'a': 255}"
+},
+{
+"g": "Seguridad del trabajo (WebKit)",
+"n": "9. El respaldo reúne todos los personajes en un solo archivo",
+"ok": true,
+"d": "{'n': 2, 'size': 44685, 'res': {'added': 2, 'skipped': 0}, 'ok': True, 'again': {'added': 0, 'skipped': 2}, 'metas': 2}"
+},
+{
+"g": "Seguridad del trabajo (WebKit)",
+"n": "9. Restaurar el respaldo devuelve cada personaje idéntico (incluido el diario pendiente)",
+"ok": true,
+"d": "{'n': 2, 'size': 44685, 'res': {'added': 2, 'skipped': 0}, 'ok': True, 'again': {'added': 0, 'skipped': 2}, 'metas': 2}"
+},
+{
+"g": "Seguridad del trabajo (WebKit)",
+"n": "9. Restaurar dos veces no duplica personajes",
+"ok": true,
+"d": "{'n': 2, 'size': 44685, 'res': {'added': 2, 'skipped': 0}, 'ok': True, 'again': {'added': 0, 'skipped': 2}, 'metas': 2}"
+},
+{
+"g": "Seguridad del trabajo (WebKit)",
+"n": "9. Si un personaje cambió desde el respaldo, se restaura como copia y no reemplaza nada",
+"ok": true,
+"d": "{'res': {'added': 1, 'skipped': 1}, 'n': 3, 'copia': True}"
+},
+{
+"g": "Seguridad del trabajo (WebKit)",
+"n": "9. Un archivo que no es un respaldo se rechaza con aviso",
+"ok": true,
+"d": "{'t': 'No se pudo restaurar: el archivo no es un respaldo de Criatura válido', 'n': 3}"
+},
+{
+"g": "Seguridad del trabajo (WebKit)",
+"n": "10. Una versión guardada se restaura como personaje nuevo, idéntica a como estaba",
+"ok": true,
+"d": "{'n': 1, 'igual': True, 'name': 'Con versiones (versión del 12 dic)', 'id': 'mxkbp1hmo6folx', 'nid': 'mxkbp26dw0tulg'}"
+},
+{
+"g": "Seguridad del trabajo (WebKit)",
+"n": "10. Se conservan como máximo 5 versiones por personaje",
+"ok": true,
+"d": "{'n': 5, 'ok': True}"
+},
+{
+"g": "Seguridad del trabajo (WebKit)",
+"n": "10. Al abrir un personaje se guarda sola una versión, y no se repite antes de 12 horas",
+"ok": true,
+"d": "{'n1': 1, 'n2': 1}"
+},
+{
+"g": "Seguridad del trabajo (WebKit)",
+"n": "12. El indicador de espacio suma cada personaje y sus versiones",
+"ok": true,
+"d": "{'rows': 6, 'total': 239542, 'suma': 239542, 'conVers': True, 'p': False, 'quota': 1048576000}"
+},
+{
+"g": "Seguridad del trabajo (WebKit)",
+"n": "7. Se pide al sistema almacenamiento protegido y se conoce la respuesta",
+"ok": true,
+"d": "False"
+},
+{
+"g": "Seguridad del trabajo (WebKit)",
+"n": "9. La galería recuerda hacer un respaldo cuando nunca se ha hecho",
+"ok": true,
+"d": "{'v': True, 't': 'Todavía no has hecho un respaldo de tus personajes.\\nRespaldar ahora'}"
+},
+{
+"g": "Seguridad del trabajo (WebKit)",
+"n": "12. La ventana «Respaldo y espacio» muestra protección, último respaldo y espacio por personaje",
+"ok": true,
+"d": "Respaldo y espacio\nAlmacenamiento protegido\nEl sistema todavía no lo concede. Suele concederlo cuando la app está en la "
+},
+{
+"g": "Seguridad del trabajo (WebKit)",
+"n": "10. El menú de cada personaje abre sus versiones anteriores",
+"ok": true,
+"d": "Versiones de «Prueba»\n\nCada vez que abres el personaje (como máximo cada 12 horas) se guarda una ver"
+},
+{
+"g": "Autoprueba y mantenimiento (WebKit)",
+"n": "18. La autoprueba ejecuta al menos 30 comprobaciones en el equipo",
+"ok": true,
+"d": "32"
+},
+{
+"g": "Autoprueba y mantenimiento (WebKit)",
+"n": "18. La autoprueba no encuentra fallas en este equipo",
+"ok": true,
+"d": "{'n': 32, 'bad': [], 'ok': 26, 'igual': True, 'kv': None, 'txt': 'Autoprueba de Criatura Studio 3.0 · 12/12/2026, 5:20:03 a.m.'}"
+},
+{
+"g": "Autoprueba y mantenimiento (WebKit)",
+"n": "18. La autoprueba no toca el dibujo ni deja datos de prueba",
+"ok": true,
+"d": "{'n': 32, 'bad': [], 'ok': 26, 'igual': True, 'kv': None, 'txt': 'Autoprueba de Criatura Studio 3.0 · 12/12/2026, 5:20:03 a.m.'}"
+},
+{
+"g": "Autoprueba y mantenimiento (WebKit)",
+"n": "18. La ventana de autoprueba muestra el resultado de cada comprobación",
+"ok": true,
+"d": "{'s': '24 de 32 comprobaciones correctas, 8 avisos. Los avisos no impiden dibujar.', 'rows': 32, 'dis': False}"
+},
+{
+"g": "Autoprueba y mantenimiento (WebKit)",
+"n": "20. Un error queda anotado en el registro, con versión y equipo",
+"ok": true,
+"d": "{'n': 1, 'txt': True, 'ls': 1, 'ver': True}"
+},
+{
+"g": "Autoprueba y mantenimiento (WebKit)",
+"n": "19. Si hay una versión más nueva aparece el aviso con el botón Actualizar",
+"ok": true,
+"d": "{'hay': True, 'no': False, 'vis': True, 't': 'Hay una versión nueva de Criatura (9.9).\\nActualizar'}"
+},
+{
+"g": "Autoprueba y mantenimiento (WebKit)",
+"n": "19. La lista de novedades de la versión se puede consultar",
+"ok": true,
+"d": "{'n': 8, 't': 'Novedades de la versión 3.0', 'seen': '3.0'}"
+},
+{
+"g": "Autoprueba y mantenimiento (WebKit)",
+"n": "El menú muestra la versión 3.0",
+"ok": true,
+"d": "Criatura Studio · versión 3.0"
+},
+{
+"g": "Lápiz y respuesta (WebKit)",
+"n": "1. La calibración lleva tu presión más suave a 0, la más fuerte a 1 y la media al centro",
+"ok": true,
+"d": "{'cal': {'lo': 0.084, 'hi': 0.586, 'g': 1.095, 'n': 400}, 'bajo': 0, 'alto': 1, 'medio': 0.4988555655389377, 'pocos': None}"
+},
+{
+"g": "Lápiz y respuesta (WebKit)",
+"n": "2. Al trazar despacio el estabilizador sujeta más; al trazar rápido casi suelta la tinta",
+"ok": true,
+"d": "{'lento': 16.49999999999999, 'rapido': 3.850000000000015, 'fijoL': 11.000000000000005, 'fijoR': 11.000000000000005}"
+},
+{
+"g": "Lápiz y respuesta (WebKit)",
+"n": "3. La punta predicha funciona también en el lápiz de boceto y el crayón (el aerógrafo no se puede anticipar)",
+"ok": true,
+"d": "{'tinta': True, 'boceto': True, 'crayon': True, 'aero': False, 'pincel': True}"
+},
+{
+"g": "Lápiz y respuesta (WebKit)",
+"n": "5. Si los cuadros se alargan al dibujar, se activa el modo ligero (vista previa más simple)",
+"ok": true,
+"d": "{'normal': 1600, 'ligero': 1226, 'lite': True, 'dpr': 1, 'cola': False, 'vuelve': True, 'apagado': True, 'dpr2': 2}"
+},
+{
+"g": "Lápiz y respuesta (WebKit)",
+"n": "5. Cuando la fluidez vuelve, regresa la calidad completa; y se puede desactivar",
+"ok": true,
+"d": "{'normal': 1600, 'ligero': 1226, 'lite': True, 'dpr': 1, 'cola': False, 'vuelve': True, 'apagado': True, 'dpr2': 2}"
+},
+{
+"g": "Memoria y velocidad (WebKit)",
+"n": "13. El máximo de capas depende del tamaño del lienzo (14 en 2048 px, 40 en 1200 px) y del ajuste de memoria",
+"ok": true,
+"d": "{'m2048': 14, 'm1200': 40, 'm4096': 5, 'alta': 25, 'txt': '5 de 14'}"
+},
+{
+"g": "Memoria y velocidad (WebKit)",
+"n": "14. Los pasos antiguos del historial se comprimen sin pérdida y ocupan menos memoria",
+"ok": true,
+"d": "{'b0': 6412720, 'b1': 3852133, 'z': 8, 'rec12': True, 'u': True, 'r': True, 'max': 300}"
+},
+{
+"g": "Memoria y velocidad (WebKit)",
+"n": "14. Deshacer y rehacer a través de pasos comprimidos devuelve el dibujo exacto",
+"ok": true,
+"d": "{'b0': 6412720, 'b1': 3852133, 'z': 8, 'rec12': True, 'u': True, 'r': True, 'max': 300}"
+},
+{
+"g": "Memoria y velocidad (WebKit)",
+"n": "16. El relleno en segundo plano da exactamente el mismo resultado que el normal",
+"ok": true,
+"d": "{'usa': True, 'inmediato': 0, 'igual': True, 'hu': 0, 'capa': [255, 136, 0, 255], 't': 'Toca dentro de una zona, no sobre la línea', 'auto': False}"
+},
+{
+"g": "Memoria y velocidad (WebKit)",
+"n": "16. En segundo plano también funcionan los bordes de «Esta capa» y el aviso al tocar la línea",
+"ok": true,
+"d": "{'usa': True, 'inmediato': 0, 'igual': True, 'hu': 0, 'capa': [255, 136, 0, 255], 't': 'Toca dentro de una zona, no sobre la línea', 'auto': False}"
+},
+{
+"g": "Memoria y velocidad (WebKit)",
+"n": "17. En 4096 px el relleno va en segundo plano y respeta la línea",
+"ok": true,
+"d": "{'med': 49, 'p95': 61, 'bg': True, 'lag': 264, 'dentro': 255, 'fuera': 0, 'igual': True, 'max': 5, 'w': 4096}"
+},
+{
+"g": "Memoria y velocidad (WebKit)",
+"n": "17. Un personaje de 4096 px se guarda y se reabre idéntico",
+"ok": true,
+"d": "{'med': 49, 'p95': 61, 'bg': True, 'lag': 264, 'dentro': 255, 'fuera': 0, 'igual': True, 'max': 5, 'w': 4096}"
+},
+{
+"g": "Memoria y velocidad (WebKit)",
+"n": "17. Al crear un personaje se ofrecen los tamaños 3072 y 4096, marcados como experimentales",
+"ok": true,
+"d": "['Cuadrado 2048×2048', 'Vertical 1536×2048', 'Horizontal 2048×1536', 'Ligero 1200×1200', 'Grande 3072×3072 (experimental)', 'Máximo 4096×4096 (experimental)']"
+},
+{
+"g": "Memoria y velocidad (WebKit)",
+"n": "34. Si el color se sale, un círculo marca dónde está abierta la línea",
+"ok": true,
+"d": "{'pts': [{'x': 697, 'y': 519.5}], 't': 'El color se salió por donde está marcado: cierra la línea ahí o sube «Huecos»', 'ink': 575}"
+},
+{
+"g": "Controles (WebKit)",
+"n": "21. Modo zurdo: los deslizadores pasan a la derecha y las herramientas a la izquierda, y se recuerda",
+"ok": true,
+"d": "{'l': True, 't': True, 'ls': True}"
+},
+{
+"g": "Controles (WebKit)",
+"n": "23. Tamaño de interfaz «Grande»: la barra y los botones cambian de tamaño y todo cabe en pantalla",
+"ok": true,
+"d": "{'h': 62.09375, 'w': 1180, 'iw': 1180, 'doc': True, 'b': 50.59375}"
+},
+{
+"g": "Controles (WebKit)",
+"n": "23. Con tamaño «Grande» los paneles caben y el deslizador de tamaño responde donde tocas",
+"ok": true,
+"d": "(True, 22)"
+},
+{
+"g": "Controles (WebKit)",
+"n": "23. Tamaño de interfaz «Compacto»: la barra y los botones cambian de tamaño y todo cabe en pantalla",
+"ok": true,
+"d": "{'h': 47.515625, 'w': 1180, 'iw': 1180, 'doc': True, 'b': 38.71875}"
+},
+{
+"g": "Controles (WebKit)",
+"n": "23. Con tamaño «Compacto» los paneles caben y el deslizador de tamaño responde donde tocas",
+"ok": true,
+"d": "(True, 23)"
+},
+{
+"g": "Controles (WebKit)",
+"n": "24. Un atajo se puede cambiar por otra tecla; si la tecla ya se usaba, la otra acción queda libre",
+"ok": true,
+"d": "({'brush': 'q', 'eraser': 'g', 'fill': '', 'txt': 'Q'}, 'brush', 'eraser', 'eraser')"
+},
+{
+"g": "Controles (WebKit)",
+"n": "24. «Restablecer atajos» devuelve las teclas originales",
+"ok": true,
+"d": "brush"
+},
+{
+"g": "Controles (WebKit)",
+"n": "24. Atajos nuevos: X alterna pincel y borrador, K muestra los grises y Tab oculta la interfaz",
+"ok": true,
+"d": "('eraser', 'brush', True, 'none', 'flex')"
+},
+{
+"g": "Controles (WebKit)",
+"n": "43. La vista en grises se aplica solo en pantalla: los píxeles del dibujo no cambian",
+"ok": true,
+"d": "{'f': 'grayscale(1)', 'b': True, 'igual': True}"
+},
+{
+"g": "Controles (WebKit)",
+"n": "25. El historial lista cada paso con su nombre",
+"ok": true,
+"d": "['0 Estado inicial', '1 Trazo', '2 Trazo', '3 Trazo', '4 Trazo', '5 Trazo', '6 Relleno']"
+},
+{
+"g": "Controles (WebKit)",
+"n": "25. Tocar un paso salta a ese estado exacto, hacia atrás y hacia adelante",
+"ok": true,
+"d": "({'pos': 2, 'igual': True, 'on': '2', 'cnt': 'Paso 2 de 6'}, {'pos': 6, 'igual': True}, {'pos': 0, 'igual': True})"
+},
+{
+"g": "Controles (WebKit)",
+"n": "25. Mantener pulsado Deshacer abre el historial sin deshacer nada",
+"ok": true,
+"d": "{'open': True, 'pos': 3}"
+},
+{
+"g": "Controles (WebKit)",
+"n": "22. Los gestos y la memoria para capas se eligen en la ventana de controles y se recuerdan",
+"ok": true,
+"d": "{'g': {'tap2': 'undo', 'tap3': 'redo', 'dbl': 'gray', 'pinchFit': False}, 'm': 'alta', 'max': 25}"
+},
+{
+"g": "Pinceles, formas y relleno (WebKit)",
+"n": "26. Los ajustes de un pincel se guardan como pincel propio y se puede pintar con él",
+"ok": true,
+"d": "{'id': 'umxkbqg7jc6r1x2', 'custom': True, 'hard': 0.9, 'sel': True, 'ls': 1, 'n': 8, 'pinta': True}"
+},
+{
+"g": "Pinceles, formas y relleno (WebKit)",
+"n": "26. El pincel propio sigue en la lista al volver a abrir la app y se puede eliminar (los de la app no)",
+"ok": true,
+"d": "{'esta': True, 'del': True, 'ya': True, 'tinta': True, 'brush': 'tinta'}"
+},
+{
+"g": "Pinceles, formas y relleno (WebKit)",
+"n": "26. El panel de pinceles muestra los ajustes finos, «Guardar como pincel nuevo» y «Restablecer»",
+"ok": true,
+"d": "({'n': 4, 'uni': True, 'save': True}, True, False)"
+},
+{
+"g": "Pinceles, formas y relleno (WebKit)",
+"n": "27. Inclinar el lápiz ensancha también el pincel de color y el aerógrafo (la tinta no cambia)",
+"ok": true,
+"d": "{'pincel': [34, 54], 'aero': [76, 152], 'tinta': [8, 8]}"
+},
+{
+"g": "Pinceles, formas y relleno (WebKit)",
+"n": "28. Con «Grosor uniforme» la línea mide lo mismo con poca o mucha presión",
+"ok": true,
+"d": "{'suave': 4, 'fuerte': 10, 'uSuave': 10, 'uFuerte': 10}"
+},
+{
+"g": "Pinceles, formas y relleno (WebKit)",
+"n": "29. «Suavizar trazo» alisa el último trazo sin mover sus extremos y sin añadir pasos al historial",
+"ok": true,
+"d": "{'val': True, 'ok': True, 'pos': 1, 'pos2': 1, 'cambio': True, 'e0': 48, 'e1': 17, 'ini': 255, 'fin': 255, 'vuelve': True, 'undo': True, 'pos3': 0}"
+},
+{
+"g": "Pinceles, formas y relleno (WebKit)",
+"n": "29. Con el suavizado en 0 vuelve el trazo original, y un solo Deshacer lo quita entero",
+"ok": true,
+"d": "{'val': True, 'ok': True, 'pos': 1, 'pos2': 1, 'cambio': True, 'e0': 48, 'e1': 17, 'ini': 255, 'fin': 255, 'vuelve': True, 'undo': True, 'pos3': 0}"
+},
+{
+"g": "Pinceles, formas y relleno (WebKit)",
+"n": "29. El deslizador «Suavizar trazo» aparece tras dibujar, actúa al moverlo y desaparece al hacer otra cosa",
+"ok": true,
+"d": "(True, {'h': 1950246575, 'still': True, 'pos': 1}, True)"
+},
+{
+"g": "Pinceles, formas y relleno (WebKit)",
+"n": "30. «Pintar detrás» deja intacto lo ya pintado y colorea solo lo vacío, y se ve así mientras trazas",
+"ok": true,
+"d": "{'dentro': [255, 0, 0, 255], 'fuera': [0, 0, 255, 255], 'igual': True}"
+},
+{
+"g": "Pinceles, formas y relleno (WebKit)",
+"n": "31. Un rectángulo trazado a mano se vuelve rectángulo recto, con su tamaño",
+"ok": true,
+"d": "{'kind': 'rect', 'c': {'x': 509.6511582221241, 'y': 494.5758492219588}, 'hw': 208.91606839919916, 'hh': 144.7977268636406, 'ang': 0}"
+},
+{
+"g": "Pinceles, formas y relleno (WebKit)",
+"n": "31. Un rectángulo inclinado conserva su inclinación, y un casi cuadrado queda cuadrado",
+"ok": true,
+"d": "({'kind': 'rect', 'c': {'x': 512.5391548159979, 'y': 513.4689169077606}, 'hw': 217.9661205484074, 'hh': 120.4234479777894, 'ang': 0.5078243244141127}, {'kind': 'rect', 'c': {'x': 451.2285429779239, 'y': 447.42530240887936}, 'hw': 147.291109"
+},
+{
+"g": "Pinceles, formas y relleno (WebKit)",
+"n": "31. Un triángulo trazado a mano se vuelve triángulo",
+"ok": true,
+"d": "{'kind': 'tri', 'p': [{'x': 511.3559128250927, 'y': 253.94767239317298}, {'x': 772.1553068524876, 'y': 691.0741097715597}, {'x': 241.55009140269948, 'y': 698.9423720503671}]}"
+},
+{
+"g": "Pinceles, formas y relleno (WebKit)",
+"n": "31. Una S trazada a mano se vuelve una curva limpia",
+"ok": true,
+"d": "{'rect': 'rect', 'rot': 'rect', 'cuad': 'rect', 'tri': 'tri', 'cir': 'circle', 'ell': 'ellipse', 'curva': 'curve', 'arco': 'arc', 'linea': 'line'}"
+},
+{
+"g": "Pinceles, formas y relleno (WebKit)",
+"n": "31. Círculos, elipses, arcos y líneas se siguen reconociendo igual",
+"ok": true,
+"d": "{'rect': 'rect', 'rot': 'rect', 'cuad': 'rect', 'tri': 'tri', 'cir': 'circle', 'ell': 'ellipse', 'curva': 'curve', 'arco': 'arc', 'linea': 'line'}"
+},
+{
+"g": "Pinceles, formas y relleno (WebKit)",
+"n": "32. «Editar forma» permite mover y cambiar el tamaño de la forma con asas; «Cancelar» la deja como estaba",
+"ok": true,
+"d": "{'val': True, 'on': True, 'cancela': True, 'nuevo': 255, 'viejo': 0, 'pos': True, 'off': True, 'undoQuita': True}"
+},
+{
+"g": "Pinceles, formas y relleno (WebKit)",
+"n": "32. Deshacer mientras editas quita la forma completa",
+"ok": true,
+"d": "{'val': True, 'on': True, 'cancela': True, 'nuevo': 255, 'viejo': 0, 'pos': True, 'off': True, 'undoQuita': True}"
+},
+{
+"g": "Pinceles, formas y relleno (WebKit)",
+"n": "32. Con el lápiz o el ratón se arrastra un asa de la forma y «Listo» la fija",
+"ok": true,
+"d": "{'fin': 255, 'antes': 0, 'mid': 255, 'pos': 1}"
+},
+{
+"g": "Pinceles, formas y relleno (WebKit)",
+"n": "33. Arrastrar el relleno por varias zonas las rellena todas, sin tocar lo de fuera",
+"ok": true,
+"d": "{'a': [255, 255, 255], 'fuera': 0, 'pos': 1, 'label': 'relleno múltiple', 'undo': True}"
+},
+{
+"g": "Pinceles, formas y relleno (WebKit)",
+"n": "33. Todas las zonas rellenadas al arrastrar cuentan como un solo paso de deshacer",
+"ok": true,
+"d": "{'a': [255, 255, 255], 'fuera': 0, 'pos': 1, 'label': 'relleno múltiple', 'undo': True}"
+},
+{
+"g": "Pinceles, formas y relleno (WebKit)",
+"n": "35. «Base automática» rellena de una vez todas las zonas cerradas y deja fuera lo abierto y el exterior",
+"ok": true,
+"d": "{'n': 3, 'a': [255, 255, 255], 'abierta': 0, 'fuera': 0, 'bajoLinea': 255, 'pos': 1, 'undo': True, 'n2': 2, 'respeta': True, 'n3': 0, 't': 'Elige una capa de color: la capa de línea es la referencia'}"
+},
+{
+"g": "Pinceles, formas y relleno (WebKit)",
+"n": "35. La base automática no pisa las zonas que ya tienen color, y avisa si eliges la capa de línea",
+"ok": true,
+"d": "{'n': 3, 'a': [255, 255, 255], 'abierta': 0, 'fuera': 0, 'bajoLinea': 255, 'pos': 1, 'undo': True, 'n2': 2, 'respeta': True, 'n3': 0, 't': 'Elige una capa de color: la capa de línea es la referencia'}"
+},
+{
+"g": "Pinceles, formas y relleno (WebKit)",
+"n": "35. El botón «Base automática» está en las opciones del relleno",
+"ok": true,
+"d": ""
+},
+{
+"g": "Lazo, transformar y capas (WebKit)",
+"n": "36. Lazo por puntos: cada toque marca un punto y al volver al primero se cierra y rellena",
+"ok": true,
+"d": "({'a': 0, 'on': True, 'n': 4, 'ink': 35422, 'btn': True}, {'a': 255, 'f': 0, 'on': False, 'h': 1})"
+},
+{
+"g": "Lazo, transformar y capas (WebKit)",
+"n": "36. El botón «Cerrar» termina el lazo por puntos y Esc lo cancela",
+"ok": true,
+"d": "({'a': 255, 'h': 2}, True)"
+},
+{
+"g": "Lazo, transformar y capas (WebKit)",
+"n": "36. Con «Sumar» y «Restar» se arma una selección de varios trozos antes de moverla",
+"ok": true,
+"d": "{'sinFlotar': True, 'ink': 2703, 'ok': True, 'agujero': [0, 255, 0, 255], 'queda': [0, 255, 0, 255], 'pos': 1, 'undo': True}"
+},
+{
+"g": "Lazo, transformar y capas (WebKit)",
+"n": "36. Mover la selección combinada es un solo paso y Deshacer la devuelve exacta",
+"ok": true,
+"d": "{'sinFlotar': True, 'ink': 2703, 'ok': True, 'agujero': [0, 255, 0, 255], 'queda': [0, 255, 0, 255], 'pos': 1, 'undo': True}"
+},
+{
+"g": "Lazo, transformar y capas (WebKit)",
+"n": "37. «Distorsionar» deforma la imagen moviendo cada esquina por separado, sin costuras",
+"ok": true,
+"d": "{'q': [[300, 350], [500, 350], [500, 450], [300, 450]], 'dentro': [255, 255, 255], 'fuera': [0, 0, 0], 'huecos': 0, 'color': [255, 0, 0, 255], 'undo': True}"
+},
+{
+"g": "Lazo, transformar y capas (WebKit)",
+"n": "37. En pantalla se arrastra una esquina para distorsionar y «Restablecer» quita la distorsión",
+"ok": true,
+"d": "({'q': [[300, 350], [599, 249], [500, 450], [300, 450]], 'on': True}, None)"
+},
+{
+"g": "Lazo, transformar y capas (WebKit)",
+"n": "38. Lo copiado de una capa se pega en otra capa con el mismo tamaño",
+"ok": true,
+"d": "{'dims': [200, 100], 'fl': True, 'b': {'x': 412, 'y': 394, 'w': 200, 'h': 100}, 'b2': {'x': 412, 'y': 394, 'w': 200, 'h': 100}, 'col': [255, 0, 0, 255]}"
+},
+{
+"g": "Lazo, transformar y capas (WebKit)",
+"n": "38. Lo copiado se conserva y se puede pegar en otro personaje",
+"ok": true,
+"d": "{'dims': [200, 100], 'fl': True, 'b': {'x': 412, 'y': 394, 'w': 200, 'h': 100}, 'b2': {'x': 412, 'y': 394, 'w': 200, 'h': 100}, 'col': [255, 0, 0, 255]}"
+},
+{
+"g": "Lazo, transformar y capas (WebKit)",
+"n": "38. Ctrl o ⌘ + C y V copian y pegan",
+"ok": true,
+"d": "True"
+},
+{
+"g": "Lazo, transformar y capas (WebKit)",
+"n": "39. Una capa se puede mover varios puestos de una vez y el dibujo se recompone bien",
+"ok": true,
+"d": "{'orden': [0, 4, 1, 2, 3], 'act': 1, 'dif': 0, 'undo': True}"
+},
+{
+"g": "Lazo, transformar y capas (WebKit)",
+"n": "39. En el panel de capas se arrastra la miniatura para cambiar el orden",
+"ok": true,
+"d": "(True, {'orden': [0, 1, 4, 2, 3], 'h': 1})"
+},
+{
+"g": "Lazo, transformar y capas (WebKit)",
+"n": "40. Una capa con candado no admite relleno, lazo, transformar, vaciar, combinar, eliminar ni pegar",
+"ok": true,
+"d": "{'t': 'La capa «Línea» está bloqueada', 'igual': True, 'pos': True, 'fl': False, 'mg': False, 'n': 5, 'flota': False, 'guardado': True, 'libre': True, 'undoCandado': True}"
+},
+{
+"g": "Lazo, transformar y capas (WebKit)",
+"n": "40. El candado se guarda con el personaje, se puede quitar y también deshacer",
+"ok": true,
+"d": "{'t': 'La capa «Línea» está bloqueada', 'igual': True, 'pos': True, 'fl': False, 'mg': False, 'n': 5, 'flota': False, 'guardado': True, 'libre': True, 'undoCandado': True}"
+},
+{
+"g": "Lazo, transformar y capas (WebKit)",
+"n": "40. Al intentar dibujar en una capa con candado no pasa nada y la app lo avisa; la capa muestra el candado",
+"ok": true,
+"d": "({'b': None, 't': 'La capa «Línea» está bloqueada. Quita el candado en Capas para cambiarla.'}, True)"
+},
+{
+"g": "Color y pintura mágica (WebKit)",
+"n": "41. Se crea una paleta propia con los colores recientes y queda guardada",
+"ok": true,
+"d": "{'n': 1, 'sel': True, 'cols': ['#112233', '#445566'], 'ls': 1, 'dib': {'n': 2, 'rosa': True, 'azul': True, 'name': 'Del dibujo'}}"
+},
+{
+"g": "Color y pintura mágica (WebKit)",
+"n": "41. «Desde el dibujo» arma una paleta con los colores principales de la imagen",
+"ok": true,
+"d": "{'n': 2, 'rosa': True, 'azul': True, 'name': 'Del dibujo'}"
+},
+{
+"g": "Color y pintura mágica (WebKit)",
+"n": "41. En el panel de color se añaden y quitan colores de la paleta, se crean paletas y se eliminan",
+"ok": true,
+"d": "(3, 2, ['Mi paleta', 'Del dibujo', 'Otra'], {'n': ['Mi paleta', 'Del dibujo'], 'fijas': 9})"
+},
+{
+"g": "Color y pintura mágica (WebKit)",
+"n": "42. Las armonías calculan el complementario, los análogos, la tríada y la tétrada del color",
+"ok": true,
+"d": "{'comp': True, 'tri': True, 'ana': True, 'tet': True}"
+},
+{
+"g": "Color y pintura mágica (WebKit)",
+"n": "42. En el panel de color se elige el tipo de armonía y tocar un tono lo usa",
+"ok": true,
+"d": "(['#e0527a', '#7ae052', '#527ae0', '#e69eb2', '#b2e69e', '#9eb2e6'], {'c': '#7ae052', 'h': 'tri'})"
+},
+{
+"g": "Color y pintura mágica (WebKit)",
+"n": "44. Cada variante de color guarda sus propios colores y se alterna entre ellas sin perder ninguna",
+"ok": true,
+"d": "{'i': 1, 'rojo': [255, 0, 0, 255], 'linea': 255, 'hist': 0, 'azul': [0, 0, 255, 255], 'guardadas': ['Original', 'Azul'], 'cur': 1, 'abre': [0, 0, 255, 255], 'resp': 2}"
+},
+{
+"g": "Color y pintura mágica (WebKit)",
+"n": "44. La línea se comparte entre variantes; las variantes se guardan con el personaje y entran en el respaldo",
+"ok": true,
+"d": "{'i': 1, 'rojo': [255, 0, 0, 255], 'linea': 255, 'hist': 0, 'azul': [0, 0, 255, 255], 'guardadas': ['Original', 'Azul'], 'cur': 1, 'abre': [0, 0, 255, 255], 'resp': 2}"
+},
+{
+"g": "Color y pintura mágica (WebKit)",
+"n": "44. La ventana de variantes lista cada una y «Activar» cambia los colores del personaje",
+"ok": true,
+"d": "('Variantes de color\\n\\nCada variante guarda sus propios colores', [255, 0, 0, 255])"
+},
+{
+"g": "Color y pintura mágica (WebKit)",
+"n": "45. «Solo un color» cambia el color que tocas (y los muy parecidos) y deja intactos los demás",
+"ok": true,
+"d": "{'antes': True, 'rojo': [0, 113, 0, 255], 'parecido': [0, 115, 0, 255], 'azul': [0, 0, 255, 255], 'fijo': [34, 204, 136, 255], 'fueraTol': [240, 16, 16, 255], 'pos': 1, 'final': [[34, 204, 136, 255], [0, 0, 255, 255]], 'undo': True}"
+},
+{
+"g": "Color y pintura mágica (WebKit)",
+"n": "45. Se puede llevar ese color exactamente al color actual, con el parecido que elijas, y deshacer",
+"ok": true,
+"d": "{'antes': True, 'rojo': [0, 113, 0, 255], 'parecido': [0, 115, 0, 255], 'azul': [0, 0, 255, 255], 'fijo': [34, 204, 136, 255], 'fueraTol': [240, 16, 16, 255], 'pos': 1, 'final': [[34, 204, 136, 255], [0, 0, 255, 255]], 'undo': True}"
+},
+{
+"g": "Color y pintura mágica (WebKit)",
+"n": "45. Mientras eliges el color, la ventana se encoge y deja ver la mayor parte del dibujo",
+"ok": true,
+"d": "0.69 del lienzo visible"
+},
+{
+"g": "Color y pintura mágica (WebKit)",
+"n": "45. En la ventana de pintura mágica se toca el color en el dibujo y solo ese cambia",
+"ok": true,
+"d": "{'sw': 'rgb(0, 0, 255)', 'azul': [0, 90, 0, 255], 'rojo': [255, 0, 0, 255], 'vis': True}"
+},
+{
+"g": "Piezas, guías, simetría, referencia y exportación (WebKit)",
+"n": "46. Una parte del dibujo se guarda como pieza propia y se coloca en otra capa lista para mover",
+"ok": true,
+"d": "{'n': 1, 'name': 'Mejilla', 'w': 160, 'ok': True, 'fl': True, 'bx': {'x': 432, 'y': 394, 'w': 160, 'h': 100}, 'col': [255, 143, 171, 255]}"
+},
+{
+"g": "Piezas, guías, simetría, referencia y exportación (WebKit)",
+"n": "46. «Mis piezas» aparece en el panel de piezas y se pueden eliminar",
+"ok": true,
+"d": "({'mine': 1, 'save': True}, 0)"
+},
+{
+"g": "Piezas, guías, simetría, referencia y exportación (WebKit)",
+"n": "47. Cada forma de las guías se mueve y se escala con sus puntos, sin alterar la plantilla original",
+"ok": true,
+"d": "{'ok': True, 'movido': True, 'radio': True, 'tinta': 255, 'vieja': 0, 'guard': True, 'reset': True, 'intacta': True}"
+},
+{
+"g": "Piezas, guías, simetría, referencia y exportación (WebKit)",
+"n": "47. Las guías ajustadas se guardan con el personaje, se copian así al Boceto y se pueden restablecer",
+"ok": true,
+"d": "{'ok': True, 'movido': True, 'radio': True, 'tinta': 255, 'vieja': 0, 'guard': True, 'reset': True, 'intacta': True}"
+},
+{
+"g": "Piezas, guías, simetría, referencia y exportación (WebKit)",
+"n": "47. En pantalla se arrastra un punto de la guía y «Listo» termina la edición",
+"ok": true,
+"d": "({'listo': True, 'ink': 8019}, [590, 610.02, 512, 747.52], [572.7715133531158, 793.0682492581602])"
+},
+{
+"g": "Piezas, guías, simetría, referencia y exportación (WebKit)",
+"n": "48. Simetría horizontal y de cuatro lados: el trazo se repite donde corresponde",
+"ok": true,
+"d": "{'v': [255, 255, 0], 'h': [255, 255, 0], 'q': [255, 255, 255, 255], 'r': [255, 255, 255, 255, 255, 255], 'centro': [255, 255, 0], 'lazo': [255, 255], 'rell': [255, 255], 'exacta': True}"
+},
+{
+"g": "Piezas, guías, simetría, referencia y exportación (WebKit)",
+"n": "48. Simetría radial de 6 sectores y eje movido de lugar",
+"ok": true,
+"d": "{'v': [255, 255, 0], 'h': [255, 255, 0], 'q': [255, 255, 255, 255], 'r': [255, 255, 255, 255, 255, 255], 'centro': [255, 255, 0], 'lazo': [255, 255], 'rell': [255, 255], 'exacta': True}"
+},
+{
+"g": "Piezas, guías, simetría, referencia y exportación (WebKit)",
+"n": "48. El lazo y el relleno también siguen la simetría elegida",
+"ok": true,
+"d": "{'v': [255, 255, 0], 'h': [255, 255, 0], 'q': [255, 255, 255, 255], 'r': [255, 255, 255, 255, 255, 255], 'centro': [255, 255, 0], 'lazo': [255, 255], 'rell': [255, 255], 'exacta': True}"
+},
+{
+"g": "Piezas, guías, simetría, referencia y exportación (WebKit)",
+"n": "48. El panel de simetría cambia el tipo y los sectores, y «Mover el centro» coloca el eje arrastrando",
+"ok": true,
+"d": "({'m': 'r', 'n': 8, 'mats': 7, 'chip': 'Radial ×8', 'ink': 2858}, {'c': {'x': 0.34124629080118696, 'y': 0.4391691394658754}, 'on': False, 'h': 0})"
+},
+{
+"g": "Piezas, guías, simetría, referencia y exportación (WebKit)",
+"n": "49. La referencia flotante muestra la imagen y tocarla toma el color de ese punto",
+"ok": true,
+"d": "({'ok': True, 'vis': True, 'w': 260, 'cw': 400}, '#aa2266', '#22aa66')"
+},
+{
+"g": "Piezas, guías, simetría, referencia y exportación (WebKit)",
+"n": "49. La ventana se mueve, se oculta en la galería y vuelve con su imagen y su lugar al reabrir el personaje",
+"ok": true,
+"d": "([210, 190], {'oculta': True, 'vuelve': True, 'x': 210, 'y': 190, 'px': [170, 34, 102, 255], 'cerrada': True, 'reabre': True})"
+},
+{
+"g": "Piezas, guías, simetría, referencia y exportación (WebKit)",
+"n": "50. Exportar al 50 % y al 200 % entrega la imagen con ese tamaño",
+"ok": true,
+"d": "([512, 384, 'Prueba 50%.png', [512, 384]], [2048, 1536])"
+},
+{
+"g": "Piezas, guías, simetría, referencia y exportación (WebKit)",
+"n": "50. «Recortar al contenido» entrega solo la zona dibujada, y sin papel queda transparente",
+"ok": true,
+"d": "([652, 405], [652, 405], 0)"
+},
+{
+"g": "Piezas, guías, simetría, referencia y exportación (WebKit)",
+"n": "50. También se exporta en JPG",
+"ok": true,
+"d": "['image/jpeg', 'Prueba.jpg']"
+},
+{
+"g": "Piezas, guías, simetría, referencia y exportación (WebKit)",
+"n": "50. El PSD se abre con un lector de Photoshop y conserva las 5 capas con sus nombres (también con ñ)",
+"ok": true,
+"d": "['Color base', 'Sombras', 'Brillos ñ', 'Boceto', 'Línea']"
+},
+{
+"g": "Piezas, guías, simetría, referencia y exportación (WebKit)",
+"n": "50. El PSD conserva el modo de fusión, la opacidad, el recorte y la visibilidad de cada capa",
+"ok": true,
+"d": "(['normal', 'multiply', 'screen', 'normal', 'normal'], [255, 255, 217, 128, 255])"
+},
+{
+"g": "Piezas, guías, simetría, referencia y exportación (WebKit)",
+"n": "50. En el PSD los píxeles de cada capa y de la imagen combinada son exactos",
+"ok": true,
+"d": "((200, 100, 600, 400), [255, 0, 0, 255], [128, 0, 0, 255], [42, 34, 48, 255])"
+},
+{
+"g": "Piezas, guías, simetría, referencia y exportación (WebKit)",
+"n": "50. El ZIP trae una imagen PNG por capa más la combinada, sin errores de archivo",
+"ok": true,
+"d": "['01 Color base.png', '02 Sombras.png', '03 Brillos ñ.png', '04 Boceto.png', '05 Línea.png', 'Combinado.png']"
+},
+{
+"g": "Consola",
+"n": "webkit: sin errores de JavaScript en la segunda batería",
+"ok": true,
+"d": "[]"
+}
+]

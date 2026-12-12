@@ -1,5 +1,941 @@
 [
 {
+"g": "Lápiz: presión, inclinación y precisión",
+"n": "Con 5 % de presión queda una línea visible",
+"ok": true,
+"d": "[2, 2, 4, 4, 6, 6, 8, 8, 8, 10, 10]"
+},
+{
+"g": "Lápiz: presión, inclinación y precisión",
+"n": "Más presión da línea igual o más gruesa (5 % a 10 %)",
+"ok": true,
+"d": "2 → 2"
+},
+{
+"g": "Lápiz: presión, inclinación y precisión",
+"n": "Más presión da línea igual o más gruesa (10 % a 20 %)",
+"ok": true,
+"d": "2 → 4"
+},
+{
+"g": "Lápiz: presión, inclinación y precisión",
+"n": "Más presión da línea igual o más gruesa (20 % a 30 %)",
+"ok": true,
+"d": "4 → 4"
+},
+{
+"g": "Lápiz: presión, inclinación y precisión",
+"n": "Más presión da línea igual o más gruesa (30 % a 40 %)",
+"ok": true,
+"d": "4 → 6"
+},
+{
+"g": "Lápiz: presión, inclinación y precisión",
+"n": "Más presión da línea igual o más gruesa (40 % a 50 %)",
+"ok": true,
+"d": "6 → 6"
+},
+{
+"g": "Lápiz: presión, inclinación y precisión",
+"n": "Más presión da línea igual o más gruesa (50 % a 60 %)",
+"ok": true,
+"d": "6 → 8"
+},
+{
+"g": "Lápiz: presión, inclinación y precisión",
+"n": "Más presión da línea igual o más gruesa (60 % a 70 %)",
+"ok": true,
+"d": "8 → 8"
+},
+{
+"g": "Lápiz: presión, inclinación y precisión",
+"n": "Más presión da línea igual o más gruesa (70 % a 80 %)",
+"ok": true,
+"d": "8 → 8"
+},
+{
+"g": "Lápiz: presión, inclinación y precisión",
+"n": "Más presión da línea igual o más gruesa (80 % a 90 %)",
+"ok": true,
+"d": "8 → 10"
+},
+{
+"g": "Lápiz: presión, inclinación y precisión",
+"n": "Más presión da línea igual o más gruesa (90 % a 100 %)",
+"ok": true,
+"d": "10 → 10"
+},
+{
+"g": "Lápiz: presión, inclinación y precisión",
+"n": "Curva suave: con poca fuerza traza más grueso que la normal",
+"ok": true,
+"d": "{'suave': 6, 'normal': 4, 'firme': 2, 'suave_max': 10, 'firme_max': 10}"
+},
+{
+"g": "Lápiz: presión, inclinación y precisión",
+"n": "Curva firme: con poca fuerza traza más delgado que la normal",
+"ok": true,
+"d": "{'suave': 6, 'normal': 4, 'firme': 2, 'suave_max': 10, 'firme_max': 10}"
+},
+{
+"g": "Lápiz: presión, inclinación y precisión",
+"n": "Con fuerza máxima las curvas suave y firme coinciden",
+"ok": true,
+"d": "{'suave': 6, 'normal': 4, 'firme': 2, 'suave_max': 10, 'firme_max': 10}"
+},
+{
+"g": "Lápiz: presión, inclinación y precisión",
+"n": "Fuerza mínima 20 %: un roce de 15 % queda en el grosor mínimo",
+"ok": true,
+"d": "sin umbral 10 px, con umbral 4 px"
+},
+{
+"g": "Lápiz: presión, inclinación y precisión",
+"n": "Inclinar el lápiz ensancha el trazo (crayon)",
+"ok": true,
+"d": "vertical 24 px, inclinado 44 px"
+},
+{
+"g": "Lápiz: presión, inclinación y precisión",
+"n": "Inclinar el lápiz ensancha el trazo (boceto)",
+"ok": true,
+"d": "vertical 6 px, inclinado 14 px"
+},
+{
+"g": "Lápiz: presión, inclinación y precisión",
+"n": "El trazo empieza justo donde toca el lápiz (tinta)",
+"ok": true,
+"d": "255"
+},
+{
+"g": "Lápiz: presión, inclinación y precisión",
+"n": "El trazo termina justo donde se levanta el lápiz (tinta)",
+"ok": true,
+"d": "255"
+},
+{
+"g": "Lápiz: presión, inclinación y precisión",
+"n": "El trazo empieza justo donde toca el lápiz (pluma)",
+"ok": true,
+"d": "255"
+},
+{
+"g": "Lápiz: presión, inclinación y precisión",
+"n": "El trazo termina justo donde se levanta el lápiz (pluma)",
+"ok": true,
+"d": "253"
+},
+{
+"g": "Lápiz: presión, inclinación y precisión",
+"n": "El trazo empieza justo donde toca el lápiz (rotulador)",
+"ok": true,
+"d": "255"
+},
+{
+"g": "Lápiz: presión, inclinación y precisión",
+"n": "El trazo termina justo donde se levanta el lápiz (rotulador)",
+"ok": true,
+"d": "255"
+},
+{
+"g": "Lápiz: presión, inclinación y precisión",
+"n": "El trazo empieza justo donde toca el lápiz (boceto)",
+"ok": true,
+"d": "230"
+},
+{
+"g": "Lápiz: presión, inclinación y precisión",
+"n": "El trazo termina justo donde se levanta el lápiz (boceto)",
+"ok": true,
+"d": "230"
+},
+{
+"g": "Lápiz: presión, inclinación y precisión",
+"n": "El trazo empieza justo donde toca el lápiz (pincel)",
+"ok": true,
+"d": "255"
+},
+{
+"g": "Lápiz: presión, inclinación y precisión",
+"n": "El trazo termina justo donde se levanta el lápiz (pincel)",
+"ok": true,
+"d": "255"
+},
+{
+"g": "Lápiz: presión, inclinación y precisión",
+"n": "El trazo empieza justo donde toca el lápiz (crayon)",
+"ok": true,
+"d": "255"
+},
+{
+"g": "Lápiz: presión, inclinación y precisión",
+"n": "El trazo termina justo donde se levanta el lápiz (crayon)",
+"ok": true,
+"d": "255"
+},
+{
+"g": "Lápiz: presión, inclinación y precisión",
+"n": "El trazo empieza justo donde toca el lápiz (aero)",
+"ok": true,
+"d": "25"
+},
+{
+"g": "Lápiz: presión, inclinación y precisión",
+"n": "El trazo termina justo donde se levanta el lápiz (aero)",
+"ok": true,
+"d": "24"
+},
+{
+"g": "Lápiz: presión, inclinación y precisión",
+"n": "Un toque breve del lápiz deja un punto completo",
+"ok": true,
+"d": "8 px"
+},
+{
+"g": "Lápiz: presión, inclinación y precisión",
+"n": "Un clic con el ratón deja un punto completo",
+"ok": true,
+"d": "10 px"
+},
+{
+"g": "Lápiz: presión, inclinación y precisión",
+"n": "Con el lápiz quieto la tinta alcanza la punta (estabilizador 20)",
+"ok": true,
+"d": "distancia 0.00 px"
+},
+{
+"g": "Lápiz: presión, inclinación y precisión",
+"n": "Con el lápiz quieto la tinta alcanza la punta (estabilizador 50)",
+"ok": true,
+"d": "distancia 0.00 px"
+},
+{
+"g": "Lápiz: presión, inclinación y precisión",
+"n": "Con el lápiz quieto la tinta alcanza la punta (estabilizador 100)",
+"ok": true,
+"d": "distancia 0.00 px"
+},
+{
+"g": "Lápiz: presión, inclinación y precisión",
+"n": "Sin estabilizador la tinta va exactamente en la punta",
+"ok": true,
+"d": "0"
+},
+{
+"g": "Lápiz: presión, inclinación y precisión",
+"n": "Si se pierde el final del trazo, el trazo se cierra y se guarda",
+"ok": true,
+"d": "{'live': False, 'act': False, 'hist': 1}"
+},
+{
+"g": "Lápiz: presión, inclinación y precisión",
+"n": "Durante el trazo se dibuja la punta predicha hasta el lápiz",
+"ok": true,
+"d": "67"
+},
+{
+"g": "Lápiz: presión, inclinación y precisión",
+"n": "Al levantar el lápiz la punta predicha desaparece",
+"ok": true,
+"d": "0"
+},
+{
+"g": "Lápiz: presión, inclinación y precisión",
+"n": "Al acercar el lápiz sin tocar se ve el contorno del pincel",
+"ok": true,
+"d": "block"
+},
+{
+"g": "Lápiz: presión, inclinación y precisión",
+"n": "La primera marca usa la presión del momento en que toca el lápiz",
+"ok": true,
+"d": "leve 26 px, fuerte 36 px"
+},
+{
+"g": "Pinceles",
+"n": "tinta: el trazo pinta",
+"ok": true,
+"d": "{'x': 199, 'y': 306, 'w': 602, 'h': 188}"
+},
+{
+"g": "Pinceles",
+"n": "tinta: no pinta fuera de su recorrido",
+"ok": true,
+"d": "{'x': 199, 'y': 306, 'w': 602, 'h': 188}"
+},
+{
+"g": "Pinceles",
+"n": "tinta: deshacer deja la capa idéntica a antes",
+"ok": true,
+"d": "{'bx': {'x': 199, 'y': 306, 'w': 602, 'h': 188}, 'size': 10, 'h0': 1415355845, 'h1': 2533043217, 'hu': 1415355845, 'hr': 2533043217}"
+},
+{
+"g": "Pinceles",
+"n": "tinta: rehacer recupera el trazo idéntico",
+"ok": true,
+"d": "{'bx': {'x': 199, 'y': 306, 'w': 602, 'h': 188}, 'size': 10, 'h0': 1415355845, 'h1': 2533043217, 'hu': 1415355845, 'hr': 2533043217}"
+},
+{
+"g": "Pinceles",
+"n": "pluma: el trazo pinta",
+"ok": true,
+"d": "{'x': 199, 'y': 309, 'w': 602, 'h': 182}"
+},
+{
+"g": "Pinceles",
+"n": "pluma: no pinta fuera de su recorrido",
+"ok": true,
+"d": "{'x': 199, 'y': 309, 'w': 602, 'h': 182}"
+},
+{
+"g": "Pinceles",
+"n": "pluma: deshacer deja la capa idéntica a antes",
+"ok": true,
+"d": "{'bx': {'x': 199, 'y': 309, 'w': 602, 'h': 182}, 'size': 4, 'h0': 1415355845, 'h1': 3266141921, 'hu': 1415355845, 'hr': 3266141921}"
+},
+{
+"g": "Pinceles",
+"n": "pluma: rehacer recupera el trazo idéntico",
+"ok": true,
+"d": "{'bx': {'x': 199, 'y': 309, 'w': 602, 'h': 182}, 'size': 4, 'h0': 1415355845, 'h1': 3266141921, 'hu': 1415355845, 'hr': 3266141921}"
+},
+{
+"g": "Pinceles",
+"n": "rotulador: el trazo pinta",
+"ok": true,
+"d": "{'x': 194, 'y': 305, 'w': 612, 'h': 190}"
+},
+{
+"g": "Pinceles",
+"n": "rotulador: no pinta fuera de su recorrido",
+"ok": true,
+"d": "{'x': 194, 'y': 305, 'w': 612, 'h': 190}"
+},
+{
+"g": "Pinceles",
+"n": "rotulador: deshacer deja la capa idéntica a antes",
+"ok": true,
+"d": "{'bx': {'x': 194, 'y': 305, 'w': 612, 'h': 190}, 'size': 12, 'h0': 1415355845, 'h1': 1855503611, 'hu': 1415355845, 'hr': 1855503611}"
+},
+{
+"g": "Pinceles",
+"n": "rotulador: rehacer recupera el trazo idéntico",
+"ok": true,
+"d": "{'bx': {'x': 194, 'y': 305, 'w': 612, 'h': 190}, 'size': 12, 'h0': 1415355845, 'h1': 1855503611, 'hu': 1415355845, 'hr': 1855503611}"
+},
+{
+"g": "Pinceles",
+"n": "boceto: el trazo pinta",
+"ok": true,
+"d": "{'x': 197, 'y': 306, 'w': 606, 'h': 188}"
+},
+{
+"g": "Pinceles",
+"n": "boceto: no pinta fuera de su recorrido",
+"ok": true,
+"d": "{'x': 197, 'y': 306, 'w': 606, 'h': 188}"
+},
+{
+"g": "Pinceles",
+"n": "boceto: deshacer deja la capa idéntica a antes",
+"ok": true,
+"d": "{'bx': {'x': 197, 'y': 306, 'w': 606, 'h': 188}, 'size': 8, 'h0': 1415355845, 'h1': 1565296773, 'hu': 1415355845, 'hr': 1565296773}"
+},
+{
+"g": "Pinceles",
+"n": "boceto: rehacer recupera el trazo idéntico",
+"ok": true,
+"d": "{'bx': {'x': 197, 'y': 306, 'w': 606, 'h': 188}, 'size': 8, 'h0': 1415355845, 'h1': 1565296773, 'hu': 1415355845, 'hr': 1565296773}"
+},
+{
+"g": "Pinceles",
+"n": "pincel: el trazo pinta",
+"ok": true,
+"d": "{'x': 186, 'y': 292, 'w': 628, 'h': 216}"
+},
+{
+"g": "Pinceles",
+"n": "pincel: no pinta fuera de su recorrido",
+"ok": true,
+"d": "{'x': 186, 'y': 292, 'w': 628, 'h': 216}"
+},
+{
+"g": "Pinceles",
+"n": "pincel: deshacer deja la capa idéntica a antes",
+"ok": true,
+"d": "{'bx': {'x': 186, 'y': 292, 'w': 628, 'h': 216}, 'size': 36, 'h0': 1415355845, 'h1': 3081351702, 'hu': 1415355845, 'hr': 3081351702}"
+},
+{
+"g": "Pinceles",
+"n": "pincel: rehacer recupera el trazo idéntico",
+"ok": true,
+"d": "{'bx': {'x': 186, 'y': 292, 'w': 628, 'h': 216}, 'size': 36, 'h0': 1415355845, 'h1': 3081351702, 'hu': 1415355845, 'hr': 3081351702}"
+},
+{
+"g": "Pinceles",
+"n": "crayon: el trazo pinta",
+"ok": true,
+"d": "{'x': 190, 'y': 297, 'w': 620, 'h': 206}"
+},
+{
+"g": "Pinceles",
+"n": "crayon: no pinta fuera de su recorrido",
+"ok": true,
+"d": "{'x': 190, 'y': 297, 'w': 620, 'h': 206}"
+},
+{
+"g": "Pinceles",
+"n": "crayon: deshacer deja la capa idéntica a antes",
+"ok": true,
+"d": "{'bx': {'x': 190, 'y': 297, 'w': 620, 'h': 206}, 'size': 26, 'h0': 1415355845, 'h1': 322388842, 'hu': 1415355845, 'hr': 322388842}"
+},
+{
+"g": "Pinceles",
+"n": "crayon: rehacer recupera el trazo idéntico",
+"ok": true,
+"d": "{'bx': {'x': 190, 'y': 297, 'w': 620, 'h': 206}, 'size': 26, 'h0': 1415355845, 'h1': 322388842, 'hu': 1415355845, 'hr': 322388842}"
+},
+{
+"g": "Pinceles",
+"n": "aero: el trazo pinta",
+"ok": true,
+"d": "{'x': 162, 'y': 254, 'w': 676, 'h': 292}"
+},
+{
+"g": "Pinceles",
+"n": "aero: no pinta fuera de su recorrido",
+"ok": true,
+"d": "{'x': 162, 'y': 254, 'w': 676, 'h': 292}"
+},
+{
+"g": "Pinceles",
+"n": "aero: deshacer deja la capa idéntica a antes",
+"ok": true,
+"d": "{'bx': {'x': 162, 'y': 254, 'w': 676, 'h': 292}, 'size': 130, 'h0': 1415355845, 'h1': 2233192058, 'hu': 1415355845, 'hr': 2233192058}"
+},
+{
+"g": "Pinceles",
+"n": "aero: rehacer recupera el trazo idéntico",
+"ok": true,
+"d": "{'bx': {'x': 162, 'y': 254, 'w': 676, 'h': 292}, 'size': 130, 'h0': 1415355845, 'h1': 2233192058, 'hu': 1415355845, 'hr': 2233192058}"
+},
+{
+"g": "Pinceles",
+"n": "Borrador con punta tinta: borra",
+"ok": true,
+"d": "{'a0': 255, 'a1': 0, 'ok': True}"
+},
+{
+"g": "Pinceles",
+"n": "Borrador con punta tinta: deshacer restaura exacto",
+"ok": true,
+"d": "{'a0': 255, 'a1': 0, 'ok': True}"
+},
+{
+"g": "Pinceles",
+"n": "Borrador con punta pluma: borra",
+"ok": true,
+"d": "{'a0': 255, 'a1': 0, 'ok': True}"
+},
+{
+"g": "Pinceles",
+"n": "Borrador con punta pluma: deshacer restaura exacto",
+"ok": true,
+"d": "{'a0': 255, 'a1': 0, 'ok': True}"
+},
+{
+"g": "Pinceles",
+"n": "Borrador con punta rotulador: borra",
+"ok": true,
+"d": "{'a0': 255, 'a1': 0, 'ok': True}"
+},
+{
+"g": "Pinceles",
+"n": "Borrador con punta rotulador: deshacer restaura exacto",
+"ok": true,
+"d": "{'a0': 255, 'a1': 0, 'ok': True}"
+},
+{
+"g": "Pinceles",
+"n": "Borrador con punta boceto: borra",
+"ok": true,
+"d": "{'a0': 255, 'a1': 156, 'ok': True}"
+},
+{
+"g": "Pinceles",
+"n": "Borrador con punta boceto: deshacer restaura exacto",
+"ok": true,
+"d": "{'a0': 255, 'a1': 156, 'ok': True}"
+},
+{
+"g": "Pinceles",
+"n": "Borrador con punta pincel: borra",
+"ok": true,
+"d": "{'a0': 255, 'a1': 0, 'ok': True}"
+},
+{
+"g": "Pinceles",
+"n": "Borrador con punta pincel: deshacer restaura exacto",
+"ok": true,
+"d": "{'a0': 255, 'a1': 0, 'ok': True}"
+},
+{
+"g": "Pinceles",
+"n": "Borrador con punta crayon: borra",
+"ok": true,
+"d": "{'a0': 255, 'a1': 69, 'ok': True}"
+},
+{
+"g": "Pinceles",
+"n": "Borrador con punta crayon: deshacer restaura exacto",
+"ok": true,
+"d": "{'a0': 255, 'a1': 69, 'ok': True}"
+},
+{
+"g": "Pinceles",
+"n": "Borrador con punta aero: borra",
+"ok": true,
+"d": "{'a0': 255, 'a1': 167, 'ok': True}"
+},
+{
+"g": "Pinceles",
+"n": "Borrador con punta aero: deshacer restaura exacto",
+"ok": true,
+"d": "{'a0': 255, 'a1': 167, 'ok': True}"
+},
+{
+"g": "Pinceles",
+"n": "La opacidad del pincel se respeta (50 %)",
+"ok": true,
+"d": "128"
+},
+{
+"g": "Forma rápida",
+"n": "Línea a 0° se endereza",
+"ok": true,
+"d": "Línea, tinta al centro 255"
+},
+{
+"g": "Forma rápida",
+"n": "Línea a 30° se endereza",
+"ok": true,
+"d": "Línea, tinta al centro 255"
+},
+{
+"g": "Forma rápida",
+"n": "Línea a 60° se endereza",
+"ok": true,
+"d": "Línea, tinta al centro 255"
+},
+{
+"g": "Forma rápida",
+"n": "Línea a 90° se endereza",
+"ok": true,
+"d": "Línea, tinta al centro 255"
+},
+{
+"g": "Forma rápida",
+"n": "Línea a 135° se endereza",
+"ok": true,
+"d": "Línea, tinta al centro 255"
+},
+{
+"g": "Forma rápida",
+"n": "Arco 1 se convierte en arco limpio",
+"ok": true,
+"d": "Arco"
+},
+{
+"g": "Forma rápida",
+"n": "Arco 2 se convierte en arco limpio",
+"ok": true,
+"d": "Arco"
+},
+{
+"g": "Forma rápida",
+"n": "Arco 3 se convierte en arco limpio",
+"ok": true,
+"d": "Arco"
+},
+{
+"g": "Forma rápida",
+"n": "Arco 4 se convierte en arco limpio",
+"ok": true,
+"d": "Arco"
+},
+{
+"g": "Forma rápida",
+"n": "Arco 5 se convierte en arco limpio",
+"ok": true,
+"d": "Arco"
+},
+{
+"g": "Forma rápida",
+"n": "Círculo de radio 120 se vuelve círculo perfecto",
+"ok": true,
+"d": "Círculo [255, 255, 255, 255]"
+},
+{
+"g": "Forma rápida",
+"n": "Círculo de radio 145 se vuelve círculo perfecto",
+"ok": true,
+"d": "Círculo [255, 255, 255, 255]"
+},
+{
+"g": "Forma rápida",
+"n": "Círculo de radio 170 se vuelve círculo perfecto",
+"ok": true,
+"d": "Círculo [255, 255, 255, 255]"
+},
+{
+"g": "Forma rápida",
+"n": "Círculo de radio 195 se vuelve círculo perfecto",
+"ok": true,
+"d": "Círculo [255, 255, 255, 255]"
+},
+{
+"g": "Forma rápida",
+"n": "Círculo de radio 220 se vuelve círculo perfecto",
+"ok": true,
+"d": "Círculo [255, 255, 255, 255]"
+},
+{
+"g": "Forma rápida",
+"n": "Elipse 1 (proporción 1.60) se vuelve elipse limpia",
+"ok": true,
+"d": "Elipse"
+},
+{
+"g": "Forma rápida",
+"n": "Elipse 2 (proporción 1.85) se vuelve elipse limpia",
+"ok": true,
+"d": "Elipse"
+},
+{
+"g": "Forma rápida",
+"n": "Elipse 3 (proporción 2.10) se vuelve elipse limpia",
+"ok": true,
+"d": "Elipse"
+},
+{
+"g": "Forma rápida",
+"n": "Elipse 4 (proporción 2.35) se vuelve elipse limpia",
+"ok": true,
+"d": "Elipse"
+},
+{
+"g": "Forma rápida",
+"n": "Elipse 5 (proporción 2.60) se vuelve elipse limpia",
+"ok": true,
+"d": "Elipse"
+},
+{
+"g": "Forma rápida",
+"n": "Una pausa corta a mitad del trazo no lo convierte en forma",
+"ok": true,
+"d": "sin aviso"
+},
+{
+"g": "Relleno inteligente",
+"n": "Hueco de 2 px con «Huecos» en 0: se sale, como debe",
+"ok": true,
+"d": "{'dentro': 255, 'fuera': 255}"
+},
+{
+"g": "Relleno inteligente",
+"n": "Hueco de 2 px con «Huecos» en 3: queda cerrado",
+"ok": true,
+"d": "{'dentro': 255, 'fuera': 0}"
+},
+{
+"g": "Relleno inteligente",
+"n": "Hueco de 2 px con «Huecos» en 6: queda cerrado",
+"ok": true,
+"d": "{'dentro': 255, 'fuera': 0}"
+},
+{
+"g": "Relleno inteligente",
+"n": "Hueco de 2 px con «Huecos» en 12: queda cerrado",
+"ok": true,
+"d": "{'dentro': 255, 'fuera': 0}"
+},
+{
+"g": "Relleno inteligente",
+"n": "Hueco de 4 px con «Huecos» en 0: se sale, como debe",
+"ok": true,
+"d": "{'dentro': 255, 'fuera': 255}"
+},
+{
+"g": "Relleno inteligente",
+"n": "Hueco de 4 px con «Huecos» en 3: queda cerrado",
+"ok": true,
+"d": "{'dentro': 255, 'fuera': 0}"
+},
+{
+"g": "Relleno inteligente",
+"n": "Hueco de 4 px con «Huecos» en 6: queda cerrado",
+"ok": true,
+"d": "{'dentro': 255, 'fuera': 0}"
+},
+{
+"g": "Relleno inteligente",
+"n": "Hueco de 4 px con «Huecos» en 12: queda cerrado",
+"ok": true,
+"d": "{'dentro': 255, 'fuera': 0}"
+},
+{
+"g": "Relleno inteligente",
+"n": "Hueco de 8 px con «Huecos» en 0: se sale, como debe",
+"ok": true,
+"d": "{'dentro': 255, 'fuera': 255}"
+},
+{
+"g": "Relleno inteligente",
+"n": "Hueco de 8 px con «Huecos» en 3: se sale, como debe",
+"ok": true,
+"d": "{'dentro': 255, 'fuera': 255}"
+},
+{
+"g": "Relleno inteligente",
+"n": "Hueco de 8 px con «Huecos» en 6: queda cerrado",
+"ok": true,
+"d": "{'dentro': 255, 'fuera': 0}"
+},
+{
+"g": "Relleno inteligente",
+"n": "Hueco de 8 px con «Huecos» en 12: queda cerrado",
+"ok": true,
+"d": "{'dentro': 255, 'fuera': 0}"
+},
+{
+"g": "Relleno inteligente",
+"n": "Hueco de 12 px con «Huecos» en 0: se sale, como debe",
+"ok": true,
+"d": "{'dentro': 255, 'fuera': 255}"
+},
+{
+"g": "Relleno inteligente",
+"n": "Hueco de 12 px con «Huecos» en 3: se sale, como debe",
+"ok": true,
+"d": "{'dentro': 255, 'fuera': 255}"
+},
+{
+"g": "Relleno inteligente",
+"n": "Hueco de 12 px con «Huecos» en 6: queda cerrado",
+"ok": true,
+"d": "{'dentro': 255, 'fuera': 0}"
+},
+{
+"g": "Relleno inteligente",
+"n": "Hueco de 12 px con «Huecos» en 12: queda cerrado",
+"ok": true,
+"d": "{'dentro': 255, 'fuera': 0}"
+},
+{
+"g": "Relleno inteligente",
+"n": "Hueco de 20 px con «Huecos» en 0: se sale, como debe",
+"ok": true,
+"d": "{'dentro': 255, 'fuera': 255}"
+},
+{
+"g": "Relleno inteligente",
+"n": "Hueco de 20 px con «Huecos» en 3: se sale, como debe",
+"ok": true,
+"d": "{'dentro': 255, 'fuera': 255}"
+},
+{
+"g": "Relleno inteligente",
+"n": "Hueco de 20 px con «Huecos» en 6: se sale, como debe",
+"ok": true,
+"d": "{'dentro': 255, 'fuera': 255}"
+},
+{
+"g": "Relleno inteligente",
+"n": "Hueco de 20 px con «Huecos» en 12: queda cerrado",
+"ok": true,
+"d": "{'dentro': 255, 'fuera': 0}"
+},
+{
+"g": "Relleno inteligente",
+"n": "El color se mete bajo la línea (sin bordes blancos)",
+"ok": true,
+"d": "[255, 255]"
+},
+{
+"g": "Relleno inteligente",
+"n": "Con «Bajo la línea» en 0 el color se detiene en la línea",
+"ok": true,
+"d": "[0, 255]"
+},
+{
+"g": "Relleno inteligente",
+"n": "Bordes de «Esta capa»: rellena dentro sin tocar la línea",
+"ok": true,
+"d": "{'dentro': [255, 0, 0, 255], 'linea': [32, 64, 96, 255], 'fuera': 0}"
+},
+{
+"g": "Relleno inteligente",
+"n": "Bordes de «Todo»: usa el dibujo completo",
+"ok": true,
+"d": "[255, 0]"
+},
+{
+"g": "Relleno inteligente",
+"n": "La tolerancia amplía el relleno a colores parecidos",
+"ok": true,
+"d": "[50, 255]"
+},
+{
+"g": "Relleno inteligente",
+"n": "No rellena en una capa oculta y lo avisa",
+"ok": true,
+"d": "{'h0': 0, 'h1': 0, 't': 'La capa está oculta'}"
+},
+{
+"g": "Relleno inteligente",
+"n": "Tocar sobre la línea no rellena y explica por qué",
+"ok": true,
+"d": "{'h0': 0, 'h1': 0, 't': 'Toca dentro de una zona, no sobre la línea'}"
+},
+{
+"g": "Relleno inteligente",
+"n": "Con simetría el relleno también se refleja",
+"ok": true,
+"d": "[255, 255]"
+},
+{
+"g": "Relleno inteligente",
+"n": "Con transparencia bloqueada solo colorea lo que ya existe",
+"ok": true,
+"d": "{'a': 0, 'c': [51, 102, 255, 255]}"
+},
+{
+"g": "Relleno inteligente",
+"n": "El segundo relleno reutiliza los bordes ya calculados",
+"ok": true,
+"d": "{'t1': 36.799999999813735, 't2': 19.700000000186265, 'mismo': True}"
+},
+{
+"g": "Relleno inteligente",
+"n": "Rellenar una zona tarda menos de 0.6 s",
+"ok": true,
+"d": "37 ms"
+},
+{
+"g": "Relleno inteligente",
+"n": "Si cierras la línea, el siguiente relleno lo respeta",
+"ok": true,
+"d": "{'sale': 255, 'ahora': 0}"
+},
+{
+"g": "Relleno inteligente",
+"n": "Deshacer un relleno restaura exacto",
+"ok": true,
+"d": "{'u': True, 'r': True}"
+},
+{
+"g": "Relleno inteligente",
+"n": "Rehacer un relleno lo recupera exacto",
+"ok": true,
+"d": "{'u': True, 'r': True}"
+},
+{
+"g": "Relleno inteligente",
+"n": "Si el color se sale a casi todo el lienzo, lo avisa",
+"ok": true,
+"d": "El color se salió por donde está marcado: cierra la línea ahí o sube «Huecos»"
+},
+{
+"g": "Lazo",
+"n": "Lazo de relleno pinta dentro y nada fuera",
+"ok": true,
+"d": "{'c': 255, 'f': 0, 'u': True, 'r': True}"
+},
+{
+"g": "Lazo",
+"n": "Deshacer lazo de relleno restaura exacto",
+"ok": true,
+"d": "{'c': 255, 'f': 0, 'u': True, 'r': True}"
+},
+{
+"g": "Lazo",
+"n": "Rehacer lazo de relleno lo recupera exacto",
+"ok": true,
+"d": "{'c': 255, 'f': 0, 'u': True, 'r': True}"
+},
+{
+"g": "Lazo",
+"n": "Lazo de borrar borra solo dentro",
+"ok": true,
+"d": "{'c': 0, 'o': 255, 'u': True}"
+},
+{
+"g": "Lazo",
+"n": "Deshacer lazo de borrar restaura exacto",
+"ok": true,
+"d": "{'c': 0, 'o': 255, 'u': True}"
+},
+{
+"g": "Lazo",
+"n": "Seleccionar con lazo crea una selección flotante",
+"ok": true,
+"d": "{'fl': True, 'movido': 255, 'origen': 0, 'u': True}"
+},
+{
+"g": "Lazo",
+"n": "Mover la selección mueve los píxeles",
+"ok": true,
+"d": "{'fl': True, 'movido': 255, 'origen': 0, 'u': True}"
+},
+{
+"g": "Lazo",
+"n": "Deshacer el movimiento restaura exacto",
+"ok": true,
+"d": "{'fl': True, 'movido': 255, 'origen': 0, 'u': True}"
+},
+{
+"g": "Lazo",
+"n": "Cancelar la selección deja la capa idéntica",
+"ok": true,
+"d": "True"
+},
+{
+"g": "Lazo",
+"n": "Lazo con simetría se refleja",
+"ok": true,
+"d": "[255, 255]"
+},
+{
+"g": "Lazo",
+"n": "Lazo con transparencia bloqueada solo pinta lo existente",
+"ok": true,
+"d": "{'centro': [255, 0, 0, 255], 'esquina': 0}"
+},
+{
+"g": "Lazo",
+"n": "Un lazo diminuto se ignora",
+"ok": true,
+"d": "True"
+},
+{
+"g": "Lazo",
+"n": "Lazo en capa oculta no pinta y avisa",
+"ok": true,
+"d": "{'igual': True, 't': 'La capa está oculta'}"
+},
+{
+"g": "Lazo",
+"n": "Mientras dibujas el lazo se ve su contorno",
+"ok": true,
+"d": "70765"
+},
+{
+"g": "Lazo",
+"n": "Lazo con el ratón rellena la zona",
+"ok": true,
+"d": "255"
+},
+{
 "g": "Transformar",
 "n": "Al empezar, la selección abarca exactamente el contenido",
 "ok": true,
@@ -87,7 +1023,7 @@
 "g": "Transformar",
 "n": "Las asas de la selección se ven en pantalla",
 "ok": true,
-"d": "2606"
+"d": "3195"
 },
 {
 "g": "Transformar",
@@ -118,5 +1054,3029 @@
 "n": "Pieza sobre capa con transparencia bloqueada no se sale",
 "ok": true,
 "d": "{'x': 460, 'y': 460, 'w': 80, 'h': 80}"
+},
+{
+"g": "Capas",
+"n": "Nueva capa encima de la actual",
+"ok": true,
+"d": "{'n0': 5, 'n1': 6, 'act': 3, 'nombre': 'Capa 1', 'nu': 5, 'nr': 6}"
+},
+{
+"g": "Capas",
+"n": "Deshacer nueva capa",
+"ok": true,
+"d": "{'n0': 5, 'n1': 6, 'act': 3, 'nombre': 'Capa 1', 'nu': 5, 'nr': 6}"
+},
+{
+"g": "Capas",
+"n": "Rehacer nueva capa",
+"ok": true,
+"d": "{'n0': 5, 'n1': 6, 'act': 3, 'nombre': 'Capa 1', 'nu': 5, 'nr': 6}"
+},
+{
+"g": "Capas",
+"n": "Duplicar copia los píxeles exactos",
+"ok": true,
+"d": "{'igual': True, 'n': 6, 'nu': 5}"
+},
+{
+"g": "Capas",
+"n": "Deshacer duplicar",
+"ok": true,
+"d": "{'igual': True, 'n': 6, 'nu': 5}"
+},
+{
+"g": "Capas",
+"n": "Eliminar capa",
+"ok": true,
+"d": "{'n': 4, 'nu': 5, 'mismo': True}"
+},
+{
+"g": "Capas",
+"n": "Deshacer eliminar devuelve la misma capa con sus píxeles",
+"ok": true,
+"d": "{'n': 4, 'nu': 5, 'mismo': True}"
+},
+{
+"g": "Capas",
+"n": "No permite eliminar la última capa",
+"ok": true,
+"d": "{'n': 1, 't': 'El dibujo necesita al menos una capa'}"
+},
+{
+"g": "Capas",
+"n": "Subir capa",
+"ok": true,
+"d": "{'up': True, 'dn': True, 'u': True, 'igual': True}"
+},
+{
+"g": "Capas",
+"n": "Bajar capa",
+"ok": true,
+"d": "{'up': True, 'dn': True, 'u': True, 'igual': True}"
+},
+{
+"g": "Capas",
+"n": "Deshacer mover capa",
+"ok": true,
+"d": "{'up': True, 'dn': True, 'u': True, 'igual': True}"
+},
+{
+"g": "Capas",
+"n": "Mover la capa de arriba hacia arriba no hace nada",
+"ok": true,
+"d": "{'up': True, 'dn': True, 'u': True, 'igual': True}"
+},
+{
+"g": "Capas",
+"n": "Combinar abajo une los píxeles",
+"ok": true,
+"d": "{'n': 4, 'azul': [0, 0, 255, 255], 'comp': True, 'nu': 5, 'hu': [0, 0, 255, 255]}"
+},
+{
+"g": "Capas",
+"n": "Combinar no cambia cómo se ve el dibujo",
+"ok": true,
+"d": "{'n': 4, 'azul': [0, 0, 255, 255], 'comp': True, 'nu': 5, 'hu': [0, 0, 255, 255]}"
+},
+{
+"g": "Capas",
+"n": "Deshacer combinar recupera las dos capas",
+"ok": true,
+"d": "{'n': 4, 'azul': [0, 0, 255, 255], 'comp': True, 'nu': 5, 'hu': [0, 0, 255, 255]}"
+},
+{
+"g": "Capas",
+"n": "Combinar una capa en Multiplicar conserva el color",
+"ok": true,
+"d": "{'before': [128, 102, 0, 255], 'after': [128, 102, 0, 255]}"
+},
+{
+"g": "Capas",
+"n": "Combinar una capa recortada respeta el recorte",
+"ok": true,
+"d": "{'dentro': 255, 'fuera': 0}"
+},
+{
+"g": "Capas",
+"n": "Vaciar capa",
+"ok": true,
+"d": "{'v': None, 'u': True}"
+},
+{
+"g": "Capas",
+"n": "Deshacer vaciar restaura exacto",
+"ok": true,
+"d": "{'v': None, 'u': True}"
+},
+{
+"g": "Capas",
+"n": "La opacidad de la capa cambia el dibujo",
+"ok": true,
+"d": "{'a': [0, 0, 0, 255], 'b': [125, 123, 117, 255], 'c': [0, 0, 0, 255]}"
+},
+{
+"g": "Capas",
+"n": "Deshacer la opacidad",
+"ok": true,
+"d": "{'a': [0, 0, 0, 255], 'b': [125, 123, 117, 255], 'c': [0, 0, 0, 255]}"
+},
+{
+"g": "Capas",
+"n": "El modo Multiplicar mezcla con lo de abajo",
+"ok": true,
+"d": "{'a': [128, 128, 255, 255], 'b': [128, 102, 0, 255], 'c': [128, 128, 255, 255]}"
+},
+{
+"g": "Capas",
+"n": "Deshacer el modo de fusión",
+"ok": true,
+"d": "{'a': [128, 128, 255, 255], 'b': [128, 102, 0, 255], 'c': [128, 128, 255, 255]}"
+},
+{
+"g": "Capas",
+"n": "Recortar a la capa de abajo oculta lo que se sale",
+"ok": true,
+"d": "{'a': [255, 0, 0, 255], 'b': [251, 246, 234, 255], 'd': [255, 0, 0, 255], 'c': [255, 0, 0, 255]}"
+},
+{
+"g": "Capas",
+"n": "Deshacer el recorte",
+"ok": true,
+"d": "{'a': [255, 0, 0, 255], 'b': [251, 246, 234, 255], 'd': [255, 0, 0, 255], 'c': [255, 0, 0, 255]}"
+},
+{
+"g": "Capas",
+"n": "Transparencia bloqueada: el pincel solo pinta lo existente",
+"ok": true,
+"d": "{'dentro': [255, 0, 0, 255], 'fuera': 0}"
+},
+{
+"g": "Capas",
+"n": "La capa marcada como referencia define los bordes del relleno",
+"ok": true,
+"d": "[255, 0]"
+},
+{
+"g": "Capas",
+"n": "Ocultar una capa la quita del dibujo",
+"ok": true,
+"d": "{'a': [0, 0, 0, 255], 'b': [251, 246, 234, 255]}"
+},
+{
+"g": "Capas",
+"n": "Máximo de 14 capas para cuidar la memoria del iPad",
+"ok": true,
+"d": "{'n': 14, 'dis': True}"
+},
+{
+"g": "Capas",
+"n": "Cambiar el color del papel",
+"ok": true,
+"d": "{'a': [232, 244, 251, 255], 'b': [251, 246, 234, 255]}"
+},
+{
+"g": "Capas",
+"n": "Deshacer el color del papel",
+"ok": true,
+"d": "{'a': [232, 244, 251, 255], 'b': [251, 246, 234, 255]}"
+},
+{
+"g": "Capas",
+"n": "Sin papel el fondo es transparente",
+"ok": true,
+"d": "[0, 0, 0, 0]"
+},
+{
+"g": "Capas",
+"n": "Renombrar capa y deshacer",
+"ok": true,
+"d": "['Pelaje', 'Brillos']"
+},
+{
+"g": "Capas",
+"n": "Elegir otra capa aplica la transformación pendiente",
+"ok": true,
+"d": "{'f': False, 'act': 3, 'b': {'x': 200, 'y': 100, 'w': 50, 'h': 50}}"
+},
+{
+"g": "Capas",
+"n": "La miniatura de la capa se actualiza tras dibujar",
+"ok": true,
+"d": "82"
+},
+{
+"g": "Capas",
+"n": "Combinar en la capa de abajo del todo se rechaza con aviso",
+"ok": true,
+"d": "{'n': 5, 'n1': 5, 't': 'No hay una capa debajo para combinar'}"
+},
+{
+"g": "Composición",
+"n": "Escena aleatoria 1: la composición coincide con la referencia",
+"ok": true,
+"d": "{'max': 2, 'count': 0}"
+},
+{
+"g": "Composición",
+"n": "Escena aleatoria 2: la composición coincide con la referencia",
+"ok": true,
+"d": "{'max': 0, 'count': 0}"
+},
+{
+"g": "Composición",
+"n": "Escena aleatoria 3: la composición coincide con la referencia",
+"ok": true,
+"d": "{'max': 2, 'count': 0}"
+},
+{
+"g": "Composición",
+"n": "Escena aleatoria 4: la composición coincide con la referencia",
+"ok": true,
+"d": "{'max': 0, 'count': 0}"
+},
+{
+"g": "Composición",
+"n": "Escena aleatoria 5: la composición coincide con la referencia",
+"ok": true,
+"d": "{'max': 0, 'count': 0}"
+},
+{
+"g": "Composición",
+"n": "Escena aleatoria 6: la composición coincide con la referencia",
+"ok": true,
+"d": "{'max': 0, 'count': 0}"
+},
+{
+"g": "Composición",
+"n": "Escena aleatoria 7: la composición coincide con la referencia",
+"ok": true,
+"d": "{'max': 2, 'count': 0}"
+},
+{
+"g": "Composición",
+"n": "Escena aleatoria 8: la composición coincide con la referencia",
+"ok": true,
+"d": "{'max': 2, 'count': 0}"
+},
+{
+"g": "Composición",
+"n": "Escena aleatoria 9: la composición coincide con la referencia",
+"ok": true,
+"d": "{'max': 0, 'count': 0}"
+},
+{
+"g": "Composición",
+"n": "Escena aleatoria 10: la composición coincide con la referencia",
+"ok": true,
+"d": "{'max': 0, 'count': 0}"
+},
+{
+"g": "Composición",
+"n": "Escena aleatoria 11: la composición coincide con la referencia",
+"ok": true,
+"d": "{'max': 2, 'count': 0}"
+},
+{
+"g": "Composición",
+"n": "Escena aleatoria 12: la composición coincide con la referencia",
+"ok": true,
+"d": "{'max': 0, 'count': 0}"
+},
+{
+"g": "Composición",
+"n": "Escena aleatoria 13: la composición coincide con la referencia",
+"ok": true,
+"d": "{'max': 1, 'count': 0}"
+},
+{
+"g": "Composición",
+"n": "Escena aleatoria 14: la composición coincide con la referencia",
+"ok": true,
+"d": "{'max': 0, 'count': 0}"
+},
+{
+"g": "Composición",
+"n": "Escena aleatoria 15: la composición coincide con la referencia",
+"ok": true,
+"d": "{'max': 0, 'count': 0}"
+},
+{
+"g": "Composición",
+"n": "Escena aleatoria 16: la composición coincide con la referencia",
+"ok": true,
+"d": "{'max': 0, 'count': 0}"
+},
+{
+"g": "Composición",
+"n": "Escena aleatoria 17: la composición coincide con la referencia",
+"ok": true,
+"d": "{'max': 0, 'count': 0}"
+},
+{
+"g": "Composición",
+"n": "Escena aleatoria 18: la composición coincide con la referencia",
+"ok": true,
+"d": "{'max': 0, 'count': 0}"
+},
+{
+"g": "Composición",
+"n": "Escena aleatoria 19: la composición coincide con la referencia",
+"ok": true,
+"d": "{'max': 0, 'count': 0}"
+},
+{
+"g": "Composición",
+"n": "Escena aleatoria 20: la composición coincide con la referencia",
+"ok": true,
+"d": "{'max': 1, 'count': 0}"
+},
+{
+"g": "Composición",
+"n": "Actualizaciones parciales 1: el resultado coincide con recomponer todo",
+"ok": true,
+"d": "{'max': 1, 'count': 0}"
+},
+{
+"g": "Composición",
+"n": "Actualizaciones parciales 2: el resultado coincide con recomponer todo",
+"ok": true,
+"d": "{'max': 1, 'count': 0}"
+},
+{
+"g": "Composición",
+"n": "Actualizaciones parciales 3: el resultado coincide con recomponer todo",
+"ok": true,
+"d": "{'max': 2, 'count': 0}"
+},
+{
+"g": "Composición",
+"n": "Actualizaciones parciales 4: el resultado coincide con recomponer todo",
+"ok": true,
+"d": "{'max': 1, 'count': 0}"
+},
+{
+"g": "Composición",
+"n": "Actualizaciones parciales 5: el resultado coincide con recomponer todo",
+"ok": true,
+"d": "{'max': 2, 'count': 0}"
+},
+{
+"g": "Composición",
+"n": "Actualizaciones parciales 6: el resultado coincide con recomponer todo",
+"ok": true,
+"d": "{'max': 1, 'count': 0}"
+},
+{
+"g": "Composición",
+"n": "Actualizaciones parciales 7: el resultado coincide con recomponer todo",
+"ok": true,
+"d": "{'max': 1, 'count': 0}"
+},
+{
+"g": "Composición",
+"n": "Actualizaciones parciales 8: el resultado coincide con recomponer todo",
+"ok": true,
+"d": "{'max': 1, 'count': 0}"
+},
+{
+"g": "Composición",
+"n": "Actualizaciones parciales 9: el resultado coincide con recomponer todo",
+"ok": true,
+"d": "{'max': 1, 'count': 0}"
+},
+{
+"g": "Composición",
+"n": "Actualizaciones parciales 10: el resultado coincide con recomponer todo",
+"ok": true,
+"d": "{'max': 2, 'count': 0}"
+},
+{
+"g": "Composición",
+"n": "Lo que se ve mientras dibujas es idéntico al resultado final (capa normal)",
+"ok": true,
+"d": "{'exacto': True, 'dif': 0, 'opa': 1}"
+},
+{
+"g": "Composición",
+"n": "Lo que se ve mientras dibujas es idéntico al resultado final (capa recortada en Multiplicar)",
+"ok": true,
+"d": "{'exacto': True, 'dif': 0, 'opa': 1}"
+},
+{
+"g": "Composición",
+"n": "Lo que se ve mientras dibujas es idéntico al resultado final (transparencia bloqueada)",
+"ok": true,
+"d": "{'exacto': True, 'dif': 0, 'opa': 1}"
+},
+{
+"g": "Composición",
+"n": "Lo que se ve mientras dibujas es idéntico al resultado final (borrador)",
+"ok": true,
+"d": "{'exacto': True, 'dif': 0, 'opa': 1}"
+},
+{
+"g": "Composición",
+"n": "Lo que se ve mientras dibujas coincide con el resultado final (lápiz con grano; ±1 nivel de redondeo, invisible)",
+"ok": true,
+"d": "{'exacto': True, 'dif': 0, 'opa': 0.5}"
+},
+{
+"g": "Composición",
+"n": "Lo que se ve mientras dibujas coincide con el resultado final (aerógrafo en capa al 50 %; ±1 nivel de redondeo, invisible)",
+"ok": true,
+"d": "{'exacto': True, 'dif': 0, 'opa': 0.5}"
+},
+{
+"g": "Composición",
+"n": "El color pintado es exacto también en zonas tenues (tinta)",
+"ok": true,
+"d": "desvío máximo 0 niveles"
+},
+{
+"g": "Composición",
+"n": "El color pintado es exacto también en zonas tenues (pincel)",
+"ok": true,
+"d": "desvío máximo 0 niveles"
+},
+{
+"g": "Composición",
+"n": "El color pintado es exacto también en zonas tenues (aero)",
+"ok": true,
+"d": "desvío máximo 0.94 niveles"
+},
+{
+"g": "Composición",
+"n": "El color pintado es exacto también en zonas tenues (boceto)",
+"ok": true,
+"d": "desvío máximo 0.9 niveles"
+},
+{
+"g": "Composición",
+"n": "El color pintado es exacto también en zonas tenues (crayon)",
+"ok": true,
+"d": "desvío máximo 0.91 niveles"
+},
+{
+"g": "Deshacer y rehacer al azar",
+"n": "Secuencia aleatoria 1 (13 pasos): deshacer y rehacer exactos",
+"ok": true,
+"d": "{'pasos': 13, 'bad': [], 'd': 0}"
+},
+{
+"g": "Deshacer y rehacer al azar",
+"n": "Secuencia aleatoria 2 (14 pasos): deshacer y rehacer exactos",
+"ok": true,
+"d": "{'pasos': 14, 'bad': [], 'd': 0}"
+},
+{
+"g": "Deshacer y rehacer al azar",
+"n": "Secuencia aleatoria 3 (13 pasos): deshacer y rehacer exactos",
+"ok": true,
+"d": "{'pasos': 13, 'bad': [], 'd': 1}"
+},
+{
+"g": "Deshacer y rehacer al azar",
+"n": "Secuencia aleatoria 4 (12 pasos): deshacer y rehacer exactos",
+"ok": true,
+"d": "{'pasos': 12, 'bad': [], 'd': 0}"
+},
+{
+"g": "Deshacer y rehacer al azar",
+"n": "Secuencia aleatoria 5 (13 pasos): deshacer y rehacer exactos",
+"ok": true,
+"d": "{'pasos': 13, 'bad': [], 'd': 0}"
+},
+{
+"g": "Deshacer y rehacer al azar",
+"n": "Secuencia aleatoria 6 (12 pasos): deshacer y rehacer exactos",
+"ok": true,
+"d": "{'pasos': 12, 'bad': [], 'd': 0}"
+},
+{
+"g": "Deshacer y rehacer al azar",
+"n": "Secuencia aleatoria 7 (13 pasos): deshacer y rehacer exactos",
+"ok": true,
+"d": "{'pasos': 13, 'bad': [], 'd': 0}"
+},
+{
+"g": "Deshacer y rehacer al azar",
+"n": "Secuencia aleatoria 8 (14 pasos): deshacer y rehacer exactos",
+"ok": true,
+"d": "{'pasos': 14, 'bad': [], 'd': 1}"
+},
+{
+"g": "Deshacer y rehacer al azar",
+"n": "Secuencia aleatoria 9 (12 pasos): deshacer y rehacer exactos",
+"ok": true,
+"d": "{'pasos': 12, 'bad': [], 'd': 0}"
+},
+{
+"g": "Deshacer y rehacer al azar",
+"n": "Secuencia aleatoria 10 (10 pasos): deshacer y rehacer exactos",
+"ok": true,
+"d": "{'pasos': 10, 'bad': [], 'd': 0}"
+},
+{
+"g": "Deshacer y rehacer al azar",
+"n": "Secuencia aleatoria 11 (12 pasos): deshacer y rehacer exactos",
+"ok": true,
+"d": "{'pasos': 12, 'bad': [], 'd': 0}"
+},
+{
+"g": "Deshacer y rehacer al azar",
+"n": "Secuencia aleatoria 12 (14 pasos): deshacer y rehacer exactos",
+"ok": true,
+"d": "{'pasos': 14, 'bad': [], 'd': 0}"
+},
+{
+"g": "Deshacer y rehacer al azar",
+"n": "Secuencia aleatoria 13 (11 pasos): deshacer y rehacer exactos",
+"ok": true,
+"d": "{'pasos': 11, 'bad': [], 'd': 1}"
+},
+{
+"g": "Deshacer y rehacer al azar",
+"n": "Secuencia aleatoria 14 (15 pasos): deshacer y rehacer exactos",
+"ok": true,
+"d": "{'pasos': 15, 'bad': [], 'd': 0}"
+},
+{
+"g": "Deshacer y rehacer al azar",
+"n": "Secuencia aleatoria 15 (14 pasos): deshacer y rehacer exactos",
+"ok": true,
+"d": "{'pasos': 14, 'bad': [], 'd': 1}"
+},
+{
+"g": "Deshacer y rehacer al azar",
+"n": "Secuencia aleatoria 16 (15 pasos): deshacer y rehacer exactos",
+"ok": true,
+"d": "{'pasos': 15, 'bad': [], 'd': 0}"
+},
+{
+"g": "Deshacer y rehacer al azar",
+"n": "Secuencia aleatoria 17 (14 pasos): deshacer y rehacer exactos",
+"ok": true,
+"d": "{'pasos': 14, 'bad': [], 'd': 1}"
+},
+{
+"g": "Deshacer y rehacer al azar",
+"n": "Secuencia aleatoria 18 (14 pasos): deshacer y rehacer exactos",
+"ok": true,
+"d": "{'pasos': 14, 'bad': [], 'd': 0}"
+},
+{
+"g": "Deshacer y rehacer al azar",
+"n": "Secuencia aleatoria 19 (13 pasos): deshacer y rehacer exactos",
+"ok": true,
+"d": "{'pasos': 13, 'bad': [], 'd': 1}"
+},
+{
+"g": "Deshacer y rehacer al azar",
+"n": "Secuencia aleatoria 20 (14 pasos): deshacer y rehacer exactos",
+"ok": true,
+"d": "{'pasos': 14, 'bad': [], 'd': 0}"
+},
+{
+"g": "Deshacer y rehacer al azar",
+"n": "El historial no pasa de su límite de memoria tras 120 trazos grandes",
+"ok": true,
+"d": "{'b': 366397680, 'max': 380000000, 'n': 22}"
+},
+{
+"g": "Deshacer y rehacer al azar",
+"n": "Cada paso del historial conserva su copia",
+"ok": true,
+"d": "True"
+},
+{
+"g": "Gestos y mano apoyada",
+"n": "Con un dedo se mueve el lienzo",
+"ok": true,
+"d": "([253, 118], [323.00000000000006, 152.99999999999994, 0])"
+},
+{
+"g": "Gestos y mano apoyada",
+"n": "Mover con un dedo no dibuja",
+"ok": true,
+"d": "[323.00000000000006, 152.99999999999994, 0]"
+},
+{
+"g": "Gestos y mano apoyada",
+"n": "Pellizcar con dos dedos acerca el lienzo",
+"ok": true,
+"d": "0.658 → 1.079"
+},
+{
+"g": "Gestos y mano apoyada",
+"n": "Pellizcar con dos dedos aleja el lienzo",
+"ok": true,
+"d": "0.658 → 0.237"
+},
+{
+"g": "Gestos y mano apoyada",
+"n": "Un giro pequeño se ajusta a 0°",
+"ok": true,
+"d": "0"
+},
+{
+"g": "Gestos y mano apoyada",
+"n": "Girar casi 90° se ajusta a 90° exactos",
+"ok": true,
+"d": "1.5707963267948966"
+},
+{
+"g": "Gestos y mano apoyada",
+"n": "Tocar con dos dedos deshace",
+"ok": true,
+"d": "1"
+},
+{
+"g": "Gestos y mano apoyada",
+"n": "Tocar con tres dedos rehace",
+"ok": true,
+"d": "1"
+},
+{
+"g": "Gestos y mano apoyada",
+"n": "Un toque de la mano justo al levantar el lápiz no deshace",
+"ok": true,
+"d": "1"
+},
+{
+"g": "Gestos y mano apoyada",
+"n": "La mano apoyada durante el trazo no mueve el lienzo",
+"ok": true,
+"d": "([253, 118], [253, 118])"
+},
+{
+"g": "Gestos y mano apoyada",
+"n": "Si la mano movió el lienzo justo antes del lápiz, la vista vuelve a su sitio",
+"ok": true,
+"d": "([253, 118], [253, 118, 1])"
+},
+{
+"g": "Gestos y mano apoyada",
+"n": "Un contacto muy ancho poco después de usar el lápiz se ignora",
+"ok": true,
+"d": "([253, 118], [253, 118])"
+},
+{
+"g": "Gestos y mano apoyada",
+"n": "Mantener un dedo quieto toma el color (cuentagotas)",
+"ok": true,
+"d": "#33aa55"
+},
+{
+"g": "Gestos y mano apoyada",
+"n": "Recién usado el lápiz, mantener el dedo no activa el cuentagotas",
+"ok": true,
+"d": "#000000"
+},
+{
+"g": "Gestos y mano apoyada",
+"n": "Antes de usar el lápiz, el dedo dibuja",
+"ok": true,
+"d": ""
+},
+{
+"g": "Gestos y mano apoyada",
+"n": "Después de usar el lápiz, el dedo ya no dibuja (modo automático)",
+"ok": true,
+"d": "2"
+},
+{
+"g": "Gestos y mano apoyada",
+"n": "«Dibujar solo con el Pencil» en Siempre: el dedo no dibuja",
+"ok": true,
+"d": "0"
+},
+{
+"g": "Gestos y mano apoyada",
+"n": "«Dibujar solo con el Pencil» en Nunca: el dedo dibuja",
+"ok": true,
+"d": "1"
+},
+{
+"g": "Gestos y mano apoyada",
+"n": "Pellizco rápido hacia dentro encaja el lienzo",
+"ok": true,
+"d": "{'s': 0.658203125, 'fit': 0.658203125, 'hud': 'Lienzo encajado'}"
+},
+{
+"g": "Gestos y mano apoyada",
+"n": "Al pellizcar se muestra el nivel de zoom",
+"ok": true,
+"d": "{'t': '86 %', 'on': True}"
+},
+{
+"g": "Gestos y mano apoyada",
+"n": "Ctrl más rueda del ratón acerca",
+"ok": true,
+"d": "0.658203125"
+},
+{
+"g": "Gestos y mano apoyada",
+"n": "La rueda del ratón desplaza exactamente lo que gira",
+"ok": true,
+"d": "(-461.06097619069817, 60)"
+},
+{
+"g": "Gestos y mano apoyada",
+"n": "Un segundo dedo cancela el trazo del primero",
+"ok": true,
+"d": "{'h': 0, 'live': False, 'b': None}"
+},
+{
+"g": "Gestos y mano apoyada",
+"n": "Si el sistema cancela el lápiz, el trazo se conserva",
+"ok": true,
+"d": "{'h': 1, 'live': False}"
+},
+{
+"g": "Gestos y mano apoyada",
+"n": "Si la app pasa a segundo plano a mitad de trazo, el trazo se guarda",
+"ok": true,
+"d": "{'h': 1, 'live': False, 'act': False}"
+},
+{
+"g": "Pintura mágica",
+"n": "Ajuste «Original» hace lo que promete",
+"ok": true,
+"d": "[58, 134, 255, 255] tono 217° sat 0.77"
+},
+{
+"g": "Pintura mágica",
+"n": "Ajuste «Tono +60°» hace lo que promete",
+"ok": true,
+"d": "[204, 91, 250, 255] tono 283° sat 0.64"
+},
+{
+"g": "Pintura mágica",
+"n": "Ajuste «Tono +120°» hace lo que promete",
+"ok": true,
+"d": "[255, 84, 122, 255] tono 347° sat 0.67"
+},
+{
+"g": "Pintura mágica",
+"n": "Ajuste «Opuesto» hace lo que promete",
+"ok": true,
+"d": "[195, 119, 0, 255] tono 37° sat 1.00"
+},
+{
+"g": "Pintura mágica",
+"n": "Ajuste «Tono −120°» hace lo que promete",
+"ok": true,
+"d": "[50, 162, 3, 255] tono 102° sat 0.98"
+},
+{
+"g": "Pintura mágica",
+"n": "Ajuste «Tono −60°» hace lo que promete",
+"ok": true,
+"d": "[0, 169, 131, 255] tono 167° sat 1.00"
+},
+{
+"g": "Pintura mágica",
+"n": "Ajuste «Pastel» hace lo que promete",
+"ok": true,
+"d": "[139, 168, 215, 255] tono 217° sat 0.35"
+},
+{
+"g": "Pintura mágica",
+"n": "Ajuste «Vibrante» hace lo que promete",
+"ok": true,
+"d": "[20, 138, 255, 255] tono 210° sat 0.92"
+},
+{
+"g": "Pintura mágica",
+"n": "Ajuste «Sombrío» hace lo que promete",
+"ok": true,
+"d": "[46, 90, 160, 255] tono 217° sat 0.71"
+},
+{
+"g": "Pintura mágica",
+"n": "Ajuste «Fantasma» hace lo que promete",
+"ok": true,
+"d": "[148, 160, 178, 255] tono 216° sat 0.17"
+},
+{
+"g": "Pintura mágica",
+"n": "La vista previa cambia el color en vivo",
+"ok": true,
+"d": "{'prev': True, 'igual': True}"
+},
+{
+"g": "Pintura mágica",
+"n": "Cancelar deja la capa idéntica",
+"ok": true,
+"d": "{'prev': True, 'igual': True}"
+},
+{
+"g": "Pintura mágica",
+"n": "Deshacer la pintura mágica restaura exacto",
+"ok": true,
+"d": "{'u': True, 'r': True}"
+},
+{
+"g": "Pintura mágica",
+"n": "Rehacer la pintura mágica la recupera exacta",
+"ok": true,
+"d": "{'u': True, 'r': True}"
+},
+{
+"g": "Pintura mágica",
+"n": "«También sombras y brillos recortados» cambia las capas recortadas",
+"ok": true,
+"d": "True"
+},
+{
+"g": "Pintura mágica",
+"n": "En una capa vacía avisa que no hay color que cambiar",
+"ok": true,
+"d": "{'ok': False, 't': 'No hay color que cambiar en esta capa'}"
+},
+{
+"g": "Piezas de personaje",
+"n": "Par de ojos: aparece lista para mover, se aplica en el centro y se deshace",
+"ok": true,
+"d": "{'f': True, 'b': {'x': 378, 'y': 373, 'w': 268, 'h': 142}, 'c': [512, 443.63204747774483], 'u': True}"
+},
+{
+"g": "Piezas de personaje",
+"n": "Ojo: aparece lista para mover, se aplica en el centro y se deshace",
+"ok": true,
+"d": "{'f': True, 'b': {'x': 433, 'y': 336, 'w': 158, 'h': 215}, 'c': [512, 443.63204747774483], 'u': True}"
+},
+{
+"g": "Piezas de personaje",
+"n": "Ojos brillantes: aparece lista para mover, se aplica en el centro y se deshace",
+"ok": true,
+"d": "{'f': True, 'b': {'x': 378, 'y': 373, 'w': 268, 'h': 142}, 'c': [512, 443.63204747774483], 'u': True}"
+},
+{
+"g": "Piezas de personaje",
+"n": "Ojos felices: aparece lista para mover, se aplica en el centro y se deshace",
+"ok": true,
+"d": "{'f': True, 'b': {'x': 380, 'y': 425, 'w': 264, 'h': 52}, 'c': [512, 443.63204747774483], 'u': True}"
+},
+{
+"g": "Piezas de personaje",
+"n": "Ojos cerrados: aparece lista para mover, se aplica en el centro y se deshace",
+"ok": true,
+"d": "{'f': True, 'b': {'x': 374, 'y': 415, 'w': 275, 'h': 46}, 'c': [512, 443.63204747774483], 'u': True}"
+},
+{
+"g": "Piezas de personaje",
+"n": "Sonrisa: aparece lista para mover, se aplica en el centro y se deshace",
+"ok": true,
+"d": "{'f': True, 'b': {'x': 381, 'y': 384, 'w': 262, 'h': 93}, 'c': [512, 443.63204747774483], 'u': True}"
+},
+{
+"g": "Piezas de personaje",
+"n": "Boca de gato: aparece lista para mover, se aplica en el centro y se deshace",
+"ok": true,
+"d": "{'f': True, 'b': {'x': 390, 'y': 410, 'w': 244, 'h': 56}, 'c': [512, 443.63204747774483], 'u': True}"
+},
+{
+"g": "Piezas de personaje",
+"n": "Boca abierta: aparece lista para mover, se aplica en el centro y se deshace",
+"ok": true,
+"d": "{'f': True, 'b': {'x': 391, 'y': 363, 'w': 242, 'h': 174}, 'c': [512, 443.63204747774483], 'u': True}"
+},
+{
+"g": "Piezas de personaje",
+"n": "Colmillos: aparece lista para mover, se aplica en el centro y se deshace",
+"ok": true,
+"d": "{'f': True, 'b': {'x': 399, 'y': 384, 'w': 226, 'h': 118}, 'c': [512, 443.63204747774483], 'u': True}"
+},
+{
+"g": "Piezas de personaje",
+"n": "Nariz: aparece lista para mover, se aplica en el centro y se deshace",
+"ok": true,
+"d": "{'f': True, 'b': {'x': 408, 'y': 361, 'w': 208, 'h': 165}, 'c': [512, 443.63204747774483], 'u': True}"
+},
+{
+"g": "Piezas de personaje",
+"n": "Nariz botón: aparece lista para mover, se aplica en el centro y se deshace",
+"ok": true,
+"d": "{'f': True, 'b': {'x': 390, 'y': 352, 'w': 243, 'h': 183}, 'c': [512, 443.63204747774483], 'u': True}"
+},
+{
+"g": "Piezas de personaje",
+"n": "Oreja puntiaguda: aparece lista para mover, se aplica en el centro y se deshace",
+"ok": true,
+"d": "{'f': True, 'b': {'x': 435, 'y': 332, 'w': 154, 'h': 226}, 'c': [512, 443.63204747774483], 'u': True}"
+},
+{
+"g": "Piezas de personaje",
+"n": "Oreja redonda: aparece lista para mover, se aplica en el centro y se deshace",
+"ok": true,
+"d": "{'f': True, 'b': {'x': 403, 'y': 346, 'w': 217, 'h': 179}, 'c': [512, 443.63204747774483], 'u': True}"
+},
+{
+"g": "Piezas de personaje",
+"n": "Rubor: aparece lista para mover, se aplica en el centro y se deshace",
+"ok": true,
+"d": "{'f': True, 'b': {'x': 379, 'y': 424, 'w': 266, 'h': 40}, 'c': [512, 443.63204747774483], 'u': True}"
+},
+{
+"g": "Piezas de personaje",
+"n": "Destello: aparece lista para mover, se aplica en el centro y se deshace",
+"ok": true,
+"d": "{'f': True, 'b': {'x': 404, 'y': 336, 'w': 216, 'h': 216}, 'c': [512, 443.63204747774483], 'u': True}"
+},
+{
+"g": "Guías de construcción",
+"n": "Plantilla «libre»: sin guías",
+"ok": true,
+"d": "0"
+},
+{
+"g": "Guías de construcción",
+"n": "Plantilla «chibi»: se dibujan las guías",
+"ok": true,
+"d": "4982"
+},
+{
+"g": "Guías de construcción",
+"n": "Plantilla «cuadrupedo»: se dibujan las guías",
+"ok": true,
+"d": "4432"
+},
+{
+"g": "Guías de construcción",
+"n": "Plantilla «bipedo»: se dibujan las guías",
+"ok": true,
+"d": "5013"
+},
+{
+"g": "Guías de construcción",
+"n": "Plantilla «volador»: se dibujan las guías",
+"ok": true,
+"d": "4823"
+},
+{
+"g": "Guías de construcción",
+"n": "Plantilla «giro»: se dibujan las guías",
+"ok": true,
+"d": "10982"
+},
+{
+"g": "Guías de construcción",
+"n": "Plantilla «expresiones»: se dibujan las guías",
+"ok": true,
+"d": "8836"
+},
+{
+"g": "Guías de construcción",
+"n": "Copiar guías al Boceto las vuelve líneas editables y oculta las guías",
+"ok": true,
+"d": "{'b': {'x': 255, 'y': 50, 'w': 514, 'h': 924}, 'vis': False, 'act': 3, 'u': True}"
+},
+{
+"g": "Guías de construcción",
+"n": "Deshacer la copia de guías",
+"ok": true,
+"d": "{'b': {'x': 255, 'y': 50, 'w': 514, 'h': 924}, 'vis': False, 'act': 3, 'u': True}"
+},
+{
+"g": "Guías de construcción",
+"n": "La opacidad de las guías se aplica",
+"ok": true,
+"d": "{'a': 199.27166700180976, 'b': 40.200081086559905}"
+},
+{
+"g": "Guías de construcción",
+"n": "El interruptor oculta las guías",
+"ok": true,
+"d": "{'vis': False, 'n': 0}"
+},
+{
+"g": "Guías de construcción",
+"n": "Con simetría se ve el eje central",
+"ok": true,
+"d": "835"
+},
+{
+"g": "Interfaz",
+"n": "Botón Pincel: activa la herramienta y sus opciones",
+"ok": true,
+"d": "{'t': 'brush', 'on': True, 'opts': 29}"
+},
+{
+"g": "Interfaz",
+"n": "Botón Borrador: activa la herramienta y sus opciones",
+"ok": true,
+"d": "{'t': 'eraser', 'on': True, 'opts': 21}"
+},
+{
+"g": "Interfaz",
+"n": "Botón Relleno: activa la herramienta y sus opciones",
+"ok": true,
+"d": "{'t': 'fill', 'on': True, 'opts': 77}"
+},
+{
+"g": "Interfaz",
+"n": "Botón Lazo: activa la herramienta y sus opciones",
+"ok": true,
+"d": "{'t': 'lasso', 'on': True, 'opts': 58}"
+},
+{
+"g": "Interfaz",
+"n": "Botón Cuentagotas: activa la herramienta y sus opciones",
+"ok": true,
+"d": "{'t': 'picker', 'on': True, 'opts': 117}"
+},
+{
+"g": "Interfaz",
+"n": "Botón Transformar: crea la selección y muestra Voltear, Girar, Aplicar",
+"ok": true,
+"d": "{'t': 'transform', 'f': True, 'b': 9}"
+},
+{
+"g": "Interfaz",
+"n": "Panel Capas: abre, cabe en pantalla y cierra",
+"ok": true,
+"d": "(True, True, True)"
+},
+{
+"g": "Interfaz",
+"n": "Panel Color: abre, cabe en pantalla y cierra",
+"ok": true,
+"d": "(True, True, True)"
+},
+{
+"g": "Interfaz",
+"n": "Panel Proyecto: abre, cabe en pantalla y cierra",
+"ok": true,
+"d": "(True, True, True)"
+},
+{
+"g": "Interfaz",
+"n": "Panel Piezas: abre, cabe en pantalla y cierra",
+"ok": true,
+"d": "(True, True, True)"
+},
+{
+"g": "Interfaz",
+"n": "Panel Guías: abre, cabe en pantalla y cierra",
+"ok": true,
+"d": "(True, True, True)"
+},
+{
+"g": "Interfaz",
+"n": "Panel de pinceles: muestra los 7 y permite elegir",
+"ok": true,
+"d": "True"
+},
+{
+"g": "Interfaz",
+"n": "Tocar de nuevo el pincel activo abre los pinceles",
+"ok": true,
+"d": ""
+},
+{
+"g": "Interfaz",
+"n": "Pintura mágica: abre y cancela",
+"ok": true,
+"d": "{'s': True, 'on': True}"
+},
+{
+"g": "Interfaz",
+"n": "Atajo de teclado «B» elige brush",
+"ok": true,
+"d": ""
+},
+{
+"g": "Interfaz",
+"n": "Atajo de teclado «E» elige eraser",
+"ok": true,
+"d": ""
+},
+{
+"g": "Interfaz",
+"n": "Atajo de teclado «G» elige fill",
+"ok": true,
+"d": ""
+},
+{
+"g": "Interfaz",
+"n": "Atajo de teclado «L» elige lasso",
+"ok": true,
+"d": ""
+},
+{
+"g": "Interfaz",
+"n": "Atajo de teclado «I» elige picker",
+"ok": true,
+"d": ""
+},
+{
+"g": "Interfaz",
+"n": "Atajo de teclado «B» elige brush",
+"ok": true,
+"d": ""
+},
+{
+"g": "Interfaz",
+"n": "Atajo «]» agranda el pincel",
+"ok": true,
+"d": ""
+},
+{
+"g": "Interfaz",
+"n": "Atajo «[» achica el pincel",
+"ok": true,
+"d": ""
+},
+{
+"g": "Interfaz",
+"n": "Ctrl+Z deshace",
+"ok": true,
+"d": ""
+},
+{
+"g": "Interfaz",
+"n": "Ctrl+Mayús+Z rehace",
+"ok": true,
+"d": ""
+},
+{
+"g": "Interfaz",
+"n": "Atajo «0» encaja el lienzo",
+"ok": true,
+"d": ""
+},
+{
+"g": "Interfaz",
+"n": "Atajo «S» activa la simetría y muestra el eje",
+"ok": true,
+"d": "{'s': True, 'g': 835}"
+},
+{
+"g": "Interfaz",
+"n": "Escribir un código de color lo aplica",
+"ok": true,
+"d": ""
+},
+{
+"g": "Interfaz",
+"n": "Elegir una paleta y un color de ella",
+"ok": true,
+"d": "#ffb3c7"
+},
+{
+"g": "Interfaz",
+"n": "Los tonos automáticos dan sombra y luz del color",
+"ok": true,
+"d": "['#e2009d', '#ff4ba7', '#ffb3c7', '#fecdd2', '#fde7e7']"
+},
+{
+"g": "Interfaz",
+"n": "El color usado queda en recientes",
+"ok": true,
+"d": ""
+},
+{
+"g": "Interfaz",
+"n": "El atajo de luz del riel izquierdo elige el tono claro",
+"ok": true,
+"d": "#fecdd2"
+},
+{
+"g": "Interfaz",
+"n": "El deslizador de tamaño cambia el pincel",
+"ok": true,
+"d": "(406, 1)"
+},
+{
+"g": "Interfaz",
+"n": "El deslizador de opacidad cambia el pincel",
+"ok": true,
+"d": "0.5"
+},
+{
+"g": "Interfaz",
+"n": "Ajuste «predict»: cambia y se recuerda",
+"ok": true,
+"d": "(True, False, False)"
+},
+{
+"g": "Interfaz",
+"n": "Ajuste «palm»: cambia y se recuerda",
+"ok": true,
+"d": "(True, False, False)"
+},
+{
+"g": "Interfaz",
+"n": "Ajuste «fingerPick»: cambia y se recuerda",
+"ok": true,
+"d": "(True, False, False)"
+},
+{
+"g": "Interfaz",
+"n": "Ajuste «cursor»: cambia y se recuerda",
+"ok": true,
+"d": "(True, False, False)"
+},
+{
+"g": "Interfaz",
+"n": "Ajuste «Dibujar solo con el Pencil» se recuerda",
+"ok": true,
+"d": ""
+},
+{
+"g": "Interfaz",
+"n": "Ajuste «Curva de presión» se aplica",
+"ok": true,
+"d": ""
+},
+{
+"g": "Interfaz",
+"n": "Ajuste «Fuerza mínima» se aplica",
+"ok": true,
+"d": ""
+},
+{
+"g": "Interfaz",
+"n": "Diagnóstico del lápiz: muestra muestras, presión y cuadros",
+"ok": true,
+"d": "Diagnóstico del lápiz\nEntrada\nSin datos\nMuestras\n0 por segundo\nPuntos por evento"
+},
+{
+"g": "Interfaz",
+"n": "Cambiar el nombre del personaje",
+"ok": true,
+"d": ""
+},
+{
+"g": "Interfaz",
+"n": "Nuevo personaje ofrece 7 plantillas y 6 tamaños",
+"ok": true,
+"d": "{'t': 7, 's': 6}"
+},
+{
+"g": "Interfaz",
+"n": "Crear un personaje con plantilla, tamaño y papel elegidos",
+"ok": true,
+"d": "{'w': 2048, 'h': 1536, 'tpl': 'volador', 'pv': False}"
+},
+{
+"g": "Interfaz",
+"n": "El lienzo sin papel muestra el fondo de cuadros",
+"ok": true,
+"d": ""
+},
+{
+"g": "Interfaz",
+"n": "La guía de bienvenida se cierra y se recuerda",
+"ok": true,
+"d": ""
+},
+{
+"g": "Interfaz",
+"n": "Ver lienzo en espejo invierte solo la vista",
+"ok": true,
+"d": "{'m': True, 'tr': 'matrix(-0.438802, 0, 0, 0.438802, 1039.33, 118)'}"
+},
+{
+"g": "Rendimiento",
+"n": "tinta: tiempo por cuadro al dibujar (mediana < 5 ms, 95 % < 10 ms)",
+"ok": true,
+"d": "0.7 / 1.4 ms"
+},
+{
+"g": "Rendimiento",
+"n": "tinta: levantar el lápiz tarda menos de 60 ms",
+"ok": true,
+"d": "32.2 ms"
+},
+{
+"g": "Rendimiento",
+"n": "pluma: tiempo por cuadro al dibujar (mediana < 5 ms, 95 % < 10 ms)",
+"ok": true,
+"d": "0.7 / 1.5 ms"
+},
+{
+"g": "Rendimiento",
+"n": "pluma: levantar el lápiz tarda menos de 60 ms",
+"ok": true,
+"d": "34.9 ms"
+},
+{
+"g": "Rendimiento",
+"n": "rotulador: tiempo por cuadro al dibujar (mediana < 5 ms, 95 % < 10 ms)",
+"ok": true,
+"d": "0.8 / 1.4 ms"
+},
+{
+"g": "Rendimiento",
+"n": "rotulador: levantar el lápiz tarda menos de 60 ms",
+"ok": true,
+"d": "24.6 ms"
+},
+{
+"g": "Rendimiento",
+"n": "boceto: tiempo por cuadro al dibujar (mediana < 5 ms, 95 % < 10 ms)",
+"ok": true,
+"d": "1.3 / 2.2 ms"
+},
+{
+"g": "Rendimiento",
+"n": "boceto: levantar el lápiz tarda menos de 60 ms",
+"ok": true,
+"d": "44.4 ms"
+},
+{
+"g": "Rendimiento",
+"n": "pincel: tiempo por cuadro al dibujar (mediana < 5 ms, 95 % < 10 ms)",
+"ok": true,
+"d": "0.8 / 1.5 ms"
+},
+{
+"g": "Rendimiento",
+"n": "pincel: levantar el lápiz tarda menos de 60 ms",
+"ok": true,
+"d": "37.7 ms"
+},
+{
+"g": "Rendimiento",
+"n": "crayon: tiempo por cuadro al dibujar (mediana < 5 ms, 95 % < 10 ms)",
+"ok": true,
+"d": "1.2 / 1.9 ms"
+},
+{
+"g": "Rendimiento",
+"n": "crayon: levantar el lápiz tarda menos de 60 ms",
+"ok": true,
+"d": "47.1 ms"
+},
+{
+"g": "Rendimiento",
+"n": "aero: tiempo por cuadro al dibujar (mediana < 5 ms, 95 % < 10 ms)",
+"ok": true,
+"d": "1.1 / 1.7 ms"
+},
+{
+"g": "Rendimiento",
+"n": "aero: levantar el lápiz tarda menos de 60 ms",
+"ok": true,
+"d": "23.1 ms"
+},
+{
+"g": "Rendimiento",
+"n": "Mientras dibujas no se leen píxeles del lienzo",
+"ok": true,
+"d": "{'durante': 0, 'bigDurante': 0, 'total': 0}"
+},
+{
+"g": "Rendimiento",
+"n": "Mientras dibujas no se redibuja el lienzo completo",
+"ok": true,
+"d": "{'durante': 0, 'bigDurante': 0, 'total': 0}"
+},
+{
+"g": "Rendimiento",
+"n": "Al levantar el lápiz no se leen píxeles (deshacer por copias)",
+"ok": true,
+"d": "{'durante': 0, 'bigDurante': 0, 'total': 0}"
+},
+{
+"g": "Rendimiento",
+"n": "El guardado no codifica PNG en el hilo principal",
+"ok": true,
+"d": "{'n': 0, 'enc': True}"
+},
+{
+"g": "Rendimiento",
+"n": "Guardar no bloquea el hilo principal más de un cuadro por encima del ruido del sistema",
+"ok": true,
+"d": "guardando 16 ms, en reposo 10 ms"
+},
+{
+"g": "Rendimiento",
+"n": "Acercar el lápiz sin tocar no redibuja el lienzo",
+"ok": true,
+"d": "{'hov': 0, 'nav': 0}"
+},
+{
+"g": "Rendimiento",
+"n": "Mover y acercar el lienzo no redibuja sus píxeles",
+"ok": true,
+"d": "{'hov': 0, 'nav': 0}"
+},
+{
+"g": "Rendimiento",
+"n": "Deshacer un trazo grande tarda menos de 40 ms",
+"ok": true,
+"d": "20.4 ms"
+},
+{
+"g": "Rendimiento",
+"n": "Rehacer un trazo grande tarda menos de 40 ms",
+"ok": true,
+"d": "22.4 ms"
+},
+{
+"g": "Rendimiento",
+"n": "Relleno en lienzo de 2048 px: menos de 800 ms",
+"ok": true,
+"d": "246 ms"
+},
+{
+"g": "Rendimiento",
+"n": "Rellenar otra vez con la misma línea es más rápido",
+"ok": true,
+"d": "{'t1': 245.79999999981374, 't2': 176.29999999981374}"
+},
+{
+"g": "Rendimiento",
+"n": "Abrir un personaje de 2048 px tarda menos de 1500 ms",
+"ok": true,
+"d": "129 ms"
+},
+{
+"g": "Guardado y archivos",
+"n": "El guardado codifica en segundo plano (worker)",
+"ok": true,
+"d": "True"
+},
+{
+"g": "Guardado y archivos",
+"n": "Se guarda una miniatura para la galería",
+"ok": true,
+"d": "{'hs': [2703839685, 1415355845, 1415355845, 2350064498, 2611230652], 'id': 'mxkbkhzxuz4vg3', 'enc': True, 'thumb': True, 'tsize': 7692}"
+},
+{
+"g": "Guardado y archivos",
+"n": "Cada capa se guarda recortada a su contenido (y las vacías no ocupan nada)",
+"ok": true,
+"d": "[{'b': True, 'box': {'x': 200, 'y': 200, 'w': 400, 'h': 400}}, {'b': False, 'box': None}, {'b': False, 'box': None}, {'b': True, 'box': {'x': 95, 'y': 534, 'w': 810, 'h': 132}}, {'b': True, 'box': {'x': 97, 'y': 213, 'w': 808, 'h': 173}}]"
+},
+{
+"g": "Guardado y archivos",
+"n": "Al reabrir, la capa 1 es idéntica",
+"ok": true,
+"d": "(2703839685, 2703839685)"
+},
+{
+"g": "Guardado y archivos",
+"n": "Al reabrir, la capa 2 es idéntica",
+"ok": true,
+"d": "(1415355845, 1415355845)"
+},
+{
+"g": "Guardado y archivos",
+"n": "Al reabrir, la capa 3 es idéntica",
+"ok": true,
+"d": "(1415355845, 1415355845)"
+},
+{
+"g": "Guardado y archivos",
+"n": "Al reabrir, la capa 4 es idéntica",
+"ok": true,
+"d": "(2350064498, 2350064498)"
+},
+{
+"g": "Guardado y archivos",
+"n": "Al reabrir, la capa 5 es idéntica",
+"ok": true,
+"d": "(2611230652, 2611230652)"
+},
+{
+"g": "Guardado y archivos",
+"n": "Al reabrir se conserva el nombre",
+"ok": true,
+"d": "Pom"
+},
+{
+"g": "Guardado y archivos",
+"n": "Al reabrir se conserva el color del papel",
+"ok": true,
+"d": "#f3e6cf"
+},
+{
+"g": "Guardado y archivos",
+"n": "Al reabrir se conserva la capa activa",
+"ok": true,
+"d": "2"
+},
+{
+"g": "Guardado y archivos",
+"n": "Al reabrir se conservan opacidad, modo y recorte",
+"ok": true,
+"d": "{'hs': [2703839685, 1415355845, 1415355845, 2350064498, 2611230652], 'name': 'Pom', 'paper': '#f3e6cf', 'active': 2, 'op': 0.7, 'bl': 'screen', 'clip': True}"
+},
+{
+"g": "Guardado y archivos",
+"n": "Las capas vacías no ocupan espacio al guardar y se reabren vacías",
+"ok": true,
+"d": "{'vac': True, 'b': [{'x': 100, 'y': 100, 'w': 50, 'h': 50}, None, None, None, None], 'px': [122, 217, 196, 255], 'n': 5}"
+},
+{
+"g": "Guardado y archivos",
+"n": "Copia del proyecto: la capa 1 vuelve idéntica al importarla",
+"ok": true,
+"d": ""
+},
+{
+"g": "Guardado y archivos",
+"n": "Copia del proyecto: la capa 2 vuelve idéntica al importarla",
+"ok": true,
+"d": ""
+},
+{
+"g": "Guardado y archivos",
+"n": "Copia del proyecto: la capa 3 vuelve idéntica al importarla",
+"ok": true,
+"d": ""
+},
+{
+"g": "Guardado y archivos",
+"n": "Copia del proyecto: la capa 4 vuelve idéntica al importarla",
+"ok": true,
+"d": ""
+},
+{
+"g": "Guardado y archivos",
+"n": "Copia del proyecto: la capa 5 vuelve idéntica al importarla",
+"ok": true,
+"d": ""
+},
+{
+"g": "Guardado y archivos",
+"n": "La copia importada se nombra como importada",
+"ok": true,
+"d": "Pom (importado)"
+},
+{
+"g": "Guardado y archivos",
+"n": "Importa copias hechas con la versión anterior (formato PNG)",
+"ok": true,
+"d": "{'igual': True, 'n': 5, 'name': 'Antiguo (importado)'}"
+},
+{
+"g": "Guardado y archivos",
+"n": "Abre personajes guardados con la versión anterior, idénticos",
+"ok": true,
+"d": "{'igual': True, 'tieneMini': True, 'migrado': True}"
+},
+{
+"g": "Guardado y archivos",
+"n": "La galería muestra la miniatura de personajes de la versión anterior",
+"ok": true,
+"d": "{'igual': True, 'tieneMini': True, 'migrado': True}"
+},
+{
+"g": "Guardado y archivos",
+"n": "Al guardar, un personaje antiguo pasa al formato nuevo sin pérdida",
+"ok": true,
+"d": "{'igual': True, 'tieneMini': True, 'migrado': True}"
+},
+{
+"g": "Guardado y archivos",
+"n": "Un cambio hecho durante un guardado se conserva al volver a la galería",
+"ok": true,
+"d": "{'rojo': True, 'px': [255, 0, 0, 255]}"
+},
+{
+"g": "Guardado y archivos",
+"n": "Un archivo que no es una copia válida se rechaza con aviso",
+"ok": true,
+"d": "{'mismo': True, 't': 'No se pudo importar: el archivo no es una copia de Criatura válida'}"
+},
+{
+"g": "Guardado y archivos",
+"n": "Exportar PNG con papel: fondo opaco",
+"ok": true,
+"d": "{'a1': 255, 'a2': 0, 't': 'image/png', 's': 44941}"
+},
+{
+"g": "Guardado y archivos",
+"n": "Exportar PNG sin papel: fondo transparente",
+"ok": true,
+"d": "{'a1': 255, 'a2': 0, 't': 'image/png', 's': 44941}"
+},
+{
+"g": "Guardado y archivos",
+"n": "El menú Exportar entrega el archivo PNG",
+"ok": true,
+"d": "Prueba.png"
+},
+{
+"g": "Guardado y archivos",
+"n": "La galería muestra los personajes guardados",
+"ok": true,
+"d": "{'n': 17, 'id': 'mxkbkjjp0jngd5'}"
+},
+{
+"g": "Guardado y archivos",
+"n": "Duplicar un personaje desde la galería",
+"ok": true,
+"d": "18"
+},
+{
+"g": "Guardado y archivos",
+"n": "Eliminar un personaje desde la galería",
+"ok": true,
+"d": "17"
+},
+{
+"g": "Guardado y archivos",
+"n": "Cambiar el nombre desde la galería",
+"ok": true,
+"d": "['Nombre nuevo', 'De la v1', 'Prueba', 'Antiguo (importado)', 'Pom (importado)', 'Prueba', 'Pom', 'Prueba', 'Prueba', 'Prueba', 'Personaje 12 dic', 'Nube', 'Prueba', 'Prueba', 'Prueba', 'Prueba', 'Prueba']"
+},
+{
+"g": "Guardado y archivos",
+"n": "Los personajes siguen ahí después de recargar",
+"ok": true,
+"d": "{'g': True, 'n': 17}"
+},
+{
+"g": "Guardado y archivos",
+"n": "No se guarda a mitad de un trazo",
+"ok": true,
+"d": "{'durante': 'Sin guardar'}"
+},
+{
+"g": "Guardado y archivos",
+"n": "Sin segundo plano disponible, el guardado sigue funcionando",
+"ok": true,
+"d": "True"
+},
+{
+"g": "Consola",
+"n": "Chrome: sin errores de JavaScript en toda la batería",
+"ok": true,
+"d": ""
+},
+{
+"g": "Interfaz en distintos tamaños de pantalla",
+"n": "iPad horizontal (1180×820): sin desbordes horizontales",
+"ok": true,
+"d": "{'sw': True, 'top': True, 'left': True, 'tools': True, 'opts': True}"
+},
+{
+"g": "Interfaz en distintos tamaños de pantalla",
+"n": "iPad horizontal: barras y rieles dentro de la pantalla",
+"ok": true,
+"d": "{'sw': True, 'top': True, 'left': True, 'tools': True, 'opts': True}"
+},
+{
+"g": "Interfaz en distintos tamaños de pantalla",
+"n": "iPad horizontal: el lienzo completo queda visible bajo la barra",
+"ok": true,
+"d": "{'d': [253, 118, 927, 792], 't': 54, 'iw': 1180, 'ih': 820}"
+},
+{
+"g": "Interfaz en distintos tamaños de pantalla",
+"n": "iPad vertical (820×1180): sin desbordes horizontales",
+"ok": true,
+"d": "{'sw': True, 'top': True, 'left': True, 'tools': True, 'opts': True}"
+},
+{
+"g": "Interfaz en distintos tamaños de pantalla",
+"n": "iPad vertical: barras y rieles dentro de la pantalla",
+"ok": true,
+"d": "{'sw': True, 'top': True, 'left': True, 'tools': True, 'opts': True}"
+},
+{
+"g": "Interfaz en distintos tamaños de pantalla",
+"n": "iPad vertical: el lienzo completo queda visible bajo la barra",
+"ok": true,
+"d": "{'d': [82, 307, 738, 963], 't': 54, 'iw': 820, 'ih': 1180}"
+},
+{
+"g": "Interfaz en distintos tamaños de pantalla",
+"n": "panel junto al chat (700×820): sin desbordes horizontales",
+"ok": true,
+"d": "{'sw': True, 'top': True, 'left': True, 'tools': True, 'opts': True}"
+},
+{
+"g": "Interfaz en distintos tamaños de pantalla",
+"n": "panel junto al chat: barras y rieles dentro de la pantalla",
+"ok": true,
+"d": "{'sw': True, 'top': True, 'left': True, 'tools': True, 'opts': True}"
+},
+{
+"g": "Interfaz en distintos tamaños de pantalla",
+"n": "panel junto al chat: el lienzo completo queda visible bajo la barra",
+"ok": true,
+"d": "{'d': [70, 175, 630, 735], 't': 54, 'iw': 700, 'ih': 820}"
+},
+{
+"g": "Interfaz en distintos tamaños de pantalla",
+"n": "iPad grande (1366×1024): sin desbordes horizontales",
+"ok": true,
+"d": "{'sw': True, 'top': True, 'left': True, 'tools': True, 'opts': True}"
+},
+{
+"g": "Interfaz en distintos tamaños de pantalla",
+"n": "iPad grande: barras y rieles dentro de la pantalla",
+"ok": true,
+"d": "{'sw': True, 'top': True, 'left': True, 'tools': True, 'opts': True}"
+},
+{
+"g": "Interfaz en distintos tamaños de pantalla",
+"n": "iPad grande: el lienzo completo queda visible bajo la barra",
+"ok": true,
+"d": "{'d': [244, 118, 1122, 996], 't': 54, 'iw': 1366, 'ih': 1024}"
+},
+{
+"g": "Interfaz en distintos tamaños de pantalla",
+"n": "pantalla pequeña (1024×768): sin desbordes horizontales",
+"ok": true,
+"d": "{'sw': True, 'top': True, 'left': True, 'tools': True, 'opts': True}"
+},
+{
+"g": "Interfaz en distintos tamaños de pantalla",
+"n": "pantalla pequeña: barras y rieles dentro de la pantalla",
+"ok": true,
+"d": "{'sw': True, 'top': True, 'left': True, 'tools': True, 'opts': True}"
+},
+{
+"g": "Interfaz en distintos tamaños de pantalla",
+"n": "pantalla pequeña: el lienzo completo queda visible bajo la barra",
+"ok": true,
+"d": "{'d': [201, 118, 823, 740], 't': 54, 'iw': 1024, 'ih': 768}"
+},
+{
+"g": "Pinceles (WebKit)",
+"n": "tinta: el trazo pinta",
+"ok": true,
+"d": "{'x': 199, 'y': 306, 'w': 602, 'h': 188}"
+},
+{
+"g": "Pinceles (WebKit)",
+"n": "tinta: no pinta fuera de su recorrido",
+"ok": true,
+"d": "{'x': 199, 'y': 306, 'w': 602, 'h': 188}"
+},
+{
+"g": "Pinceles (WebKit)",
+"n": "tinta: deshacer deja la capa idéntica a antes",
+"ok": true,
+"d": "{'bx': {'x': 199, 'y': 306, 'w': 602, 'h': 188}, 'size': 10, 'h0': 1415355845, 'h1': 3754366018, 'hu': 1415355845, 'hr': 3754366018}"
+},
+{
+"g": "Pinceles (WebKit)",
+"n": "tinta: rehacer recupera el trazo idéntico",
+"ok": true,
+"d": "{'bx': {'x': 199, 'y': 306, 'w': 602, 'h': 188}, 'size': 10, 'h0': 1415355845, 'h1': 3754366018, 'hu': 1415355845, 'hr': 3754366018}"
+},
+{
+"g": "Pinceles (WebKit)",
+"n": "pluma: el trazo pinta",
+"ok": true,
+"d": "{'x': 199, 'y': 309, 'w': 602, 'h': 182}"
+},
+{
+"g": "Pinceles (WebKit)",
+"n": "pluma: no pinta fuera de su recorrido",
+"ok": true,
+"d": "{'x': 199, 'y': 309, 'w': 602, 'h': 182}"
+},
+{
+"g": "Pinceles (WebKit)",
+"n": "pluma: deshacer deja la capa idéntica a antes",
+"ok": true,
+"d": "{'bx': {'x': 199, 'y': 309, 'w': 602, 'h': 182}, 'size': 4, 'h0': 1415355845, 'h1': 1500895767, 'hu': 1415355845, 'hr': 1500895767}"
+},
+{
+"g": "Pinceles (WebKit)",
+"n": "pluma: rehacer recupera el trazo idéntico",
+"ok": true,
+"d": "{'bx': {'x': 199, 'y': 309, 'w': 602, 'h': 182}, 'size': 4, 'h0': 1415355845, 'h1': 1500895767, 'hu': 1415355845, 'hr': 1500895767}"
+},
+{
+"g": "Pinceles (WebKit)",
+"n": "rotulador: el trazo pinta",
+"ok": true,
+"d": "{'x': 194, 'y': 305, 'w': 612, 'h': 190}"
+},
+{
+"g": "Pinceles (WebKit)",
+"n": "rotulador: no pinta fuera de su recorrido",
+"ok": true,
+"d": "{'x': 194, 'y': 305, 'w': 612, 'h': 190}"
+},
+{
+"g": "Pinceles (WebKit)",
+"n": "rotulador: deshacer deja la capa idéntica a antes",
+"ok": true,
+"d": "{'bx': {'x': 194, 'y': 305, 'w': 612, 'h': 190}, 'size': 12, 'h0': 1415355845, 'h1': 384576674, 'hu': 1415355845, 'hr': 384576674}"
+},
+{
+"g": "Pinceles (WebKit)",
+"n": "rotulador: rehacer recupera el trazo idéntico",
+"ok": true,
+"d": "{'bx': {'x': 194, 'y': 305, 'w': 612, 'h': 190}, 'size': 12, 'h0': 1415355845, 'h1': 384576674, 'hu': 1415355845, 'hr': 384576674}"
+},
+{
+"g": "Pinceles (WebKit)",
+"n": "boceto: el trazo pinta",
+"ok": true,
+"d": "{'x': 197, 'y': 306, 'w': 606, 'h': 188}"
+},
+{
+"g": "Pinceles (WebKit)",
+"n": "boceto: no pinta fuera de su recorrido",
+"ok": true,
+"d": "{'x': 197, 'y': 306, 'w': 606, 'h': 188}"
+},
+{
+"g": "Pinceles (WebKit)",
+"n": "boceto: deshacer deja la capa idéntica a antes",
+"ok": true,
+"d": "{'bx': {'x': 197, 'y': 306, 'w': 606, 'h': 188}, 'size': 8, 'h0': 1415355845, 'h1': 535557793, 'hu': 1415355845, 'hr': 535557793}"
+},
+{
+"g": "Pinceles (WebKit)",
+"n": "boceto: rehacer recupera el trazo idéntico",
+"ok": true,
+"d": "{'bx': {'x': 197, 'y': 306, 'w': 606, 'h': 188}, 'size': 8, 'h0': 1415355845, 'h1': 535557793, 'hu': 1415355845, 'hr': 535557793}"
+},
+{
+"g": "Pinceles (WebKit)",
+"n": "pincel: el trazo pinta",
+"ok": true,
+"d": "{'x': 186, 'y': 292, 'w': 628, 'h': 216}"
+},
+{
+"g": "Pinceles (WebKit)",
+"n": "pincel: no pinta fuera de su recorrido",
+"ok": true,
+"d": "{'x': 186, 'y': 292, 'w': 628, 'h': 216}"
+},
+{
+"g": "Pinceles (WebKit)",
+"n": "pincel: deshacer deja la capa idéntica a antes",
+"ok": true,
+"d": "{'bx': {'x': 186, 'y': 292, 'w': 628, 'h': 216}, 'size': 36, 'h0': 1415355845, 'h1': 1321687333, 'hu': 1415355845, 'hr': 1321687333}"
+},
+{
+"g": "Pinceles (WebKit)",
+"n": "pincel: rehacer recupera el trazo idéntico",
+"ok": true,
+"d": "{'bx': {'x': 186, 'y': 292, 'w': 628, 'h': 216}, 'size': 36, 'h0': 1415355845, 'h1': 1321687333, 'hu': 1415355845, 'hr': 1321687333}"
+},
+{
+"g": "Pinceles (WebKit)",
+"n": "crayon: el trazo pinta",
+"ok": true,
+"d": "{'x': 189, 'y': 297, 'w': 622, 'h': 206}"
+},
+{
+"g": "Pinceles (WebKit)",
+"n": "crayon: no pinta fuera de su recorrido",
+"ok": true,
+"d": "{'x': 189, 'y': 297, 'w': 622, 'h': 206}"
+},
+{
+"g": "Pinceles (WebKit)",
+"n": "crayon: deshacer deja la capa idéntica a antes",
+"ok": true,
+"d": "{'bx': {'x': 189, 'y': 297, 'w': 622, 'h': 206}, 'size': 26, 'h0': 1415355845, 'h1': 3943115897, 'hu': 1415355845, 'hr': 3943115897}"
+},
+{
+"g": "Pinceles (WebKit)",
+"n": "crayon: rehacer recupera el trazo idéntico",
+"ok": true,
+"d": "{'bx': {'x': 189, 'y': 297, 'w': 622, 'h': 206}, 'size': 26, 'h0': 1415355845, 'h1': 3943115897, 'hu': 1415355845, 'hr': 3943115897}"
+},
+{
+"g": "Pinceles (WebKit)",
+"n": "aero: el trazo pinta",
+"ok": true,
+"d": "{'x': 151, 'y': 248, 'w': 698, 'h': 304}"
+},
+{
+"g": "Pinceles (WebKit)",
+"n": "aero: no pinta fuera de su recorrido",
+"ok": true,
+"d": "{'x': 151, 'y': 248, 'w': 698, 'h': 304}"
+},
+{
+"g": "Pinceles (WebKit)",
+"n": "aero: deshacer deja la capa idéntica a antes",
+"ok": true,
+"d": "{'bx': {'x': 151, 'y': 248, 'w': 698, 'h': 304}, 'size': 130, 'h0': 1415355845, 'h1': 2625122136, 'hu': 1415355845, 'hr': 2625122136}"
+},
+{
+"g": "Pinceles (WebKit)",
+"n": "aero: rehacer recupera el trazo idéntico",
+"ok": true,
+"d": "{'bx': {'x': 151, 'y': 248, 'w': 698, 'h': 304}, 'size': 130, 'h0': 1415355845, 'h1': 2625122136, 'hu': 1415355845, 'hr': 2625122136}"
+},
+{
+"g": "Pinceles (WebKit)",
+"n": "Borrador con punta tinta: borra",
+"ok": true,
+"d": "{'a0': 255, 'a1': 0, 'ok': True}"
+},
+{
+"g": "Pinceles (WebKit)",
+"n": "Borrador con punta tinta: deshacer restaura exacto",
+"ok": true,
+"d": "{'a0': 255, 'a1': 0, 'ok': True}"
+},
+{
+"g": "Pinceles (WebKit)",
+"n": "Borrador con punta pluma: borra",
+"ok": true,
+"d": "{'a0': 255, 'a1': 0, 'ok': True}"
+},
+{
+"g": "Pinceles (WebKit)",
+"n": "Borrador con punta pluma: deshacer restaura exacto",
+"ok": true,
+"d": "{'a0': 255, 'a1': 0, 'ok': True}"
+},
+{
+"g": "Pinceles (WebKit)",
+"n": "Borrador con punta rotulador: borra",
+"ok": true,
+"d": "{'a0': 255, 'a1': 0, 'ok': True}"
+},
+{
+"g": "Pinceles (WebKit)",
+"n": "Borrador con punta rotulador: deshacer restaura exacto",
+"ok": true,
+"d": "{'a0': 255, 'a1': 0, 'ok': True}"
+},
+{
+"g": "Pinceles (WebKit)",
+"n": "Borrador con punta boceto: borra",
+"ok": true,
+"d": "{'a0': 255, 'a1': 156, 'ok': True}"
+},
+{
+"g": "Pinceles (WebKit)",
+"n": "Borrador con punta boceto: deshacer restaura exacto",
+"ok": true,
+"d": "{'a0': 255, 'a1': 156, 'ok': True}"
+},
+{
+"g": "Pinceles (WebKit)",
+"n": "Borrador con punta pincel: borra",
+"ok": true,
+"d": "{'a0': 255, 'a1': 0, 'ok': True}"
+},
+{
+"g": "Pinceles (WebKit)",
+"n": "Borrador con punta pincel: deshacer restaura exacto",
+"ok": true,
+"d": "{'a0': 255, 'a1': 0, 'ok': True}"
+},
+{
+"g": "Pinceles (WebKit)",
+"n": "Borrador con punta crayon: borra",
+"ok": true,
+"d": "{'a0': 255, 'a1': 69, 'ok': True}"
+},
+{
+"g": "Pinceles (WebKit)",
+"n": "Borrador con punta crayon: deshacer restaura exacto",
+"ok": true,
+"d": "{'a0': 255, 'a1': 69, 'ok': True}"
+},
+{
+"g": "Pinceles (WebKit)",
+"n": "Borrador con punta aero: borra",
+"ok": true,
+"d": "{'a0': 255, 'a1': 158, 'ok': True}"
+},
+{
+"g": "Pinceles (WebKit)",
+"n": "Borrador con punta aero: deshacer restaura exacto",
+"ok": true,
+"d": "{'a0': 255, 'a1': 158, 'ok': True}"
+},
+{
+"g": "Pinceles (WebKit)",
+"n": "La opacidad del pincel se respeta (50 %)",
+"ok": true,
+"d": "128"
+},
+{
+"g": "Relleno inteligente (WebKit)",
+"n": "Hueco de 2 px con «Huecos» en 0: se sale, como debe",
+"ok": true,
+"d": "{'dentro': 255, 'fuera': 255}"
+},
+{
+"g": "Relleno inteligente (WebKit)",
+"n": "Hueco de 2 px con «Huecos» en 3: queda cerrado",
+"ok": true,
+"d": "{'dentro': 255, 'fuera': 0}"
+},
+{
+"g": "Relleno inteligente (WebKit)",
+"n": "Hueco de 2 px con «Huecos» en 6: queda cerrado",
+"ok": true,
+"d": "{'dentro': 255, 'fuera': 0}"
+},
+{
+"g": "Relleno inteligente (WebKit)",
+"n": "Hueco de 2 px con «Huecos» en 12: queda cerrado",
+"ok": true,
+"d": "{'dentro': 255, 'fuera': 0}"
+},
+{
+"g": "Relleno inteligente (WebKit)",
+"n": "Hueco de 4 px con «Huecos» en 0: se sale, como debe",
+"ok": true,
+"d": "{'dentro': 255, 'fuera': 255}"
+},
+{
+"g": "Relleno inteligente (WebKit)",
+"n": "Hueco de 4 px con «Huecos» en 3: queda cerrado",
+"ok": true,
+"d": "{'dentro': 255, 'fuera': 0}"
+},
+{
+"g": "Relleno inteligente (WebKit)",
+"n": "Hueco de 4 px con «Huecos» en 6: queda cerrado",
+"ok": true,
+"d": "{'dentro': 255, 'fuera': 0}"
+},
+{
+"g": "Relleno inteligente (WebKit)",
+"n": "Hueco de 4 px con «Huecos» en 12: queda cerrado",
+"ok": true,
+"d": "{'dentro': 255, 'fuera': 0}"
+},
+{
+"g": "Relleno inteligente (WebKit)",
+"n": "Hueco de 8 px con «Huecos» en 0: se sale, como debe",
+"ok": true,
+"d": "{'dentro': 255, 'fuera': 255}"
+},
+{
+"g": "Relleno inteligente (WebKit)",
+"n": "Hueco de 8 px con «Huecos» en 3: se sale, como debe",
+"ok": true,
+"d": "{'dentro': 255, 'fuera': 255}"
+},
+{
+"g": "Relleno inteligente (WebKit)",
+"n": "Hueco de 8 px con «Huecos» en 6: queda cerrado",
+"ok": true,
+"d": "{'dentro': 255, 'fuera': 0}"
+},
+{
+"g": "Relleno inteligente (WebKit)",
+"n": "Hueco de 8 px con «Huecos» en 12: queda cerrado",
+"ok": true,
+"d": "{'dentro': 255, 'fuera': 0}"
+},
+{
+"g": "Relleno inteligente (WebKit)",
+"n": "Hueco de 12 px con «Huecos» en 0: se sale, como debe",
+"ok": true,
+"d": "{'dentro': 255, 'fuera': 255}"
+},
+{
+"g": "Relleno inteligente (WebKit)",
+"n": "Hueco de 12 px con «Huecos» en 3: se sale, como debe",
+"ok": true,
+"d": "{'dentro': 255, 'fuera': 255}"
+},
+{
+"g": "Relleno inteligente (WebKit)",
+"n": "Hueco de 12 px con «Huecos» en 6: queda cerrado",
+"ok": true,
+"d": "{'dentro': 255, 'fuera': 0}"
+},
+{
+"g": "Relleno inteligente (WebKit)",
+"n": "Hueco de 12 px con «Huecos» en 12: queda cerrado",
+"ok": true,
+"d": "{'dentro': 255, 'fuera': 0}"
+},
+{
+"g": "Relleno inteligente (WebKit)",
+"n": "Hueco de 20 px con «Huecos» en 0: se sale, como debe",
+"ok": true,
+"d": "{'dentro': 255, 'fuera': 255}"
+},
+{
+"g": "Relleno inteligente (WebKit)",
+"n": "Hueco de 20 px con «Huecos» en 3: se sale, como debe",
+"ok": true,
+"d": "{'dentro': 255, 'fuera': 255}"
+},
+{
+"g": "Relleno inteligente (WebKit)",
+"n": "Hueco de 20 px con «Huecos» en 6: se sale, como debe",
+"ok": true,
+"d": "{'dentro': 255, 'fuera': 255}"
+},
+{
+"g": "Relleno inteligente (WebKit)",
+"n": "Hueco de 20 px con «Huecos» en 12: queda cerrado",
+"ok": true,
+"d": "{'dentro': 255, 'fuera': 0}"
+},
+{
+"g": "Relleno inteligente (WebKit)",
+"n": "El color se mete bajo la línea (sin bordes blancos)",
+"ok": true,
+"d": "[255, 255]"
+},
+{
+"g": "Relleno inteligente (WebKit)",
+"n": "Con «Bajo la línea» en 0 el color se detiene en la línea",
+"ok": true,
+"d": "[0, 255]"
+},
+{
+"g": "Relleno inteligente (WebKit)",
+"n": "Bordes de «Esta capa»: rellena dentro sin tocar la línea",
+"ok": true,
+"d": "{'dentro': [255, 0, 0, 255], 'linea': [32, 64, 96, 255], 'fuera': 0}"
+},
+{
+"g": "Relleno inteligente (WebKit)",
+"n": "Bordes de «Todo»: usa el dibujo completo",
+"ok": true,
+"d": "[255, 0]"
+},
+{
+"g": "Relleno inteligente (WebKit)",
+"n": "La tolerancia amplía el relleno a colores parecidos",
+"ok": true,
+"d": "[50, 255]"
+},
+{
+"g": "Relleno inteligente (WebKit)",
+"n": "No rellena en una capa oculta y lo avisa",
+"ok": true,
+"d": "{'h0': 0, 'h1': 0, 't': 'La capa está oculta'}"
+},
+{
+"g": "Relleno inteligente (WebKit)",
+"n": "Tocar sobre la línea no rellena y explica por qué",
+"ok": true,
+"d": "{'h0': 0, 'h1': 0, 't': 'Toca dentro de una zona, no sobre la línea'}"
+},
+{
+"g": "Relleno inteligente (WebKit)",
+"n": "Con simetría el relleno también se refleja",
+"ok": true,
+"d": "[255, 255]"
+},
+{
+"g": "Relleno inteligente (WebKit)",
+"n": "Con transparencia bloqueada solo colorea lo que ya existe",
+"ok": true,
+"d": "{'a': 0, 'c': [51, 102, 255, 255]}"
+},
+{
+"g": "Relleno inteligente (WebKit)",
+"n": "El segundo relleno reutiliza los bordes ya calculados",
+"ok": true,
+"d": "{'t1': 32, 't2': 28, 'mismo': True}"
+},
+{
+"g": "Relleno inteligente (WebKit)",
+"n": "Rellenar una zona tarda menos de 0.6 s",
+"ok": true,
+"d": "32 ms"
+},
+{
+"g": "Relleno inteligente (WebKit)",
+"n": "Si cierras la línea, el siguiente relleno lo respeta",
+"ok": true,
+"d": "{'sale': 255, 'ahora': 0}"
+},
+{
+"g": "Relleno inteligente (WebKit)",
+"n": "Deshacer un relleno restaura exacto",
+"ok": true,
+"d": "{'u': True, 'r': True}"
+},
+{
+"g": "Relleno inteligente (WebKit)",
+"n": "Rehacer un relleno lo recupera exacto",
+"ok": true,
+"d": "{'u': True, 'r': True}"
+},
+{
+"g": "Relleno inteligente (WebKit)",
+"n": "Si el color se sale a casi todo el lienzo, lo avisa",
+"ok": true,
+"d": "El color se salió por donde está marcado: cierra la línea ahí o sube «Huecos»"
+},
+{
+"g": "Lazo (WebKit)",
+"n": "Lazo de relleno pinta dentro y nada fuera",
+"ok": true,
+"d": "{'c': 255, 'f': 0, 'u': True, 'r': True}"
+},
+{
+"g": "Lazo (WebKit)",
+"n": "Deshacer lazo de relleno restaura exacto",
+"ok": true,
+"d": "{'c': 255, 'f': 0, 'u': True, 'r': True}"
+},
+{
+"g": "Lazo (WebKit)",
+"n": "Rehacer lazo de relleno lo recupera exacto",
+"ok": true,
+"d": "{'c': 255, 'f': 0, 'u': True, 'r': True}"
+},
+{
+"g": "Lazo (WebKit)",
+"n": "Lazo de borrar borra solo dentro",
+"ok": true,
+"d": "{'c': 0, 'o': 255, 'u': True}"
+},
+{
+"g": "Lazo (WebKit)",
+"n": "Deshacer lazo de borrar restaura exacto",
+"ok": true,
+"d": "{'c': 0, 'o': 255, 'u': True}"
+},
+{
+"g": "Lazo (WebKit)",
+"n": "Seleccionar con lazo crea una selección flotante",
+"ok": true,
+"d": "{'fl': True, 'movido': 255, 'origen': 0, 'u': True}"
+},
+{
+"g": "Lazo (WebKit)",
+"n": "Mover la selección mueve los píxeles",
+"ok": true,
+"d": "{'fl': True, 'movido': 255, 'origen': 0, 'u': True}"
+},
+{
+"g": "Lazo (WebKit)",
+"n": "Deshacer el movimiento restaura exacto",
+"ok": true,
+"d": "{'fl': True, 'movido': 255, 'origen': 0, 'u': True}"
+},
+{
+"g": "Lazo (WebKit)",
+"n": "Cancelar la selección deja la capa idéntica",
+"ok": true,
+"d": "True"
+},
+{
+"g": "Lazo (WebKit)",
+"n": "Lazo con simetría se refleja",
+"ok": true,
+"d": "[255, 255]"
+},
+{
+"g": "Lazo (WebKit)",
+"n": "Lazo con transparencia bloqueada solo pinta lo existente",
+"ok": true,
+"d": "{'centro': [255, 0, 0, 255], 'esquina': 0}"
+},
+{
+"g": "Lazo (WebKit)",
+"n": "Un lazo diminuto se ignora",
+"ok": true,
+"d": "True"
+},
+{
+"g": "Lazo (WebKit)",
+"n": "Lazo en capa oculta no pinta y avisa",
+"ok": true,
+"d": "{'igual': True, 't': 'La capa está oculta'}"
+},
+{
+"g": "Lazo (WebKit)",
+"n": "Mientras dibujas el lazo se ve su contorno",
+"ok": true,
+"d": "70239"
+},
+{
+"g": "Lazo (WebKit)",
+"n": "Lazo con el ratón rellena la zona",
+"ok": true,
+"d": "255"
+},
+{
+"g": "Capas (WebKit)",
+"n": "Nueva capa encima de la actual",
+"ok": true,
+"d": "{'n0': 5, 'n1': 6, 'act': 3, 'nombre': 'Capa 1', 'nu': 5, 'nr': 6}"
+},
+{
+"g": "Capas (WebKit)",
+"n": "Deshacer nueva capa",
+"ok": true,
+"d": "{'n0': 5, 'n1': 6, 'act': 3, 'nombre': 'Capa 1', 'nu': 5, 'nr': 6}"
+},
+{
+"g": "Capas (WebKit)",
+"n": "Rehacer nueva capa",
+"ok": true,
+"d": "{'n0': 5, 'n1': 6, 'act': 3, 'nombre': 'Capa 1', 'nu': 5, 'nr': 6}"
+},
+{
+"g": "Capas (WebKit)",
+"n": "Duplicar copia los píxeles exactos",
+"ok": true,
+"d": "{'igual': True, 'n': 6, 'nu': 5}"
+},
+{
+"g": "Capas (WebKit)",
+"n": "Deshacer duplicar",
+"ok": true,
+"d": "{'igual': True, 'n': 6, 'nu': 5}"
+},
+{
+"g": "Capas (WebKit)",
+"n": "Eliminar capa",
+"ok": true,
+"d": "{'n': 4, 'nu': 5, 'mismo': True}"
+},
+{
+"g": "Capas (WebKit)",
+"n": "Deshacer eliminar devuelve la misma capa con sus píxeles",
+"ok": true,
+"d": "{'n': 4, 'nu': 5, 'mismo': True}"
+},
+{
+"g": "Capas (WebKit)",
+"n": "No permite eliminar la última capa",
+"ok": true,
+"d": "{'n': 1, 't': 'El dibujo necesita al menos una capa'}"
+},
+{
+"g": "Capas (WebKit)",
+"n": "Subir capa",
+"ok": true,
+"d": "{'up': True, 'dn': True, 'u': True, 'igual': True}"
+},
+{
+"g": "Capas (WebKit)",
+"n": "Bajar capa",
+"ok": true,
+"d": "{'up': True, 'dn': True, 'u': True, 'igual': True}"
+},
+{
+"g": "Capas (WebKit)",
+"n": "Deshacer mover capa",
+"ok": true,
+"d": "{'up': True, 'dn': True, 'u': True, 'igual': True}"
+},
+{
+"g": "Capas (WebKit)",
+"n": "Mover la capa de arriba hacia arriba no hace nada",
+"ok": true,
+"d": "{'up': True, 'dn': True, 'u': True, 'igual': True}"
+},
+{
+"g": "Capas (WebKit)",
+"n": "Combinar abajo une los píxeles",
+"ok": true,
+"d": "{'n': 4, 'azul': [0, 0, 255, 255], 'comp': True, 'nu': 5, 'hu': [0, 0, 255, 255]}"
+},
+{
+"g": "Capas (WebKit)",
+"n": "Combinar no cambia cómo se ve el dibujo",
+"ok": true,
+"d": "{'n': 4, 'azul': [0, 0, 255, 255], 'comp': True, 'nu': 5, 'hu': [0, 0, 255, 255]}"
+},
+{
+"g": "Capas (WebKit)",
+"n": "Deshacer combinar recupera las dos capas",
+"ok": true,
+"d": "{'n': 4, 'azul': [0, 0, 255, 255], 'comp': True, 'nu': 5, 'hu': [0, 0, 255, 255]}"
+},
+{
+"g": "Capas (WebKit)",
+"n": "Combinar una capa en Multiplicar conserva el color",
+"ok": true,
+"d": "{'before': [128, 102, 0, 255], 'after': [128, 102, 0, 255]}"
+},
+{
+"g": "Capas (WebKit)",
+"n": "Combinar una capa recortada respeta el recorte",
+"ok": true,
+"d": "{'dentro': 255, 'fuera': 0}"
+},
+{
+"g": "Capas (WebKit)",
+"n": "Vaciar capa",
+"ok": true,
+"d": "{'v': None, 'u': True}"
+},
+{
+"g": "Capas (WebKit)",
+"n": "Deshacer vaciar restaura exacto",
+"ok": true,
+"d": "{'v': None, 'u': True}"
+},
+{
+"g": "Capas (WebKit)",
+"n": "La opacidad de la capa cambia el dibujo",
+"ok": true,
+"d": "{'a': [0, 0, 0, 255], 'b': [125, 123, 117, 255], 'c': [0, 0, 0, 255]}"
+},
+{
+"g": "Capas (WebKit)",
+"n": "Deshacer la opacidad",
+"ok": true,
+"d": "{'a': [0, 0, 0, 255], 'b': [125, 123, 117, 255], 'c': [0, 0, 0, 255]}"
+},
+{
+"g": "Capas (WebKit)",
+"n": "El modo Multiplicar mezcla con lo de abajo",
+"ok": true,
+"d": "{'a': [128, 128, 255, 255], 'b': [128, 102, 0, 255], 'c': [128, 128, 255, 255]}"
+},
+{
+"g": "Capas (WebKit)",
+"n": "Deshacer el modo de fusión",
+"ok": true,
+"d": "{'a': [128, 128, 255, 255], 'b': [128, 102, 0, 255], 'c': [128, 128, 255, 255]}"
+},
+{
+"g": "Capas (WebKit)",
+"n": "Recortar a la capa de abajo oculta lo que se sale",
+"ok": true,
+"d": "{'a': [255, 0, 0, 255], 'b': [251, 246, 234, 255], 'd': [255, 0, 0, 255], 'c': [255, 0, 0, 255]}"
+},
+{
+"g": "Capas (WebKit)",
+"n": "Deshacer el recorte",
+"ok": true,
+"d": "{'a': [255, 0, 0, 255], 'b': [251, 246, 234, 255], 'd': [255, 0, 0, 255], 'c': [255, 0, 0, 255]}"
+},
+{
+"g": "Capas (WebKit)",
+"n": "Transparencia bloqueada: el pincel solo pinta lo existente",
+"ok": true,
+"d": "{'dentro': [255, 0, 0, 255], 'fuera': 0}"
+},
+{
+"g": "Capas (WebKit)",
+"n": "La capa marcada como referencia define los bordes del relleno",
+"ok": true,
+"d": "[255, 0]"
+},
+{
+"g": "Capas (WebKit)",
+"n": "Ocultar una capa la quita del dibujo",
+"ok": true,
+"d": "{'a': [0, 0, 0, 255], 'b': [251, 246, 234, 255]}"
+},
+{
+"g": "Capas (WebKit)",
+"n": "Máximo de 14 capas para cuidar la memoria del iPad",
+"ok": true,
+"d": "{'n': 14, 'dis': True}"
+},
+{
+"g": "Capas (WebKit)",
+"n": "Cambiar el color del papel",
+"ok": true,
+"d": "{'a': [232, 244, 251, 255], 'b': [251, 246, 234, 255]}"
+},
+{
+"g": "Capas (WebKit)",
+"n": "Deshacer el color del papel",
+"ok": true,
+"d": "{'a': [232, 244, 251, 255], 'b': [251, 246, 234, 255]}"
+},
+{
+"g": "Capas (WebKit)",
+"n": "Sin papel el fondo es transparente",
+"ok": true,
+"d": "[0, 0, 0, 0]"
+},
+{
+"g": "Capas (WebKit)",
+"n": "Renombrar capa y deshacer",
+"ok": true,
+"d": "['Pelaje', 'Brillos']"
+},
+{
+"g": "Capas (WebKit)",
+"n": "Elegir otra capa aplica la transformación pendiente",
+"ok": true,
+"d": "{'f': False, 'act': 3, 'b': {'x': 200, 'y': 100, 'w': 50, 'h': 50}}"
+},
+{
+"g": "Capas (WebKit)",
+"n": "La miniatura de la capa se actualiza tras dibujar",
+"ok": true,
+"d": "82"
+},
+{
+"g": "Capas (WebKit)",
+"n": "Combinar en la capa de abajo del todo se rechaza con aviso",
+"ok": true,
+"d": "{'n': 5, 'n1': 5, 't': 'No hay una capa debajo para combinar'}"
+},
+{
+"g": "Composición (WebKit)",
+"n": "Escena aleatoria 1: la composición coincide con la referencia",
+"ok": true,
+"d": "{'max': 0, 'count': 0}"
+},
+{
+"g": "Composición (WebKit)",
+"n": "Escena aleatoria 2: la composición coincide con la referencia",
+"ok": true,
+"d": "{'max': 0, 'count': 0}"
+},
+{
+"g": "Composición (WebKit)",
+"n": "Escena aleatoria 3: la composición coincide con la referencia",
+"ok": true,
+"d": "{'max': 0, 'count': 0}"
+},
+{
+"g": "Composición (WebKit)",
+"n": "Escena aleatoria 4: la composición coincide con la referencia",
+"ok": true,
+"d": "{'max': 0, 'count': 0}"
+},
+{
+"g": "Composición (WebKit)",
+"n": "Escena aleatoria 5: la composición coincide con la referencia",
+"ok": true,
+"d": "{'max': 0, 'count': 0}"
+},
+{
+"g": "Composición (WebKit)",
+"n": "Escena aleatoria 6: la composición coincide con la referencia",
+"ok": true,
+"d": "{'max': 0, 'count': 0}"
+},
+{
+"g": "Composición (WebKit)",
+"n": "Escena aleatoria 7: la composición coincide con la referencia",
+"ok": true,
+"d": "{'max': 0, 'count': 0}"
+},
+{
+"g": "Composición (WebKit)",
+"n": "Escena aleatoria 8: la composición coincide con la referencia",
+"ok": true,
+"d": "{'max': 0, 'count': 0}"
+},
+{
+"g": "Composición (WebKit)",
+"n": "Escena aleatoria 9: la composición coincide con la referencia",
+"ok": true,
+"d": "{'max': 0, 'count': 0}"
+},
+{
+"g": "Composición (WebKit)",
+"n": "Escena aleatoria 10: la composición coincide con la referencia",
+"ok": true,
+"d": "{'max': 0, 'count': 0}"
+},
+{
+"g": "Composición (WebKit)",
+"n": "Actualizaciones parciales 1: el resultado coincide con recomponer todo",
+"ok": true,
+"d": "{'max': 0, 'count': 0}"
+},
+{
+"g": "Composición (WebKit)",
+"n": "Actualizaciones parciales 2: el resultado coincide con recomponer todo",
+"ok": true,
+"d": "{'max': 0, 'count': 0}"
+},
+{
+"g": "Composición (WebKit)",
+"n": "Actualizaciones parciales 3: el resultado coincide con recomponer todo",
+"ok": true,
+"d": "{'max': 0, 'count': 0}"
+},
+{
+"g": "Composición (WebKit)",
+"n": "Actualizaciones parciales 4: el resultado coincide con recomponer todo",
+"ok": true,
+"d": "{'max': 0, 'count': 0}"
+},
+{
+"g": "Composición (WebKit)",
+"n": "Actualizaciones parciales 5: el resultado coincide con recomponer todo",
+"ok": true,
+"d": "{'max': 0, 'count': 0}"
+},
+{
+"g": "Composición (WebKit)",
+"n": "Lo que se ve mientras dibujas es idéntico al resultado final (capa normal)",
+"ok": true,
+"d": "{'exacto': True, 'dif': 0, 'opa': 1}"
+},
+{
+"g": "Composición (WebKit)",
+"n": "Lo que se ve mientras dibujas es idéntico al resultado final (capa recortada en Multiplicar)",
+"ok": true,
+"d": "{'exacto': True, 'dif': 0, 'opa': 1}"
+},
+{
+"g": "Composición (WebKit)",
+"n": "Lo que se ve mientras dibujas es idéntico al resultado final (transparencia bloqueada)",
+"ok": true,
+"d": "{'exacto': True, 'dif': 0, 'opa': 1}"
+},
+{
+"g": "Composición (WebKit)",
+"n": "Lo que se ve mientras dibujas es idéntico al resultado final (borrador)",
+"ok": true,
+"d": "{'exacto': True, 'dif': 0, 'opa': 1}"
+},
+{
+"g": "Composición (WebKit)",
+"n": "Lo que se ve mientras dibujas coincide con el resultado final (lápiz con grano; ±1 nivel de redondeo, invisible)",
+"ok": true,
+"d": "{'exacto': True, 'dif': 0, 'opa': 0.5}"
+},
+{
+"g": "Composición (WebKit)",
+"n": "Lo que se ve mientras dibujas coincide con el resultado final (aerógrafo en capa al 50 %; ±1 nivel de redondeo, invisible)",
+"ok": true,
+"d": "{'exacto': True, 'dif': 0, 'opa': 0.5}"
+},
+{
+"g": "Composición (WebKit)",
+"n": "El color pintado es exacto también en zonas tenues (tinta)",
+"ok": true,
+"d": "desvío máximo 0.34 niveles"
+},
+{
+"g": "Composición (WebKit)",
+"n": "El color pintado es exacto también en zonas tenues (pincel)",
+"ok": true,
+"d": "desvío máximo 0.99 niveles"
+},
+{
+"g": "Composición (WebKit)",
+"n": "El color pintado es exacto también en zonas tenues (aero)",
+"ok": true,
+"d": "desvío máximo 0.71 niveles"
+},
+{
+"g": "Composición (WebKit)",
+"n": "El color pintado es exacto también en zonas tenues (boceto)",
+"ok": true,
+"d": "desvío máximo 0.82 niveles"
+},
+{
+"g": "Composición (WebKit)",
+"n": "El color pintado es exacto también en zonas tenues (crayon)",
+"ok": true,
+"d": "desvío máximo 0.91 niveles"
+},
+{
+"g": "Rendimiento (WebKit)",
+"n": "tinta: tiempo por cuadro al dibujar (mediana < 12 ms, 95 % < 24 ms)",
+"ok": true,
+"d": "3.0 / 4.0 ms"
+},
+{
+"g": "Rendimiento (WebKit)",
+"n": "tinta: levantar el lápiz tarda menos de 120 ms",
+"ok": true,
+"d": "47.0 ms"
+},
+{
+"g": "Rendimiento (WebKit)",
+"n": "pluma: tiempo por cuadro al dibujar (mediana < 12 ms, 95 % < 24 ms)",
+"ok": true,
+"d": "3.0 / 4.0 ms"
+},
+{
+"g": "Rendimiento (WebKit)",
+"n": "pluma: levantar el lápiz tarda menos de 120 ms",
+"ok": true,
+"d": "45.0 ms"
+},
+{
+"g": "Rendimiento (WebKit)",
+"n": "rotulador: tiempo por cuadro al dibujar (mediana < 12 ms, 95 % < 24 ms)",
+"ok": true,
+"d": "3.0 / 5.0 ms"
+},
+{
+"g": "Rendimiento (WebKit)",
+"n": "rotulador: levantar el lápiz tarda menos de 120 ms",
+"ok": true,
+"d": "47.0 ms"
+},
+{
+"g": "Rendimiento (WebKit)",
+"n": "boceto: tiempo por cuadro al dibujar (mediana < 12 ms, 95 % < 24 ms)",
+"ok": true,
+"d": "4.0 / 6.0 ms"
+},
+{
+"g": "Rendimiento (WebKit)",
+"n": "boceto: levantar el lápiz tarda menos de 120 ms",
+"ok": true,
+"d": "66.0 ms"
+},
+{
+"g": "Rendimiento (WebKit)",
+"n": "pincel: tiempo por cuadro al dibujar (mediana < 12 ms, 95 % < 24 ms)",
+"ok": true,
+"d": "3.0 / 4.0 ms"
+},
+{
+"g": "Rendimiento (WebKit)",
+"n": "pincel: levantar el lápiz tarda menos de 120 ms",
+"ok": true,
+"d": "51.0 ms"
+},
+{
+"g": "Rendimiento (WebKit)",
+"n": "crayon: tiempo por cuadro al dibujar (mediana < 12 ms, 95 % < 24 ms)",
+"ok": true,
+"d": "4.0 / 6.0 ms"
+},
+{
+"g": "Rendimiento (WebKit)",
+"n": "crayon: levantar el lápiz tarda menos de 120 ms",
+"ok": true,
+"d": "64.0 ms"
+},
+{
+"g": "Rendimiento (WebKit)",
+"n": "aero: tiempo por cuadro al dibujar (mediana < 12 ms, 95 % < 24 ms)",
+"ok": true,
+"d": "3.0 / 5.0 ms"
+},
+{
+"g": "Rendimiento (WebKit)",
+"n": "aero: levantar el lápiz tarda menos de 120 ms",
+"ok": true,
+"d": "56.0 ms"
+},
+{
+"g": "Rendimiento (WebKit)",
+"n": "Mientras dibujas no se leen píxeles del lienzo",
+"ok": true,
+"d": "{'durante': 0, 'bigDurante': 0, 'total': 0}"
+},
+{
+"g": "Rendimiento (WebKit)",
+"n": "Mientras dibujas no se redibuja el lienzo completo",
+"ok": true,
+"d": "{'durante': 0, 'bigDurante': 0, 'total': 0}"
+},
+{
+"g": "Rendimiento (WebKit)",
+"n": "Al levantar el lápiz no se leen píxeles (deshacer por copias)",
+"ok": true,
+"d": "{'durante': 0, 'bigDurante': 0, 'total': 0}"
+},
+{
+"g": "Rendimiento (WebKit)",
+"n": "El guardado no codifica PNG en el hilo principal",
+"ok": true,
+"d": "{'n': 0, 'enc': True}"
+},
+{
+"g": "Rendimiento (WebKit)",
+"n": "Guardar no bloquea el hilo principal más de un cuadro por encima del ruido del sistema",
+"ok": true,
+"d": "guardando 14 ms, en reposo 8 ms"
+},
+{
+"g": "Rendimiento (WebKit)",
+"n": "Acercar el lápiz sin tocar no redibuja el lienzo",
+"ok": true,
+"d": "{'hov': 0, 'nav': 0}"
+},
+{
+"g": "Rendimiento (WebKit)",
+"n": "Mover y acercar el lienzo no redibuja sus píxeles",
+"ok": true,
+"d": "{'hov': 0, 'nav': 0}"
+},
+{
+"g": "Rendimiento (WebKit)",
+"n": "Deshacer un trazo grande tarda menos de 80 ms",
+"ok": true,
+"d": "44.0 ms"
+},
+{
+"g": "Rendimiento (WebKit)",
+"n": "Rehacer un trazo grande tarda menos de 80 ms",
+"ok": true,
+"d": "40.0 ms"
+},
+{
+"g": "Rendimiento (WebKit)",
+"n": "Relleno en lienzo de 2048 px: menos de 1500 ms",
+"ok": true,
+"d": "235 ms"
+},
+{
+"g": "Rendimiento (WebKit)",
+"n": "Rellenar otra vez con la misma línea es más rápido",
+"ok": true,
+"d": "{'t1': 235, 't2': 193}"
+},
+{
+"g": "Rendimiento (WebKit)",
+"n": "Abrir un personaje de 2048 px tarda menos de 3000 ms",
+"ok": true,
+"d": "283 ms"
+},
+{
+"g": "Guardado y archivos (WebKit)",
+"n": "El guardado codifica en segundo plano (worker)",
+"ok": true,
+"d": "True"
+},
+{
+"g": "Guardado y archivos (WebKit)",
+"n": "Se guarda una miniatura para la galería",
+"ok": true,
+"d": "{'hs': [2703839685, 1415355845, 1415355845, 1420323132, 907997563], 'id': 'mxkbm9ulazncqv', 'enc': True, 'thumb': True, 'tsize': 8525}"
+},
+{
+"g": "Guardado y archivos (WebKit)",
+"n": "Cada capa se guarda recortada a su contenido (y las vacías no ocupan nada)",
+"ok": true,
+"d": "[{'b': True, 'box': {'x': 200, 'y': 200, 'w': 400, 'h': 400}}, {'b': False, 'box': None}, {'b': False, 'box': None}, {'b': True, 'box': {'x': 95, 'y': 534, 'w': 810, 'h': 132}}, {'b': True, 'box': {'x': 97, 'y': 213, 'w': 808, 'h': 173}}]"
+},
+{
+"g": "Guardado y archivos (WebKit)",
+"n": "Al reabrir, la capa 1 es idéntica",
+"ok": true,
+"d": "(2703839685, 2703839685)"
+},
+{
+"g": "Guardado y archivos (WebKit)",
+"n": "Al reabrir, la capa 2 es idéntica",
+"ok": true,
+"d": "(1415355845, 1415355845)"
+},
+{
+"g": "Guardado y archivos (WebKit)",
+"n": "Al reabrir, la capa 3 es idéntica",
+"ok": true,
+"d": "(1415355845, 1415355845)"
+},
+{
+"g": "Guardado y archivos (WebKit)",
+"n": "Al reabrir, la capa 4 es idéntica",
+"ok": true,
+"d": "(1420323132, 1420323132)"
+},
+{
+"g": "Guardado y archivos (WebKit)",
+"n": "Al reabrir, la capa 5 es idéntica",
+"ok": true,
+"d": "(907997563, 907997563)"
+},
+{
+"g": "Guardado y archivos (WebKit)",
+"n": "Al reabrir se conserva el nombre",
+"ok": true,
+"d": "Pom"
+},
+{
+"g": "Guardado y archivos (WebKit)",
+"n": "Al reabrir se conserva el color del papel",
+"ok": true,
+"d": "#f3e6cf"
+},
+{
+"g": "Guardado y archivos (WebKit)",
+"n": "Al reabrir se conserva la capa activa",
+"ok": true,
+"d": "2"
+},
+{
+"g": "Guardado y archivos (WebKit)",
+"n": "Al reabrir se conservan opacidad, modo y recorte",
+"ok": true,
+"d": "{'hs': [2703839685, 1415355845, 1415355845, 1420323132, 907997563], 'name': 'Pom', 'paper': '#f3e6cf', 'active': 2, 'op': 0.7, 'bl': 'screen', 'clip': True}"
+},
+{
+"g": "Guardado y archivos (WebKit)",
+"n": "Las capas vacías no ocupan espacio al guardar y se reabren vacías",
+"ok": true,
+"d": "{'vac': True, 'b': [{'x': 100, 'y': 100, 'w': 50, 'h': 50}, None, None, None, None], 'px': [122, 217, 196, 255], 'n': 5}"
+},
+{
+"g": "Guardado y archivos (WebKit)",
+"n": "Copia del proyecto: la capa 1 vuelve idéntica al importarla",
+"ok": true,
+"d": ""
+},
+{
+"g": "Guardado y archivos (WebKit)",
+"n": "Copia del proyecto: la capa 2 vuelve idéntica al importarla",
+"ok": true,
+"d": ""
+},
+{
+"g": "Guardado y archivos (WebKit)",
+"n": "Copia del proyecto: la capa 3 vuelve idéntica al importarla",
+"ok": true,
+"d": ""
+},
+{
+"g": "Guardado y archivos (WebKit)",
+"n": "Copia del proyecto: la capa 4 vuelve idéntica al importarla",
+"ok": true,
+"d": ""
+},
+{
+"g": "Guardado y archivos (WebKit)",
+"n": "Copia del proyecto: la capa 5 vuelve idéntica al importarla",
+"ok": true,
+"d": ""
+},
+{
+"g": "Guardado y archivos (WebKit)",
+"n": "La copia importada se nombra como importada",
+"ok": true,
+"d": "Pom (importado)"
+},
+{
+"g": "Guardado y archivos (WebKit)",
+"n": "Importa copias hechas con la versión anterior (formato PNG)",
+"ok": true,
+"d": "{'igual': False, 'n': 5, 'name': 'Antiguo (importado)'}"
+},
+{
+"g": "Guardado y archivos (WebKit)",
+"n": "Un cambio hecho durante un guardado se conserva al volver a la galería",
+"ok": true,
+"d": "{'rojo': True, 'px': [255, 0, 0, 255]}"
+},
+{
+"g": "Guardado y archivos (WebKit)",
+"n": "Un archivo que no es una copia válida se rechaza con aviso",
+"ok": true,
+"d": "{'mismo': True, 't': 'No se pudo importar: el archivo no es una copia de Criatura válida'}"
+},
+{
+"g": "Guardado y archivos (WebKit)",
+"n": "Exportar PNG con papel: fondo opaco",
+"ok": true,
+"d": "{'a1': 255, 'a2': 0, 't': 'image/png', 's': 20869}"
+},
+{
+"g": "Guardado y archivos (WebKit)",
+"n": "Exportar PNG sin papel: fondo transparente",
+"ok": true,
+"d": "{'a1': 255, 'a2': 0, 't': 'image/png', 's': 20869}"
+},
+{
+"g": "Guardado y archivos (WebKit)",
+"n": "La galería muestra los personajes guardados",
+"ok": true,
+"d": "{'n': 10, 'id': 'mxkbmd3vb9yrvq'}"
+},
+{
+"g": "Guardado y archivos (WebKit)",
+"n": "Duplicar un personaje desde la galería",
+"ok": true,
+"d": "11"
+},
+{
+"g": "Guardado y archivos (WebKit)",
+"n": "Eliminar un personaje desde la galería",
+"ok": true,
+"d": "10"
+},
+{
+"g": "Guardado y archivos (WebKit)",
+"n": "Cambiar el nombre desde la galería",
+"ok": true,
+"d": "['Nombre nuevo', 'Antiguo (importado)', 'Pom (importado)', 'Prueba', 'Pom', 'Prueba', 'Prueba', 'Prueba', 'Prueba', 'Prueba']"
+},
+{
+"g": "Guardado y archivos (WebKit)",
+"n": "Los personajes siguen ahí después de recargar",
+"ok": true,
+"d": "{'g': True, 'n': 10}"
+},
+{
+"g": "Guardado y archivos (WebKit)",
+"n": "No se guarda a mitad de un trazo",
+"ok": true,
+"d": "{'durante': 'Sin guardar'}"
+},
+{
+"g": "Guardado y archivos (WebKit)",
+"n": "Sin segundo plano disponible, el guardado sigue funcionando",
+"ok": true,
+"d": "True"
+},
+{
+"g": "Consola",
+"n": "WebKit: sin errores de JavaScript en toda la batería",
+"ok": true,
+"d": "[]"
 }
 ]
