@@ -161,7 +161,7 @@ function renderLayers(){
   h+=`<div class="paper-row"><div class="pw" style="background:${doc.paperVisible?doc.paper:'repeating-conic-gradient(#dcd8e0 0 25%,#f2f0f4 0 50%) 0 0/12px 12px'}"></div><span>Papel</span><button class="ib" type="button" id="l-paper-vis" aria-label="${doc.paperVisible?'Ocultar':'Mostrar'} papel">${ic(doc.paperVisible?'eye':'eyeoff')}</button></div>
   <div class="chips" style="padding:0 6px 4px">${PAPERS.map(([c,n])=>`<button type="button" data-paper="${c}" class="${doc.paper===c&&doc.paperVisible?'on':''}">${n}</button>`).join('')}</div>`;
   const list=$('#l-list');list.innerHTML=h;drawThumbs();
-  $('#l-add').disabled=doc.layers.length>=14;
+  $('#l-add').disabled=doc.layers.length>=maxLayers();$('#l-count').textContent=doc.layers.length+' de '+maxLayers();
 }
 function layerOptsHTML(L,i){
   const tg=(id,on,lbl,dis)=>`<div class="row"${dis?' style="opacity:.4;pointer-events:none"':''}><span>${lbl}</span><button class="tog${on?' on':''}" type="button" id="${id}" aria-label="${lbl}"></button></div>`;
@@ -196,7 +196,7 @@ function bindLayers(){
     if(b.id==='lo-lock'){Layers.set('lockAlpha',!activeLayer().lockAlpha,'bloquear transparencia');return}
     if(b.id==='lo-ref'){Layers.set('ref',!activeLayer().ref,'referencia');return}
     const a=b.dataset.la;if(!a)return;
-    if(a==='dup'){if(doc.layers.length>=14){toast('Máximo 14 capas para cuidar la memoria del iPad');return}Layers.dup()}
+    if(a==='dup'){if(doc.layers.length>=maxLayers()){toast(layersMsg());return}Layers.dup()}
     else if(a==='merge')Layers.mergeDown();
     else if(a==='clear')Layers.clear();
     else if(a==='up')Layers.move(1);
@@ -210,7 +210,7 @@ function bindLayers(){
     if(e.target.id==='lo-opa'&&opaSnap){Hist.push({label:'opacidad',metaBefore:opaSnap,metaAfter:snapMeta()});opaSnap=null;renderLayers()}
     if(e.target.id==='lo-name'){const v=e.target.value.trim();if(v&&v!==activeLayer().name)Layers.set('name',v,'nombre de capa');renderOpts()}
   });
-  $('#l-add').onclick=()=>{if(doc.layers.length>=14){toast('Máximo 14 capas para cuidar la memoria del iPad');return}Layers.add();renderOpts()};
+  $('#l-add').onclick=()=>{if(doc.layers.length>=maxLayers()){toast(layersMsg());return}Layers.add();renderOpts()};
 }
 
 /* ===== Pinceles ===== */
@@ -223,13 +223,16 @@ function renderBrushes(){
   const st=curBrushState();
   $('#b-stream').value=Math.round(st.stream*100);$('#b-stream-o').textContent=Math.round(st.stream*100);
   $('#b-taper').classList.toggle('on',!!st.taper);$('#b-taper').parentElement.hidden=er;
-  $('#b-qs').classList.toggle('on',S.qs);
+  $('#b-qs').classList.toggle('on',S.qs);$('#b-vstab').classList.toggle('on',S.vstab);
+  renderBrushExtra();
 }
 function bindBrushes(){
   $('#b-list').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b)return;if(S.tool==='eraser'){S.eraserBrush=b.dataset.id;lsSet('ebrush',S.eraserBrush)}else{S.brush=b.dataset.id;lsSet('brush',S.brush)}renderBrushes();renderOpts();syncSliders()});
   $('#b-stream').oninput=e=>{curBrushState().stream=e.target.value/100;$('#b-stream-o').textContent=e.target.value;saveBS()};
   $('#b-taper').onclick=()=>{const st=curBrushState();st.taper=!st.taper;saveBS();renderBrushes();renderOpts()};
   $('#b-qs').onclick=()=>{S.qs=!S.qs;lsSet('qs',S.qs);renderBrushes()};
+  $('#b-vstab').onclick=()=>{S.vstab=!S.vstab;lsSet('vstab',S.vstab);renderBrushes()};
+  bindBrushExtra();
 }
 
 /* ===== Piezas y guías ===== */
@@ -260,14 +263,17 @@ function bindPartsGuides(){
 /* ===== Menú del proyecto ===== */
 function renderMenu(){
   $$('#m-pen button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.pen));
-  $$('#m-curve button').forEach(b=>b.classList.toggle('on',+b.dataset.v===+S.curve));
+  $$('#m-curve button').forEach(b=>b.classList.toggle('on',b.dataset.v==='cal'?(S.calOn&&!!S.cal):(!(S.calOn&&S.cal)&&+b.dataset.v===+S.curve)));
+  $('#m-plearn').classList.toggle('on',S.palmLearn);$('#m-plearn-l').textContent=Palm.label();$('#m-adapt').classList.toggle('on',S.adapt);
   $('#m-cursor').classList.toggle('on',S.cursor);$('#m-predict').classList.toggle('on',S.predict);$('#m-palm').classList.toggle('on',S.palm);$('#m-fpick').classList.toggle('on',S.fingerPick);$('#m-diag').classList.toggle('on',Diag.on);
   $('#m-minp').value=Math.round(S.minPress*100);$('#m-minp-o').textContent=Math.round(S.minPress*100)+' %';
 }
 const safeName=n=>(String(n).replace(/[^\p{L}\p{N} ._-]/gu,'').trim()||'personaje');
 function bindMenu(){
   segBind($('#m-pen'),v=>{S.pen=v;lsSet('pen',v)});
-  segBind($('#m-curve'),v=>{S.curve=+v;lsSet('curve',+v)});
+  segBind($('#m-curve'),v=>{if(v==='cal'){if(S.cal){S.calOn=true;lsSet('calOn',true)}else{Pop.close();openCalibration()}}else{S.curve=+v;lsSet('curve',+v);S.calOn=false;lsSet('calOn',false)}renderMenu()});
+  $('#m-plearn').onclick=()=>{S.palmLearn=!S.palmLearn;lsSet('palmLearn',S.palmLearn);if(!S.palmLearn)Palm.reset();renderMenu()};
+  $('#m-adapt').onclick=()=>{S.adapt=!S.adapt;lsSet('adapt',S.adapt);if(!S.adapt&&Perf.lite)Perf.set(false);renderMenu()};
   $('#m-cursor').onclick=()=>{S.cursor=!S.cursor;lsSet('cursor',S.cursor);renderMenu();placeCursor()};
   $('#m-predict').onclick=()=>{S.predict=!S.predict;lsSet('predict',S.predict);renderMenu()};
   $('#m-palm').onclick=()=>{S.palm=!S.palm;lsSet('palm',S.palm);renderMenu()};
@@ -296,10 +302,10 @@ async function projectBackup(){
 async function importProject(file){
   try{
     const j=JSON.parse(await file.text());if(j.app!=='criatura'||!j.layers||!j.w)throw new Error('formato');
-    if(j.w*j.h>2048*2048*1.01)throw new Error('tamaño');
+    if(j.w*j.h>4096*4096*1.01)throw new Error('tamaño');
     doc={id:uid(),name:(j.name||'Personaje')+' (importado)',w:j.w,h:j.h,paper:j.paper||'#fbf6ea',paperVisible:j.paperVisible!==false,guide:j.guide||{tpl:'libre',opacity:.6,visible:false},layers:[],active:0,created:Date.now(),updated:Date.now()};
     allocWork();
-    for(const l of j.layers.slice(0,14)){const L=newLayer(String(l.name||'Capa').slice(0,40),{visible:l.visible!==false,opacity:clamp(+l.opacity||1,0,1),blend:BLENDS.some(b=>b[0]===l.blend)?l.blend:'source-over',clip:!!l.clip,lockAlpha:!!l.lockAlpha,ref:!!l.ref});const q=l.rgba;if(q&&typeof q.data==='string'&&q.data.startsWith('data:')&&q.w>0&&q.h>0&&q.x>=0&&q.y>=0&&q.x+q.w<=doc.w&&q.y+q.h<=doc.h){if(await drawStored({kind:'rgba',w:q.w,h:q.h,buf:await(await dataURLToBlob(q.data)).arrayBuffer()},L.ctx,q.x,q.y))L.bounds={x:q.x,y:q.y,w:q.w,h:q.h}}else if(typeof l.png==='string'&&l.png.startsWith('data:image/')){await blobToCanvasDraw(await dataURLToBlob(l.png),L.ctx);L.bounds={x:0,y:0,w:doc.w,h:doc.h}}doc.layers.push(L)}
+    for(const l of j.layers.slice(0,maxLayers())){const L=newLayer(String(l.name||'Capa').slice(0,40),{visible:l.visible!==false,opacity:clamp(+l.opacity||1,0,1),blend:BLENDS.some(b=>b[0]===l.blend)?l.blend:'source-over',clip:!!l.clip,lockAlpha:!!l.lockAlpha,ref:!!l.ref});const q=l.rgba;if(q&&typeof q.data==='string'&&q.data.startsWith('data:')&&q.w>0&&q.h>0&&q.x>=0&&q.y>=0&&q.x+q.w<=doc.w&&q.y+q.h<=doc.h){if(await drawStored({kind:'rgba',w:q.w,h:q.h,buf:await(await dataURLToBlob(q.data)).arrayBuffer()},L.ctx,q.x,q.y))L.bounds={x:q.x,y:q.y,w:q.w,h:q.h}}else if(typeof l.png==='string'&&l.png.startsWith('data:image/')){await blobToCanvasDraw(await dataURLToBlob(l.png),L.ctx);L.bounds={x:0,y:0,w:doc.w,h:doc.h}}doc.layers.push(L)}
     if(!doc.layers.length)throw new Error('vacío');
     doc.active=clamp(j.active|0,0,doc.layers.length-1);Journal.reset();Hist.reset();enterStudio();Store.saveNow();toast('Proyecto importado');
   }catch(e){console.warn(e);toast('No se pudo importar: el archivo no es una copia de Criatura válida',3600)}
@@ -307,7 +313,7 @@ async function importProject(file){
 async function importRefImage(file){
   try{
     const url=URL.createObjectURL(file);const im=await loadImg(url);URL.revokeObjectURL(url);
-    if(doc.layers.length>=14){toast('Máximo 14 capas para cuidar la memoria del iPad');return}
+    if(doc.layers.length>=maxLayers()){toast(layersMsg());return}
     const k=Math.min(doc.w*.8/im.naturalWidth,doc.h*.8/im.naturalHeight,4);
     const cw=Math.max(1,Math.round(im.naturalWidth*Math.min(k,1))),ch=Math.max(1,Math.round(im.naturalHeight*Math.min(k,1)));
     const cv=mkCanvas(cw,ch);cv.getContext('2d').drawImage(im,0,0,cw,ch);
@@ -452,14 +458,14 @@ const Diag={
     if(this.ev){this.hz=Math.round(this.n/dt);this.ppe=(this.n/this.ev).toFixed(1)}else{this.hz=0}
     this.n=this.ev=0;
     const ce=typeof PointerEvent!=='undefined'&&'getCoalescedEvents' in PointerEvent.prototype,pe=typeof PointerEvent!=='undefined'&&'getPredictedEvents' in PointerEvent.prototype;
-    const rows=[['Entrada',this.type==='pen'?'Apple Pencil':this.type==='touch'?'Dedo':this.type==='mouse'?'Ratón':'Sin datos'],['Muestras',this.hz+' por segundo'],['Puntos por evento',this.ppe||'0'],['Presión',this.p.toFixed(2)],['Inclinación',Math.round(this.tl*90)+'°'],['Ancho del toque',Math.round(this.wd)+' px'],['Cuadros',V.fps+' por segundo'],['Composición',V.composeMs.toFixed(1)+' ms'],['Muestras agrupadas',ce?'sí':'no'],['Predicción',pe?'sí':'no'],['Guardado en segundo plano',Enc.ok===false?'no':'sí'],['Solo lápiz',penOnly()?'sí':'no']];
+    const rows=[['Entrada',this.type==='pen'?'Apple Pencil':this.type==='touch'?'Dedo':this.type==='mouse'?'Ratón':'Sin datos'],['Muestras',this.hz+' por segundo'],['Puntos por evento',this.ppe||'0'],['Presión',this.p.toFixed(2)],['Inclinación',Math.round(this.tl*90)+'°'],['Ancho del toque',Math.round(this.wd)+' px'],['Cuadros',V.fps+' por segundo'],['Composición',V.composeMs.toFixed(1)+' ms'],['Muestras agrupadas',ce?'sí':'no'],['Predicción',pe?'sí':'no'],['Guardado en segundo plano',Enc.ok===false?'no':'sí'],['Modo ligero',Perf.lite?'sí':'no'],['Solo lápiz',penOnly()?'sí':'no']];
     $('#diag').innerHTML='<b>Diagnóstico del lápiz</b>'+rows.map(([a,b])=>`<div><span>${a}</span><span>${esc(String(b))}</span></div>`).join('');
   }
 };
 
 /* ===== Galería ===== */
 let thumbURLs=[];
-const SIZES=[['sq','Cuadrado',2048,2048],['v','Vertical',1536,2048],['h','Horizontal',2048,1536],['s','Ligero',1200,1200]];
+const SIZES=[['sq','Cuadrado',2048,2048],['v','Vertical',1536,2048],['h','Horizontal',2048,1536],['s','Ligero',1200,1200],['g','Grande',3072,3072],['x','Máximo',4096,4096]];
 function fmtDate(t){const d=new Date(t),now=new Date(),diff=(now-d)/60000;if(diff<1)return'Hace un momento';if(diff<60)return'Hace '+Math.round(diff)+' min';if(d.toDateString()===now.toDateString())return'Hoy, '+d.toLocaleTimeString('es-MX',{hour:'numeric',minute:'2-digit'});return d.toLocaleDateString('es-MX',{day:'numeric',month:'short',year:'numeric'})}
 let gallerySeq=0;
 async function renderGallery(){
@@ -525,7 +531,7 @@ function newProjectDialog(){
   const m=$('#modal');
   m.innerHTML=`<div class="dlg wide" role="dialog" aria-modal="true"><h2>Nuevo personaje</h2><p>Elige una plantilla de construcción. Las guías no se imprimen y puedes cambiarlas después.</p>
   <div class="tpls" id="np-tpl">${Object.entries(GUIDES).map(([k,v])=>`<button class="tpl${k===st.tpl?' on':''}" type="button" data-k="${k}"><canvas width="240" height="180"></canvas><span>${esc(v.name)}<small>${esc(v.sub)}</small></span></button>`).join('')}</div>
-  <div class="lab">Tamaño del lienzo</div><div class="chips" id="np-size">${SIZES.map(s=>`<button type="button" data-k="${s[0]}" class="${s[0]===st.size?'on':''}">${s[1]} ${s[2]}×${s[3]}</button>`).join('')}</div>
+  <div class="lab">Tamaño del lienzo</div><div class="chips" id="np-size">${SIZES.map(s=>`<button type="button" data-k="${s[0]}" class="${s[0]===st.size?'on':''}">${s[1]} ${s[2]}×${s[3]}${s[2]>2048?' (experimental)':''}</button>`).join('')}</div>
   <div class="lab">Papel</div><div class="chips" id="np-paper">${PAPERS.map(([c,n])=>`<button type="button" data-k="${c}" class="${c===st.paper?'on':''}">${n}</button>`).join('')}<button type="button" data-k="none">Transparente</button></div>
   <div class="lab">Nombre</div><input type="text" id="np-name" maxlength="60" autocomplete="off">
   <div class="foot"><button class="btn ghost" type="button" id="np-no">Cancelar</button><button class="btn acc" type="button" id="np-ok">Crear personaje</button></div></div>`;
@@ -537,7 +543,9 @@ function newProjectDialog(){
   $('#np-no').onclick=()=>{m.hidden=true};
   m.onpointerdown=e=>{if(e.target===m)m.hidden=true};
   $('#np-ok').onclick=()=>{
-    const sz=SIZES.find(s=>s[0]===st.size);m.hidden=true;
+    let sz=SIZES.find(s=>s[0]===st.size);
+    if(sz[2]*sz[3]>2048*2048&&!canAlloc(sz[2],sz[3],7)){toast('Este equipo no pudo reservar un lienzo de '+sz[2]+' × '+sz[3]+'. Se usará 2048 × 2048.',4200);sz=SIZES[0]}
+    m.hidden=true;
     makeDoc({name:$('#np-name').value.trim()||'Personaje',w:sz[2],h:sz[3],paper:st.paper==='none'?'#fbf6ea':st.paper,paperVisible:st.paper!=='none',tpl:st.tpl});
     S.brush=S.brush||'boceto';enterStudio();Store.saveNow();
   };

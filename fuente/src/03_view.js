@@ -6,7 +6,7 @@ function viewInit(){
   V.gX=V.el.guides.getContext('2d');V.uX=V.el.ui.getContext('2d');
 }
 function viewResize(){
-  V.dpr=Math.min(window.devicePixelRatio||1,2);
+  V.dpr=Perf.lite?1:Math.min(window.devicePixelRatio||1,2);
   const w=V.el.stage.clientWidth||window.innerWidth,h=V.el.stage.clientHeight||window.innerHeight;
   const first=!V.w;V.w=w;V.h=h;
   for(const c of [V.el.guides,V.el.ui]){c.width=Math.round(w*V.dpr);c.height=Math.round(h*V.dpr)}
@@ -43,6 +43,7 @@ function frame(t){
   requestAnimationFrame(frame);
   if(!doc||$('#studio').hidden){flushFree();return}
   V.fc++;if(t-V.ft>=1000){V.fps=Math.round(V.fc*1000/(t-V.ft));V.fc=0;V.ft=t}
+  Perf.frame(t);
   if(Stroke.live)strokeCatchUp(t);
   if(V.pending){const t0=performance.now();composeRect(V.pending);V.pending=null;V.composeMs=performance.now()-t0}
   if(V.viewDirty){V.viewDirty=false;applyView();V.guideDirty=V.uiDirty=true;placeCursor()}
@@ -65,7 +66,7 @@ function drawGuides(){
 function drawUi(){
   const c=V.uX,cv=V.el.ui;
   const lasso=Lasso.pts&&Lasso.pts.length>1,tail=Stroke.live&&Stroke.live.tail;
-  if(!lasso&&!Float.cur&&!tail){if(V.uiDrawn){c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);V.uiDrawn=false}return}
+  if(!lasso&&!Float.cur&&!tail&&!GapMark.pts){if(V.uiDrawn){c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);V.uiDrawn=false}return}
   c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);V.uiDrawn=true;
   setDocTransform(c);const px=1/V.s;
   if(lasso){
@@ -76,6 +77,7 @@ function drawUi(){
     c.restore();
   }
   if(Float.cur)drawHandles(c);
+  if(GapMark.pts){c.save();c.lineWidth=3*px;for(const p of GapMark.pts){c.strokeStyle='#fff';c.beginPath();c.arc(p.x,p.y,26*px,0,Math.PI*2);c.stroke();c.strokeStyle='#ff5a6e';c.setLineDash([7*px,5*px]);c.beginPath();c.arc(p.x,p.y,26*px,0,Math.PI*2);c.stroke();c.setLineDash([])}c.restore()}
   if(tail)drawTail(c,Stroke.live);
 }
 /* Cursor del pincel (contorno al acercar el lápiz o con el ratón) */

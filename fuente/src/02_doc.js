@@ -159,9 +159,27 @@ function restoreMeta(m){doc.layers=m.layers.map(o=>{META.forEach(k=>o.l[k]=o[k])
 function snapRegion(src,r){const c=mkCanvas(r.w,r.h);c.getContext('2d').drawImage(src,r.x,r.y,r.w,r.h,0,0,r.w,r.h);return c}
 function putRegion(L,r,c){const x=L.ctx;x.save();x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.clearRect(r.x,r.y,r.w,r.h);x.drawImage(c,0,0,r.w,r.h,r.x,r.y,r.w,r.h);x.restore();L.ver++;growBounds(L,r)}
 function swapPatch(p){const cur=snapRegion(p.layer.canvas,p);putRegion(p.layer,p,p.c);queueFree(p.c);p.c=cur}
-function freeEntry(e){(e.patches||[]).forEach(p=>{queueFree(p.c);p.c=null})}
+function freeEntry(e){(e.patches||[]).forEach(p=>{queueFree(p.c);p.c=null;p.z=null})}
 const Hist={
-  stack:[],pos:0,bytes:0,MAXB:380e6,MAX:150,
+  stack:[],pos:0,bytes:0,MAXB:380e6,MAX:300,KEEP:12,ct:0,inflating:null,
+  /* Los pasos antiguos se comprimen sin pérdida mientras no dibujas: caben más pasos en la misma memoria */
+  kick(){clearTimeout(this.ct);this.ct=setTimeout(()=>this.compressIdle(),1500)},
+  async compressIdle(){
+    if(Stroke.live||P.act||Float.cur||Magic.on||this.inflating){this.kick();return}
+    for(let i=0;i<this.pos-this.KEEP;i++){
+      const e=this.stack[i],p=(e.patches||[]).find(q=>q.c&&!q.z);if(!p)continue;
+      try{
+        const c=p.c,z=await Enc.raw(c,{x:0,y:0,w:p.w,h:p.h});
+        if(p.c===c&&this.stack.includes(e)&&this.stack.indexOf(e)<this.pos-this.KEEP+1&&z&&z.kind==='rgba'){const d=p.w*p.h*4-packSize(z);if(d>0){queueFree(c);p.c=null;p.z=z;e.bytes-=d;this.bytes-=d}else p.z=false}
+        else if(p.c===c)p.z=false;
+      }catch(err){p.z=false}
+      clearTimeout(this.ct);this.ct=setTimeout(()=>this.compressIdle(),60);return;
+    }
+  },
+  ready(e){return(e.patches||[]).every(p=>p.c)},
+  async inflate(e){for(const p of e.patches||[]){if(p.c||!p.z)continue;const c=mkCanvas(p.w,p.h),z=p.z;await drawStored(z,c.getContext('2d'),0,0);if(!p.c&&p.z===z){p.c=c;p.z=null;const d=p.w*p.h*4-packSize(z);e.bytes+=d;this.bytes+=d}}},
+  waitFor(e,again){if(this.inflating)return;toast('Recuperando el paso…',900);this.inflating=this.inflate(e).then(()=>{this.inflating=null;again()},()=>{this.inflating=null})},
+  prefetch(){for(let k=1;k<=2;k++){const e=this.stack[this.pos-k];if(e&&!this.ready(e))this.inflate(e)}},
   reset(){this.stack.forEach(freeEntry);this.stack=[];this.pos=0;this.bytes=0;updateUndoUI()},
   push(e){
     while(this.stack.length>this.pos){const x=this.stack.pop();this.bytes-=x.bytes;freeEntry(x)}
@@ -169,19 +187,21 @@ const Hist={
     this.stack.push(e);this.pos++;this.bytes+=e.bytes;
     if(e.metaBefore)Journal.needFull=true;(e.patches||[]).forEach(p=>Journal.note(p.layer,p));
     while((this.bytes>this.MAXB||this.stack.length>this.MAX)&&this.stack.length>1){const x=this.stack.shift();this.pos--;this.bytes-=x.bytes;freeEntry(x)}
-    updateUndoUI();docChanged();
+    this.kick();updateUndoUI();docChanged();
   },
   undo(){
     if(Magic.on){Magic.cancel();closeMagic();return}
     if(Float.cur){Float.cancel();toast('Transformación cancelada');return}
     if(Stroke.live||P.act)return;
     if(!this.pos){toast('No hay nada que deshacer');return}
-    const e=this.stack[--this.pos];this.apply(e,false);toast('Deshacer'+(e.label?': '+e.label:''),1200);
+    if(!this.ready(this.stack[this.pos-1])){this.waitFor(this.stack[this.pos-1],()=>this.undo());return}
+    const e=this.stack[--this.pos];this.apply(e,false);if(!this.quiet)toast('Deshacer'+(e.label?': '+e.label:''),1200);this.prefetch();
   },
   redo(){
     if(Float.cur||Stroke.live||Magic.on||P.act)return;
     if(this.pos>=this.stack.length){toast('No hay nada que rehacer');return}
-    const e=this.stack[this.pos++];this.apply(e,true);toast('Rehacer'+(e.label?': '+e.label:''),1200);
+    if(!this.ready(this.stack[this.pos])){this.waitFor(this.stack[this.pos],()=>this.redo());return}
+    const e=this.stack[this.pos++];this.apply(e,true);if(!this.quiet)toast('Rehacer'+(e.label?': '+e.label:''),1200);
   },
   apply(e,redo){
     const ps=e.patches||[];
@@ -209,6 +229,11 @@ function metaOp(label,fn,extra=0){
 
 /* ===== Operaciones de capa ===== */
 const LAYER_BYTES=()=>doc.w*doc.h*4;
+/* Capas permitidas según la memoria que ocupa cada una (un lienzo de 2048 px admite 14; uno más pequeño, más) */
+function maxLayers(w=doc.w,h=doc.h){return clamp(Math.floor((S.memTier==='alta'?420e6:235e6)/(w*h*4)),5,40)}
+const layersMsg=()=>'Máximo '+maxLayers()+' capas en este tamaño de lienzo, para cuidar la memoria del iPad';
+/* ¿El equipo puede reservar n lienzos de ese tamaño? (se comprueba escribiendo y leyendo un píxel en cada uno) */
+function canAlloc(w,h,n){const L=[];let ok=true;try{for(let i=0;i<n;i++){const c=mkCanvas(w,h),x=c.getContext('2d');L.push(c);x.fillStyle='#fff';x.fillRect(w-2,h-2,2,2);if(x.getImageData(w-1,h-1,1,1).data[3]!==255){ok=false;break}}}catch(e){ok=false}L.forEach(freeCanvas);return ok}
 const Layers={
   add(){metaOp('nueva capa',()=>{let n=1;while(doc.layers.some(l=>l.name==='Capa '+n))n++;const L=newLayer('Capa '+n);doc.layers.splice(doc.active+1,0,L);doc.active++},LAYER_BYTES())},
   dup(){const S2=activeLayer();metaOp('duplicar capa',()=>{const L=newLayer(S2.name+' copia',{opacity:S2.opacity,blend:S2.blend,clip:S2.clip,lockAlpha:S2.lockAlpha,bounds:S2.bounds?{...S2.bounds}:null});L.ctx.drawImage(S2.canvas,0,0);doc.layers.splice(doc.active+1,0,L);doc.active++},LAYER_BYTES())},

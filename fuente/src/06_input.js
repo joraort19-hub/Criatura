@@ -5,7 +5,8 @@ const S={
   fill:Object.assign({sample:'ref',gap:3,expand:2,tol:12},lsGet('fill',{})),
   pen:lsGet('pen','auto'),curve:lsGet('curve',1),minPress:lsGet('minPress',0),cursor:lsGet('cursor',true),qs:lsGet('qs',true),
   predict:lsGet('predict',true),palm:lsGet('palm',true),fingerPick:lsGet('fingerPick',true),
-  magicTarget:'layer',palette:lsGet('palette',0)
+  cal:lsGet('cal',null),calOn:lsGet('calOn',false),vstab:lsGet('vstab',true),palmLearn:lsGet('palmLearn',true),adapt:lsGet('adapt',true),
+  magicTarget:'layer',palette:lsGet('palette',0),memTier:lsGet('memTier','normal'),fillBg:'auto'
 };
 
 /* ===== Entrada: Apple Pencil, dedos, ratón y teclado ===== */
@@ -49,7 +50,7 @@ function onDown(e){
   if(Pop.open){Pop.close();info.swallow=true;return}
   if(e.pointerType==='pen'){
     if(!P.penSeen){P.penSeen=true;lsSet('penSeen',true)}
-    P.penT=t;P.penDown=true;
+    P.penT=t;P.penDown=true;P.penXY={x:e.clientX,y:e.clientY};
     if(P.nav&&!P.navMouse){ // la mano movió el lienzo justo antes del lápiz: la vista vuelve a su sitio
       if(S.palm&&t-P.nav.t0<600&&P.nav.view0){Object.assign(V,P.nav.view0);V.viewDirty=true}
       P.nav=null;
@@ -63,7 +64,13 @@ function onDown(e){
   if(e.pointerType==='touch'){
     const big=Math.max(e.width||0,e.height||0);
     // mano apoyada: toques durante el trazo, justo después, o contactos muy anchos poco después de usar el lápiz
-    if(S.palm&&(P.penDown||t-P.penT<350||(big>=100&&t-P.penT<10000))){info.swallow=true;return}
+    if(S.palm&&(P.penDown||t-P.penT<350||(big>=100&&t-P.penT<10000))){
+      info.swallow=true;
+      if(S.palmLearn&&P.penXY&&(P.penDown||big>=100))Palm.learn(e.clientX-P.penXY.x,e.clientY-P.penXY.y);
+      return;
+    }
+    // zona aprendida: un toque donde suele caer tu mano, poco después de usar el lápiz, también se ignora
+    if(S.palm&&S.palmLearn&&t-P.penT<2500&&Palm.inZone(e.clientX,e.clientY,P.penXY)){info.swallow=true;return}
     const tl=touchList();
     if(tl.length===1)P.gest={t0:t,max:1,moved:false};else if(P.gest)P.gest.max=Math.max(P.gest.max,tl.length);
     if(tl.length>=2)tl.forEach(p=>clearTimeout(p.hold));
@@ -107,6 +114,7 @@ function onMove(e){
   if(e.pointerType==='pen'&&e.buttons===0&&P.act&&P.act.id===e.pointerId){onUp(e);return} // se perdió el final del trazo
   const t=nowMs(),dt=Math.max(1,t-info.t),sp=Math.hypot(e.clientX-info.x,e.clientY-info.y)/dt;
   info.speed=lerp(info.speed,sp,.3);info.x=e.clientX;info.y=e.clientY;info.t=t;
+  if(info.type==='pen')P.penXY={x:info.x,y:info.y};
   if(info.type==='touch'&&Math.hypot(info.x-info.x0,info.y-info.y0)>10){if(P.gest)P.gest.moved=true;clearTimeout(info.hold)}
   if(P.nav){if(navPointers().some(p=>p.id===info.id))navMove();return}
   const a=P.act;if(!a||a.id!==e.pointerId)return;

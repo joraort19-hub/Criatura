@@ -281,7 +281,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 </style>
 
   <div class="pop" id="pop-layers" hidden style="right:max(10px,var(--sr));top:calc(62px + var(--st));width:330px">
-    <h3>Capas<span class="sp"></span><button class="ib sm" id="l-add" type="button" aria-label="Nueva capa" title="Nueva capa"><i data-ic="plus"></i></button></h3>
+    <h3>Capas<small id="l-count" style="font:500 13px var(--ui);color:var(--mute);margin-left:4px"></small><span class="sp"></span><button class="ib sm" id="l-add" type="button" aria-label="Nueva capa" title="Nueva capa"><i data-ic="plus"></i></button></h3>
     <div class="body" id="l-list"></div>
   </div>
 
@@ -361,6 +361,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
       <div id="b-list"></div>
       <div class="lab">Ajustes del pincel</div>
       <div class="slider"><span>Estabilizador</span><input type="range" id="b-stream" min="0" max="100"><output id="b-stream-o"></output></div>
+      <div class="row"><span>Estabilizador según la velocidad</span><button class="tog" id="b-vstab" type="button" aria-label="Estabilizador según la velocidad"></button></div>
       <div class="row"><span>Puntas afiladas</span><button class="tog" id="b-taper" type="button" aria-label="Puntas afiladas"></button></div>
       <div class="row"><span>Forma rápida (mantén el lápiz al terminar)</span><button class="tog" id="b-qs" type="button" aria-label="Forma rápida"></button></div>
     </div>
@@ -413,7 +414,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
       <div class="row"><span>Dibujar solo con el Pencil</span></div>
       <div class="seg" id="m-pen" style="width:100%"><button type="button" data-v="auto" style="flex:1">Automático</button><button type="button" data-v="on" style="flex:1">Siempre</button><button type="button" data-v="off" style="flex:1">Nunca</button></div>
       <div class="row" style="margin-top:6px"><span>Curva de presión</span></div>
-      <div class="seg" id="m-curve" style="width:100%"><button type="button" data-v="0.65" style="flex:1">Suave</button><button type="button" data-v="1" style="flex:1">Normal</button><button type="button" data-v="1.6" style="flex:1">Firme</button></div>
+      <div class="seg" id="m-curve" style="width:100%"><button type="button" data-v="0.65" style="flex:1">Suave</button><button type="button" data-v="1" style="flex:1">Normal</button><button type="button" data-v="1.6" style="flex:1">Firme</button><button type="button" data-v="cal" style="flex:1">Personal</button></div>
       <button type="button" data-act="cal"><i data-ic="target"></i>Calibrar la presión con tu mano</button>
       <div class="slider" style="margin-top:6px"><span>Fuerza mínima</span><input type="range" id="m-minp" min="0" max="30"><output id="m-minp-o"></output></div>
       <div class="row"><span>Predicción del trazo (la tinta llega a la punta)</span><button class="tog" id="m-predict" type="button" aria-label="Predicción del trazo"></button></div>
@@ -828,9 +829,27 @@ function restoreMeta(m){doc.layers=m.layers.map(o=>{META.forEach(k=>o.l[k]=o[k])
 function snapRegion(src,r){const c=mkCanvas(r.w,r.h);c.getContext('2d').drawImage(src,r.x,r.y,r.w,r.h,0,0,r.w,r.h);return c}
 function putRegion(L,r,c){const x=L.ctx;x.save();x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.clearRect(r.x,r.y,r.w,r.h);x.drawImage(c,0,0,r.w,r.h,r.x,r.y,r.w,r.h);x.restore();L.ver++;growBounds(L,r)}
 function swapPatch(p){const cur=snapRegion(p.layer.canvas,p);putRegion(p.layer,p,p.c);queueFree(p.c);p.c=cur}
-function freeEntry(e){(e.patches||[]).forEach(p=>{queueFree(p.c);p.c=null})}
+function freeEntry(e){(e.patches||[]).forEach(p=>{queueFree(p.c);p.c=null;p.z=null})}
 const Hist={
-  stack:[],pos:0,bytes:0,MAXB:380e6,MAX:150,
+  stack:[],pos:0,bytes:0,MAXB:380e6,MAX:300,KEEP:12,ct:0,inflating:null,
+  /* Los pasos antiguos se comprimen sin pérdida mientras no dibujas: caben más pasos en la misma memoria */
+  kick(){clearTimeout(this.ct);this.ct=setTimeout(()=>this.compressIdle(),1500)},
+  async compressIdle(){
+    if(Stroke.live||P.act||Float.cur||Magic.on||this.inflating){this.kick();return}
+    for(let i=0;i<this.pos-this.KEEP;i++){
+      const e=this.stack[i],p=(e.patches||[]).find(q=>q.c&&!q.z);if(!p)continue;
+      try{
+        const c=p.c,z=await Enc.raw(c,{x:0,y:0,w:p.w,h:p.h});
+        if(p.c===c&&this.stack.includes(e)&&this.stack.indexOf(e)<this.pos-this.KEEP+1&&z&&z.kind==='rgba'){const d=p.w*p.h*4-packSize(z);if(d>0){queueFree(c);p.c=null;p.z=z;e.bytes-=d;this.bytes-=d}else p.z=false}
+        else if(p.c===c)p.z=false;
+      }catch(err){p.z=false}
+      clearTimeout(this.ct);this.ct=setTimeout(()=>this.compressIdle(),60);return;
+    }
+  },
+  ready(e){return(e.patches||[]).every(p=>p.c)},
+  async inflate(e){for(const p of e.patches||[]){if(p.c||!p.z)continue;const c=mkCanvas(p.w,p.h),z=p.z;await drawStored(z,c.getContext('2d'),0,0);if(!p.c&&p.z===z){p.c=c;p.z=null;const d=p.w*p.h*4-packSize(z);e.bytes+=d;this.bytes+=d}}},
+  waitFor(e,again){if(this.inflating)return;toast('Recuperando el paso…',900);this.inflating=this.inflate(e).then(()=>{this.inflating=null;again()},()=>{this.inflating=null})},
+  prefetch(){for(let k=1;k<=2;k++){const e=this.stack[this.pos-k];if(e&&!this.ready(e))this.inflate(e)}},
   reset(){this.stack.forEach(freeEntry);this.stack=[];this.pos=0;this.bytes=0;updateUndoUI()},
   push(e){
     while(this.stack.length>this.pos){const x=this.stack.pop();this.bytes-=x.bytes;freeEntry(x)}
@@ -838,19 +857,21 @@ const Hist={
     this.stack.push(e);this.pos++;this.bytes+=e.bytes;
     if(e.metaBefore)Journal.needFull=true;(e.patches||[]).forEach(p=>Journal.note(p.layer,p));
     while((this.bytes>this.MAXB||this.stack.length>this.MAX)&&this.stack.length>1){const x=this.stack.shift();this.pos--;this.bytes-=x.bytes;freeEntry(x)}
-    updateUndoUI();docChanged();
+    this.kick();updateUndoUI();docChanged();
   },
   undo(){
     if(Magic.on){Magic.cancel();closeMagic();return}
     if(Float.cur){Float.cancel();toast('Transformación cancelada');return}
     if(Stroke.live||P.act)return;
     if(!this.pos){toast('No hay nada que deshacer');return}
-    const e=this.stack[--this.pos];this.apply(e,false);toast('Deshacer'+(e.label?': '+e.label:''),1200);
+    if(!this.ready(this.stack[this.pos-1])){this.waitFor(this.stack[this.pos-1],()=>this.undo());return}
+    const e=this.stack[--this.pos];this.apply(e,false);if(!this.quiet)toast('Deshacer'+(e.label?': '+e.label:''),1200);this.prefetch();
   },
   redo(){
     if(Float.cur||Stroke.live||Magic.on||P.act)return;
     if(this.pos>=this.stack.length){toast('No hay nada que rehacer');return}
-    const e=this.stack[this.pos++];this.apply(e,true);toast('Rehacer'+(e.label?': '+e.label:''),1200);
+    if(!this.ready(this.stack[this.pos])){this.waitFor(this.stack[this.pos],()=>this.redo());return}
+    const e=this.stack[this.pos++];this.apply(e,true);if(!this.quiet)toast('Rehacer'+(e.label?': '+e.label:''),1200);
   },
   apply(e,redo){
     const ps=e.patches||[];
@@ -878,6 +899,11 @@ function metaOp(label,fn,extra=0){
 
 /* ===== Operaciones de capa ===== */
 const LAYER_BYTES=()=>doc.w*doc.h*4;
+/* Capas permitidas según la memoria que ocupa cada una (un lienzo de 2048 px admite 14; uno más pequeño, más) */
+function maxLayers(w=doc.w,h=doc.h){return clamp(Math.floor((S.memTier==='alta'?420e6:235e6)/(w*h*4)),5,40)}
+const layersMsg=()=>'Máximo '+maxLayers()+' capas en este tamaño de lienzo, para cuidar la memoria del iPad';
+/* ¿El equipo puede reservar n lienzos de ese tamaño? (se comprueba escribiendo y leyendo un píxel en cada uno) */
+function canAlloc(w,h,n){const L=[];let ok=true;try{for(let i=0;i<n;i++){const c=mkCanvas(w,h),x=c.getContext('2d');L.push(c);x.fillStyle='#fff';x.fillRect(w-2,h-2,2,2);if(x.getImageData(w-1,h-1,1,1).data[3]!==255){ok=false;break}}}catch(e){ok=false}L.forEach(freeCanvas);return ok}
 const Layers={
   add(){metaOp('nueva capa',()=>{let n=1;while(doc.layers.some(l=>l.name==='Capa '+n))n++;const L=newLayer('Capa '+n);doc.layers.splice(doc.active+1,0,L);doc.active++},LAYER_BYTES())},
   dup(){const S2=activeLayer();metaOp('duplicar capa',()=>{const L=newLayer(S2.name+' copia',{opacity:S2.opacity,blend:S2.blend,clip:S2.clip,lockAlpha:S2.lockAlpha,bounds:S2.bounds?{...S2.bounds}:null});L.ctx.drawImage(S2.canvas,0,0);doc.layers.splice(doc.active+1,0,L);doc.active++},LAYER_BYTES())},
@@ -916,7 +942,7 @@ function viewInit(){
   V.gX=V.el.guides.getContext('2d');V.uX=V.el.ui.getContext('2d');
 }
 function viewResize(){
-  V.dpr=Math.min(window.devicePixelRatio||1,2);
+  V.dpr=Perf.lite?1:Math.min(window.devicePixelRatio||1,2);
   const w=V.el.stage.clientWidth||window.innerWidth,h=V.el.stage.clientHeight||window.innerHeight;
   const first=!V.w;V.w=w;V.h=h;
   for(const c of [V.el.guides,V.el.ui]){c.width=Math.round(w*V.dpr);c.height=Math.round(h*V.dpr)}
@@ -953,6 +979,7 @@ function frame(t){
   requestAnimationFrame(frame);
   if(!doc||$('#studio').hidden){flushFree();return}
   V.fc++;if(t-V.ft>=1000){V.fps=Math.round(V.fc*1000/(t-V.ft));V.fc=0;V.ft=t}
+  Perf.frame(t);
   if(Stroke.live)strokeCatchUp(t);
   if(V.pending){const t0=performance.now();composeRect(V.pending);V.pending=null;V.composeMs=performance.now()-t0}
   if(V.viewDirty){V.viewDirty=false;applyView();V.guideDirty=V.uiDirty=true;placeCursor()}
@@ -975,7 +1002,7 @@ function drawGuides(){
 function drawUi(){
   const c=V.uX,cv=V.el.ui;
   const lasso=Lasso.pts&&Lasso.pts.length>1,tail=Stroke.live&&Stroke.live.tail;
-  if(!lasso&&!Float.cur&&!tail){if(V.uiDrawn){c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);V.uiDrawn=false}return}
+  if(!lasso&&!Float.cur&&!tail&&!GapMark.pts){if(V.uiDrawn){c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);V.uiDrawn=false}return}
   c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);V.uiDrawn=true;
   setDocTransform(c);const px=1/V.s;
   if(lasso){
@@ -986,6 +1013,7 @@ function drawUi(){
     c.restore();
   }
   if(Float.cur)drawHandles(c);
+  if(GapMark.pts){c.save();c.lineWidth=3*px;for(const p of GapMark.pts){c.strokeStyle='#fff';c.beginPath();c.arc(p.x,p.y,26*px,0,Math.PI*2);c.stroke();c.strokeStyle='#ff5a6e';c.setLineDash([7*px,5*px]);c.beginPath();c.arc(p.x,p.y,26*px,0,Math.PI*2);c.stroke();c.setLineDash([])}c.restore()}
   if(tail)drawTail(c,Stroke.live);
 }
 /* Cursor del pincel (contorno al acercar el lápiz o con el ratón) */
@@ -1023,6 +1051,9 @@ function drawGuideShapes(c,tpl,w,h,labels){
 }
 
 /* ===== Pinceles y motor de trazo ===== */
+/* Simetría: lista de transformaciones (matrices afines) que repiten lo que dibujas */
+function symMats(){return S.sym?[{a:-1,b:0,c:0,d:1,e:doc.w,f:0}]:[]}
+function matRect(M,r){const P=[[r.x,r.y],[r.x+r.w,r.y],[r.x,r.y+r.h],[r.x+r.w,r.y+r.h]].map(([x,y])=>[M.a*x+M.c*y+M.e,M.b*x+M.d*y+M.f]);const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]),x0=Math.min(...xs),y0=Math.min(...ys);return{x:x0,y:y0,w:Math.max(...xs)-x0,h:Math.max(...ys)-y0}}
 const BRUSHES=[
   {id:'tinta',name:'Tinta caricatura',desc:'Línea con puntas afiladas',tip:'round',size:10,opacity:1,spacing:.05,pSize:.92,pOpa:0,min:.06,stream:.22,taper:true},
   {id:'pluma',name:'Pluma fina',desc:'Detalles, pelaje y brillos',tip:'round',size:4,opacity:1,spacing:.06,pSize:.8,pOpa:0,min:.14,stream:.2,taper:true},
@@ -1077,7 +1108,7 @@ function grainPattern(c,kind){
 /* ===== Del lápiz a la pincelada ===== */
 const Stroke={live:null};
 function pressureOf(e,speed){
-  if(e.pointerType==='pen'){let p=+e.pressure||0;const m=S.minPress||0;if(m)p=clamp((p-m)/(1-m),0,1);return clamp(Math.pow(p,S.curve),0,1)}
+  if(e.pointerType==='pen'){let p=+e.pressure||0;if(S.calOn&&S.cal){const c=S.cal;return clamp(Math.pow(clamp((p-c.lo)/(c.hi-c.lo),0,1),c.g),0,1)}const m=S.minPress||0;if(m)p=clamp((p-m)/(1-m),0,1);return clamp(Math.pow(p,S.curve),0,1)}
   return clamp(1.04-speed*.32,.42,1); // ratón y dedo: la velocidad afina la línea
 }
 /* Inclinación: 0 con el lápiz vertical, 1 casi acostado */
@@ -1099,9 +1130,13 @@ function strokeBegin(pt,erase){
 /* Estabilizador de cuerda: la tinta sigue a la punta a una distancia corta fija en pantalla */
 function strokeMove(pt){
   const s=Stroke.live;if(!s||s.locked)return;
-  s.raw=pt;s.rawT=performance.now();if(pt.p>s.maxP)s.maxP=pt.p;
+  /* Estabilizador según la velocidad: más firme al trazar despacio, casi libre al trazar rápido */
+  const now=pt.t||performance.now(),vel=Math.hypot(pt.x-s.raw.x,pt.y-s.raw.y)*V.s/Math.max(1,now-s.rawT);
+  s.vel=s.vel==null?vel:lerp(s.vel,vel,.35);
+  const kv=S.vstab?(s.vel<.15?1.5:s.vel>1.2?.35:lerp(1.5,.35,(s.vel-.15)/1.05)):1;
+  s.raw=pt;s.rawT=now;if(pt.p>s.maxP)s.maxP=pt.p;
   s.sm.p=s.stream?lerp(s.sm.p,pt.p,.6):pt.p;s.sm.tl=lerp(s.sm.tl,pt.tl||0,.4);
-  const R=s.stream*22/V.s,dx=pt.x-s.sm.x,dy=pt.y-s.sm.y,d=Math.hypot(dx,dy);
+  const R=s.stream*22*kv/V.s,dx=pt.x-s.sm.x,dy=pt.y-s.sm.y,d=Math.hypot(dx,dy);
   if(d>R){const k=(d-R)/d;s.sm.x+=dx*k;s.sm.y+=dy*k;addPoint(s,{x:s.sm.x,y:s.sm.y,p:s.sm.p,tl:s.sm.tl})}
 }
 /* Si el lápiz se detiene, la tinta alcanza la punta en pocos cuadros */
@@ -1131,7 +1166,7 @@ function drawSeg(s,i){
     let pos=0;
     while(seg>0){
       const f0=pos/seg,pr=lerp(ap,bp,f0),ln=lerp(al,bl,f0);
-      const sp=Math.max(.5,dabSize(s,pr,ln)*2*s.B.spacing);
+      const sp=Math.max(.5,dabSize(s,pr,ln)*2*s.B.spacing*(Perf.lite&&s.B.tip==='round'&&!s.B.pOpa?1.6:1));
       const need=sp-s.residual;
       if(pos+need>seg){s.residual+=seg-pos;break}
       pos+=need;s.residual=0;
@@ -1217,11 +1252,13 @@ function strokeEnd(){
 function strokeAbort(){const s=Stroke.live;if(!s)return;const b=rClip(rGrow(s.bbox,2),doc.w,doc.h);W.st.clear(b);Stroke.live=null;V.uiDirty=true;if(b)markDirty(b)}
 
 /* Punta predicha: un tramo provisional hasta donde está (o estará) la punta, solo en tintas opacas */
-function tailEligible(s){const B=s.B,L=s.layer;return S.predict&&!s.erase&&!s.locked&&B.tip==='round'&&!B.pOpa&&s.opacity>=.9&&L.blend==='source-over'&&!L.clip&&!L.lockAlpha&&L.visible}
+/* Tintas opacas y también puntas suaves con grano (lápiz, crayón); el aerógrafo acumula y no se puede anticipar */
+function tailEligible(s){const B=s.B,L=s.layer;return S.predict&&!Perf.lite&&!s.erase&&!s.locked&&!s.behind&&!B.flow&&(B.tip==='round'?(!B.pOpa&&s.opacity>=.9):B.hard>0)&&L.blend==='source-over'&&!L.clip&&!L.lockAlpha&&L.visible}
 function drawTail(c,s){
   const t=s.tail,a=s.pts[s.pts.length-1];if(!t||!a||!tailEligible(s))return;
   const d=Math.hypot(t.x-a.x,t.y-a.y);if(d<.5||d*V.s>140)return;
-  c.save();c.globalAlpha=s.opacity*s.layer.opacity;c.strokeStyle=s.color;c.lineCap='round';c.lineWidth=dabSize(s,s.sm.p,a.len+d)*2;
+  const B=s.B,soft=B.tip!=='round';
+  c.save();c.globalAlpha=s.opacity*s.layer.opacity*(soft?(B.pOpa?lerp(1,s.sm.p,B.pOpa):1)*(B.grain?.6:.85):1);c.strokeStyle=s.color;c.lineCap='round';c.lineWidth=dabSize(s,s.sm.p,a.len+d)*(soft?1.5:2);
   c.beginPath();c.moveTo(a.x,a.y);c.lineTo(t.x,t.y);if(s.sym){c.moveTo(doc.w-a.x,a.y);c.lineTo(doc.w-t.x,t.y)}c.stroke();c.restore();
 }
 
@@ -1391,32 +1428,106 @@ function dilatedFor(bar,gap){
   if(bar===FC.bar){const k=FC.key+':'+gap;if(FC.dilKey!==k){FC.dil=dilate(bar,doc.w,doc.h,gap);FC.dilKey=k}return FC.dil}
   return dilate(bar,doc.w,doc.h,gap);
 }
-function doFill(px,py){
-  const L=activeLayer();if(!L.visible){toast('La capa está oculta');return}
-  const w=doc.w,h=doc.h;px=Math.floor(px);py=Math.floor(py);if(px<0||py<0||px>=w||py>=h)return;
+/* Pinta en la capa la máscara de relleno (mb: un byte por píxel de la caja) y lo registra para deshacer */
+function fillPaint(L,box,mb,color,label){
+  const[r,g,b]=hexToRgb(color),img=new ImageData(box.w,box.h),D=new Uint32Array(img.data.buffer),col=(255<<24)|(b<<16)|(g<<8)|r;
+  for(let i=0;i<mb.length;i++)if(mb[i])D[i]=col;
+  const tmp=mkCanvas(box.w,box.h);tmp.getContext('2d').putImageData(img,0,0);
+  const mats=symMats();let r2=box;for(const M of mats)r2=rUnion(r2,matRect(M,box));
+  commitPixels(L,r2,()=>{const c=L.ctx;c.save();c.globalCompositeOperation=L.lockAlpha?'source-atop':'source-over';c.drawImage(tmp,box.x,box.y);for(const M of mats){c.setTransform(M.a,M.b,M.c,M.d,M.e,M.f);c.drawImage(tmp,box.x,box.y)}c.restore()},label||'relleno');
+  queueFree(tmp);
+  if(Pop.open==='layers')renderLayersSoon();
+}
+function doFill(px,py,quiet){
+  const L=activeLayer();if(!L.visible){if(!quiet)toast('La capa está oculta');return false}
+  if(L.locked){if(!quiet)toast('La capa «'+L.name+'» está bloqueada');return false}
+  const w=doc.w,h=doc.h;px=Math.floor(px);py=Math.floor(py);if(px<0||py<0||px>=w||py>=h)return false;
   let mode=S.fill.sample,ref=null;
-  if(mode==='ref'){ref=refLayer();if(!ref){mode='all';toast('No hay capa de referencia: se usa todo el dibujo')}}
+  if(mode==='ref'){ref=refLayer();if(!ref){mode='all';if(!quiet)toast('No hay capa de referencia: se usa todo el dibujo')}}
+  if(FillBg.use()){FillBg.start(L,mode,ref,px,py,quiet);return true}
   const N=w*h,seed=py*w+px,bar=fillBarrier(mode,L,ref,seed);
-  if(bar[seed]){toast(mode==='ref'?'Toca dentro de una zona, no sobre la línea':'Ese punto ya es del color de borde');return}
+  if(bar[seed]){if(!quiet)toast(mode==='ref'?'Toca dentro de una zona, no sobre la línea':'Ese punto ya es del color de borde');return false}
   const gap=S.fill.gap|0;
   let use=dilatedFor(bar,gap);
   if(use[seed])use=bar; // tocaste muy cerca de la línea: rellena sin cerrar huecos
-  const f=flood(use,w,h,px,py);if(!f.box)return;
+  const f=flood(use,w,h,px,py);if(!f.box)return false;
   const m=f.m,grow=(use===bar?0:gap)+(S.fill.expand|0);
+  const leaked=mode==='ref'&&f.count>N*.9;
+  let holes=null;if(leaked&&!quiet)holes=findGaps(bar,m,w,h,px,py,gap);
   if(grow>0){
     const box=rClip(rGrow(f.box,grow+1),w,h),g=dilate(m,w,h,grow),lim=use===bar?dilate(bar,w,h,1):use;
     for(let y=box.y;y<box.y+box.h;y++){const o=y*w;for(let x=box.x;x<box.x+box.w;x++){const i=o+x;if(g[i]&&!m[i]&&(lim[i]||bar[i]))m[i]=1}}
   }
-  let box=rClip(rGrow(f.box,grow+1),w,h);
-  const[r,g,b]=hexToRgb(S.color),img=new ImageData(box.w,box.h),D=new Uint32Array(img.data.buffer),col=(255<<24)|(b<<16)|(g<<8)|r;
-  for(let y=0;y<box.h;y++){const so=(y+box.y)*w+box.x,dO=y*box.w;for(let x=0;x<box.w;x++)if(m[so+x])D[dO+x]=col}
-  const tmp=mkCanvas(box.w,box.h);tmp.getContext('2d').putImageData(img,0,0);
-  let r2=box;if(S.sym)r2=rUnion(box,{x:doc.w-box.x-box.w,y:box.y,w:box.w,h:box.h});
-  commitPixels(L,r2,()=>{const c=L.ctx;c.save();c.globalCompositeOperation=L.lockAlpha?'source-atop':'source-over';c.drawImage(tmp,box.x,box.y);if(S.sym){c.translate(doc.w,0);c.scale(-1,1);c.drawImage(tmp,box.x,box.y)}c.restore()},'relleno');
-  queueFree(tmp);
-  if(mode==='ref'&&f.count>N*.9)toast('El relleno cubrió casi todo: cierra la línea o sube «Huecos»',3200);
-  if(Pop.open==='layers')renderLayersSoon();
+  const box=rClip(rGrow(f.box,grow+1),w,h),mb=new Uint8Array(box.w*box.h);
+  for(let y=0;y<box.h;y++){const so=(y+box.y)*w+box.x,dO=y*box.w;for(let x=0;x<box.w;x++)mb[dO+x]=m[so+x]}
+  fillPaint(L,box,mb,S.color);
+  if(leaked&&!quiet){
+    if(holes&&holes.length){GapMark.show(holes);toast('El color se salió por donde está marcado: cierra la línea ahí o sube «Huecos»',3600)}
+    else toast('El relleno cubrió casi todo: cierra la línea o sube «Huecos»',3200);
+  }
+  return true;
 }
+/* ¿Por dónde se salió el color? Se busca el cierre mínimo que contiene la zona y se localiza la abertura */
+function findGaps(bar,m,w,h,px,py,gap){
+  try{
+    const N=w*h,seed=py*w+px;let closed=null,rr=0;
+    for(let r=Math.max(4,gap+3);r<=36;r+=r<16?3:5){const d=dilate(bar,w,h,r);if(d[seed])break;const f=flood(d,w,h,px,py);if(f.count<N*.6){closed=f;rr=r;break}}
+    if(!closed)return null;
+    const inner=dilate(closed.m,w,h,rr+1),cells=new Map();
+    for(let y=1;y<h-1;y++){const o=y*w;for(let x=1;x<w-1;x++){const i=o+x;if(!m[i]||inner[i])continue;if(inner[i-1]||inner[i+1]||inner[i-w]||inner[i+w]){const k=(y>>6)*4096+(x>>6);let c=cells.get(k);if(!c)cells.set(k,c={n:0,x:0,y:0});c.n++;c.x+=x;c.y+=y}}}
+    const pts=[...cells.values()].sort((a,b)=>b.n-a.n).map(c=>({x:c.x/c.n,y:c.y/c.n})),out=[];
+    for(const p of pts){if(out.length>=3)break;if(out.every(q=>Math.hypot(q.x-p.x,q.y-p.y)>90))out.push(p)}
+    return out;
+  }catch(e){console.warn(e);return null}
+}
+/* Marcas que señalan la abertura de la línea (se dibujan sobre el lienzo unos segundos) */
+const GapMark={pts:null,t:0,show(pts){this.pts=pts;V.uiDirty=true;clearTimeout(this.t);this.t=setTimeout(()=>{this.pts=null;V.uiDirty=true},4500)}};
+
+/* Relleno en segundo plano: en lienzos grandes el cálculo se hace en otro hilo y la app no se detiene */
+const FillBg={
+  w:null,seq:0,cb:new Map(),key:null,busy:false,done:Promise.resolve(),fail:false,
+  use(){if(this.fail||!window.Worker||typeof OffscreenCanvas==='undefined'||!window.createImageBitmap)return false;return S.fillBg==='always'||(S.fillBg==='auto'&&doc.w*doc.h>2048*2048*1.05)},
+  init(){
+    if(this.w)return;
+    const src=dilate.toString()+'\n'+flood.toString()+'\n'+`let key=null,data=null,W=0,H=0,dk=null,dil=null,barK=null,bar=null;
+onmessage=e=>{const d=e.data;try{
+  if(d.bm){const o=new OffscreenCanvas(d.bm.width,d.bm.height),x=o.getContext('2d');x.drawImage(d.bm,0,0);if(d.bm.close)d.bm.close();W=o.width;H=o.height;data=x.getImageData(0,0,W,H).data;key=d.key;barK=null;dk=null}
+  if(key!==d.key){postMessage({id:d.id,err:'clave'});return}
+  const N=W*H,seed=d.py*W+d.px;let b;
+  if(d.mode==='ref'){if(barK!==key){const u=new Uint32Array(data.buffer);bar=new Uint8Array(N);for(let i=0;i<N;i++)bar[i]=(u[i]>>>24)>100?1:0;barK=key;dk=null}b=bar}
+  else{const j0=seed*4,r0=data[j0],g0=data[j0+1],b0=data[j0+2],a0=data[j0+3],tol=d.tol*2.55;b=new Uint8Array(N);for(let i=0,j=0;i<N;i++,j+=4){const dd=Math.max(Math.abs(data[j]-r0),Math.abs(data[j+1]-g0),Math.abs(data[j+2]-b0),Math.abs(data[j+3]-a0));b[i]=dd>tol?1:0}}
+  if(b[seed]){postMessage({id:d.id,err:'borde'});return}
+  let use=b;if(d.gap){if(d.mode==='ref'){const k=key+':'+d.gap;if(dk!==k){dil=dilate(b,W,H,d.gap);dk=k}use=dil}else use=dilate(b,W,H,d.gap)}
+  if(use[seed])use=b;
+  const f=flood(use,W,H,d.px,d.py);if(!f.box){postMessage({id:d.id,err:'nada'});return}
+  const m=f.m,grow=(use===b?0:d.gap)+d.expand;
+  const x0=Math.max(0,f.box.x-grow-1),y0=Math.max(0,f.box.y-grow-1),x1=Math.min(W,f.box.x+f.box.w+grow+1),y1=Math.min(H,f.box.y+f.box.h+grow+1);
+  if(grow>0){const g=dilate(m,W,H,grow),lim=use===b?dilate(b,W,H,1):use;for(let y=y0;y<y1;y++){const o=y*W;for(let x=x0;x<x1;x++){const i=o+x;if(g[i]&&!m[i]&&(lim[i]||b[i]))m[i]=1}}}
+  const bw=x1-x0,bh=y1-y0,out=new Uint8Array(bw*bh);for(let y=0;y<bh;y++){const so=(y+y0)*W+x0,dO=y*bw;for(let x=0;x<bw;x++)out[dO+x]=m[so+x]}
+  postMessage({id:d.id,box:{x:x0,y:y0,w:bw,h:bh},mask:out,count:f.count,N},[out.buffer]);
+}catch(err){postMessage({id:d.id,err:String(err)})}}`;
+    this.w=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));
+    this.w.onmessage=e=>{const f=this.cb.get(e.data.id);if(f){this.cb.delete(e.data.id);f(e.data)}};
+    this.w.onerror=()=>{this.fail=true;this.cb.forEach(f=>f({err:'worker'}));this.cb.clear()};
+  },
+  start(L,mode,ref,px,py,quiet){if(this.busy)return;this.done=this.run(L,mode,ref,px,py,quiet)},
+  async run(L,mode,ref,px,py,quiet){
+    this.busy=true;const d=doc,color=S.color;
+    try{
+      this.init();showHud('Rellenando…');
+      const src=mode==='ref'?ref.canvas:mode==='layer'?L.canvas:W.comp,key=d.id+'|'+(mode==='ref'?'R'+ref.id+':'+ref.ver:mode==='layer'?'L'+L.id+':'+L.ver:'C'+W.cver);
+      const msg={id:++this.seq,key,mode,px,py,gap:S.fill.gap|0,expand:S.fill.expand|0,tol:S.fill.tol},tr=[];
+      if(this.key!==key){if(V.pending&&mode==='all'){composeRect(V.pending);V.pending=null}msg.bm=await createImageBitmap(src);tr.push(msg.bm);this.key=key}
+      const r=await new Promise(res=>{this.cb.set(msg.id,res);this.w.postMessage(msg,tr)});
+      if(r.err){if(r.err==='worker'||r.err==='clave'){this.key=null}if(!quiet&&r.err==='borde')toast(mode==='ref'?'Toca dentro de una zona, no sobre la línea':'Ese punto ya es del color de borde');return false}
+      if(doc!==d||!d.layers.includes(L)||Float.cur||Magic.on)return false;
+      const keep=S.color;S.color=color;fillPaint(L,r.box,r.mask,color);S.color=keep;
+      if(!quiet&&mode==='ref'&&r.count>r.N*.9)toast('El relleno cubrió casi todo: cierra la línea o sube «Huecos»',3200);
+      return true;
+    }catch(e){console.warn(e);this.fail=true;return false}
+    finally{this.busy=false}
+  }
+};
 
 /* ===== Lazo: rellenar, borrar o seleccionar para mover ===== */
 const Lasso={pts:null,select:false};
@@ -1635,7 +1746,8 @@ const S={
   fill:Object.assign({sample:'ref',gap:3,expand:2,tol:12},lsGet('fill',{})),
   pen:lsGet('pen','auto'),curve:lsGet('curve',1),minPress:lsGet('minPress',0),cursor:lsGet('cursor',true),qs:lsGet('qs',true),
   predict:lsGet('predict',true),palm:lsGet('palm',true),fingerPick:lsGet('fingerPick',true),
-  magicTarget:'layer',palette:lsGet('palette',0)
+  cal:lsGet('cal',null),calOn:lsGet('calOn',false),vstab:lsGet('vstab',true),palmLearn:lsGet('palmLearn',true),adapt:lsGet('adapt',true),
+  magicTarget:'layer',palette:lsGet('palette',0),memTier:lsGet('memTier','normal'),fillBg:'auto'
 };
 
 /* ===== Entrada: Apple Pencil, dedos, ratón y teclado ===== */
@@ -1679,7 +1791,7 @@ function onDown(e){
   if(Pop.open){Pop.close();info.swallow=true;return}
   if(e.pointerType==='pen'){
     if(!P.penSeen){P.penSeen=true;lsSet('penSeen',true)}
-    P.penT=t;P.penDown=true;
+    P.penT=t;P.penDown=true;P.penXY={x:e.clientX,y:e.clientY};
     if(P.nav&&!P.navMouse){ // la mano movió el lienzo justo antes del lápiz: la vista vuelve a su sitio
       if(S.palm&&t-P.nav.t0<600&&P.nav.view0){Object.assign(V,P.nav.view0);V.viewDirty=true}
       P.nav=null;
@@ -1693,7 +1805,13 @@ function onDown(e){
   if(e.pointerType==='touch'){
     const big=Math.max(e.width||0,e.height||0);
     // mano apoyada: toques durante el trazo, justo después, o contactos muy anchos poco después de usar el lápiz
-    if(S.palm&&(P.penDown||t-P.penT<350||(big>=100&&t-P.penT<10000))){info.swallow=true;return}
+    if(S.palm&&(P.penDown||t-P.penT<350||(big>=100&&t-P.penT<10000))){
+      info.swallow=true;
+      if(S.palmLearn&&P.penXY&&(P.penDown||big>=100))Palm.learn(e.clientX-P.penXY.x,e.clientY-P.penXY.y);
+      return;
+    }
+    // zona aprendida: un toque donde suele caer tu mano, poco después de usar el lápiz, también se ignora
+    if(S.palm&&S.palmLearn&&t-P.penT<2500&&Palm.inZone(e.clientX,e.clientY,P.penXY)){info.swallow=true;return}
     const tl=touchList();
     if(tl.length===1)P.gest={t0:t,max:1,moved:false};else if(P.gest)P.gest.max=Math.max(P.gest.max,tl.length);
     if(tl.length>=2)tl.forEach(p=>clearTimeout(p.hold));
@@ -1737,6 +1855,7 @@ function onMove(e){
   if(e.pointerType==='pen'&&e.buttons===0&&P.act&&P.act.id===e.pointerId){onUp(e);return} // se perdió el final del trazo
   const t=nowMs(),dt=Math.max(1,t-info.t),sp=Math.hypot(e.clientX-info.x,e.clientY-info.y)/dt;
   info.speed=lerp(info.speed,sp,.3);info.x=e.clientX;info.y=e.clientY;info.t=t;
+  if(info.type==='pen')P.penXY={x:info.x,y:info.y};
   if(info.type==='touch'&&Math.hypot(info.x-info.x0,info.y-info.y0)>10){if(P.gest)P.gest.moved=true;clearTimeout(info.hold)}
   if(P.nav){if(navPointers().some(p=>p.id===info.id))navMove();return}
   const a=P.act;if(!a||a.id!==e.pointerId)return;
@@ -1983,7 +2102,7 @@ function renderLayers(){
   h+=`<div class="paper-row"><div class="pw" style="background:${doc.paperVisible?doc.paper:'repeating-conic-gradient(#dcd8e0 0 25%,#f2f0f4 0 50%) 0 0/12px 12px'}"></div><span>Papel</span><button class="ib" type="button" id="l-paper-vis" aria-label="${doc.paperVisible?'Ocultar':'Mostrar'} papel">${ic(doc.paperVisible?'eye':'eyeoff')}</button></div>
   <div class="chips" style="padding:0 6px 4px">${PAPERS.map(([c,n])=>`<button type="button" data-paper="${c}" class="${doc.paper===c&&doc.paperVisible?'on':''}">${n}</button>`).join('')}</div>`;
   const list=$('#l-list');list.innerHTML=h;drawThumbs();
-  $('#l-add').disabled=doc.layers.length>=14;
+  $('#l-add').disabled=doc.layers.length>=maxLayers();$('#l-count').textContent=doc.layers.length+' de '+maxLayers();
 }
 function layerOptsHTML(L,i){
   const tg=(id,on,lbl,dis)=>`<div class="row"${dis?' style="opacity:.4;pointer-events:none"':''}><span>${lbl}</span><button class="tog${on?' on':''}" type="button" id="${id}" aria-label="${lbl}"></button></div>`;
@@ -2018,7 +2137,7 @@ function bindLayers(){
     if(b.id==='lo-lock'){Layers.set('lockAlpha',!activeLayer().lockAlpha,'bloquear transparencia');return}
     if(b.id==='lo-ref'){Layers.set('ref',!activeLayer().ref,'referencia');return}
     const a=b.dataset.la;if(!a)return;
-    if(a==='dup'){if(doc.layers.length>=14){toast('Máximo 14 capas para cuidar la memoria del iPad');return}Layers.dup()}
+    if(a==='dup'){if(doc.layers.length>=maxLayers()){toast(layersMsg());return}Layers.dup()}
     else if(a==='merge')Layers.mergeDown();
     else if(a==='clear')Layers.clear();
     else if(a==='up')Layers.move(1);
@@ -2032,7 +2151,7 @@ function bindLayers(){
     if(e.target.id==='lo-opa'&&opaSnap){Hist.push({label:'opacidad',metaBefore:opaSnap,metaAfter:snapMeta()});opaSnap=null;renderLayers()}
     if(e.target.id==='lo-name'){const v=e.target.value.trim();if(v&&v!==activeLayer().name)Layers.set('name',v,'nombre de capa');renderOpts()}
   });
-  $('#l-add').onclick=()=>{if(doc.layers.length>=14){toast('Máximo 14 capas para cuidar la memoria del iPad');return}Layers.add();renderOpts()};
+  $('#l-add').onclick=()=>{if(doc.layers.length>=maxLayers()){toast(layersMsg());return}Layers.add();renderOpts()};
 }
 
 /* ===== Pinceles ===== */
@@ -2045,13 +2164,16 @@ function renderBrushes(){
   const st=curBrushState();
   $('#b-stream').value=Math.round(st.stream*100);$('#b-stream-o').textContent=Math.round(st.stream*100);
   $('#b-taper').classList.toggle('on',!!st.taper);$('#b-taper').parentElement.hidden=er;
-  $('#b-qs').classList.toggle('on',S.qs);
+  $('#b-qs').classList.toggle('on',S.qs);$('#b-vstab').classList.toggle('on',S.vstab);
+  renderBrushExtra();
 }
 function bindBrushes(){
   $('#b-list').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b)return;if(S.tool==='eraser'){S.eraserBrush=b.dataset.id;lsSet('ebrush',S.eraserBrush)}else{S.brush=b.dataset.id;lsSet('brush',S.brush)}renderBrushes();renderOpts();syncSliders()});
   $('#b-stream').oninput=e=>{curBrushState().stream=e.target.value/100;$('#b-stream-o').textContent=e.target.value;saveBS()};
   $('#b-taper').onclick=()=>{const st=curBrushState();st.taper=!st.taper;saveBS();renderBrushes();renderOpts()};
   $('#b-qs').onclick=()=>{S.qs=!S.qs;lsSet('qs',S.qs);renderBrushes()};
+  $('#b-vstab').onclick=()=>{S.vstab=!S.vstab;lsSet('vstab',S.vstab);renderBrushes()};
+  bindBrushExtra();
 }
 
 /* ===== Piezas y guías ===== */
@@ -2082,14 +2204,17 @@ function bindPartsGuides(){
 /* ===== Menú del proyecto ===== */
 function renderMenu(){
   $$('#m-pen button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.pen));
-  $$('#m-curve button').forEach(b=>b.classList.toggle('on',+b.dataset.v===+S.curve));
+  $$('#m-curve button').forEach(b=>b.classList.toggle('on',b.dataset.v==='cal'?(S.calOn&&!!S.cal):(!(S.calOn&&S.cal)&&+b.dataset.v===+S.curve)));
+  $('#m-plearn').classList.toggle('on',S.palmLearn);$('#m-plearn-l').textContent=Palm.label();$('#m-adapt').classList.toggle('on',S.adapt);
   $('#m-cursor').classList.toggle('on',S.cursor);$('#m-predict').classList.toggle('on',S.predict);$('#m-palm').classList.toggle('on',S.palm);$('#m-fpick').classList.toggle('on',S.fingerPick);$('#m-diag').classList.toggle('on',Diag.on);
   $('#m-minp').value=Math.round(S.minPress*100);$('#m-minp-o').textContent=Math.round(S.minPress*100)+' %';
 }
 const safeName=n=>(String(n).replace(/[^\p{L}\p{N} ._-]/gu,'').trim()||'personaje');
 function bindMenu(){
   segBind($('#m-pen'),v=>{S.pen=v;lsSet('pen',v)});
-  segBind($('#m-curve'),v=>{S.curve=+v;lsSet('curve',+v)});
+  segBind($('#m-curve'),v=>{if(v==='cal'){if(S.cal){S.calOn=true;lsSet('calOn',true)}else{Pop.close();openCalibration()}}else{S.curve=+v;lsSet('curve',+v);S.calOn=false;lsSet('calOn',false)}renderMenu()});
+  $('#m-plearn').onclick=()=>{S.palmLearn=!S.palmLearn;lsSet('palmLearn',S.palmLearn);if(!S.palmLearn)Palm.reset();renderMenu()};
+  $('#m-adapt').onclick=()=>{S.adapt=!S.adapt;lsSet('adapt',S.adapt);if(!S.adapt&&Perf.lite)Perf.set(false);renderMenu()};
   $('#m-cursor').onclick=()=>{S.cursor=!S.cursor;lsSet('cursor',S.cursor);renderMenu();placeCursor()};
   $('#m-predict').onclick=()=>{S.predict=!S.predict;lsSet('predict',S.predict);renderMenu()};
   $('#m-palm').onclick=()=>{S.palm=!S.palm;lsSet('palm',S.palm);renderMenu()};
@@ -2118,10 +2243,10 @@ async function projectBackup(){
 async function importProject(file){
   try{
     const j=JSON.parse(await file.text());if(j.app!=='criatura'||!j.layers||!j.w)throw new Error('formato');
-    if(j.w*j.h>2048*2048*1.01)throw new Error('tamaño');
+    if(j.w*j.h>4096*4096*1.01)throw new Error('tamaño');
     doc={id:uid(),name:(j.name||'Personaje')+' (importado)',w:j.w,h:j.h,paper:j.paper||'#fbf6ea',paperVisible:j.paperVisible!==false,guide:j.guide||{tpl:'libre',opacity:.6,visible:false},layers:[],active:0,created:Date.now(),updated:Date.now()};
     allocWork();
-    for(const l of j.layers.slice(0,14)){const L=newLayer(String(l.name||'Capa').slice(0,40),{visible:l.visible!==false,opacity:clamp(+l.opacity||1,0,1),blend:BLENDS.some(b=>b[0]===l.blend)?l.blend:'source-over',clip:!!l.clip,lockAlpha:!!l.lockAlpha,ref:!!l.ref});const q=l.rgba;if(q&&typeof q.data==='string'&&q.data.startsWith('data:')&&q.w>0&&q.h>0&&q.x>=0&&q.y>=0&&q.x+q.w<=doc.w&&q.y+q.h<=doc.h){if(await drawStored({kind:'rgba',w:q.w,h:q.h,buf:await(await dataURLToBlob(q.data)).arrayBuffer()},L.ctx,q.x,q.y))L.bounds={x:q.x,y:q.y,w:q.w,h:q.h}}else if(typeof l.png==='string'&&l.png.startsWith('data:image/')){await blobToCanvasDraw(await dataURLToBlob(l.png),L.ctx);L.bounds={x:0,y:0,w:doc.w,h:doc.h}}doc.layers.push(L)}
+    for(const l of j.layers.slice(0,maxLayers())){const L=newLayer(String(l.name||'Capa').slice(0,40),{visible:l.visible!==false,opacity:clamp(+l.opacity||1,0,1),blend:BLENDS.some(b=>b[0]===l.blend)?l.blend:'source-over',clip:!!l.clip,lockAlpha:!!l.lockAlpha,ref:!!l.ref});const q=l.rgba;if(q&&typeof q.data==='string'&&q.data.startsWith('data:')&&q.w>0&&q.h>0&&q.x>=0&&q.y>=0&&q.x+q.w<=doc.w&&q.y+q.h<=doc.h){if(await drawStored({kind:'rgba',w:q.w,h:q.h,buf:await(await dataURLToBlob(q.data)).arrayBuffer()},L.ctx,q.x,q.y))L.bounds={x:q.x,y:q.y,w:q.w,h:q.h}}else if(typeof l.png==='string'&&l.png.startsWith('data:image/')){await blobToCanvasDraw(await dataURLToBlob(l.png),L.ctx);L.bounds={x:0,y:0,w:doc.w,h:doc.h}}doc.layers.push(L)}
     if(!doc.layers.length)throw new Error('vacío');
     doc.active=clamp(j.active|0,0,doc.layers.length-1);Journal.reset();Hist.reset();enterStudio();Store.saveNow();toast('Proyecto importado');
   }catch(e){console.warn(e);toast('No se pudo importar: el archivo no es una copia de Criatura válida',3600)}
@@ -2129,7 +2254,7 @@ async function importProject(file){
 async function importRefImage(file){
   try{
     const url=URL.createObjectURL(file);const im=await loadImg(url);URL.revokeObjectURL(url);
-    if(doc.layers.length>=14){toast('Máximo 14 capas para cuidar la memoria del iPad');return}
+    if(doc.layers.length>=maxLayers()){toast(layersMsg());return}
     const k=Math.min(doc.w*.8/im.naturalWidth,doc.h*.8/im.naturalHeight,4);
     const cw=Math.max(1,Math.round(im.naturalWidth*Math.min(k,1))),ch=Math.max(1,Math.round(im.naturalHeight*Math.min(k,1)));
     const cv=mkCanvas(cw,ch);cv.getContext('2d').drawImage(im,0,0,cw,ch);
@@ -2274,14 +2399,14 @@ const Diag={
     if(this.ev){this.hz=Math.round(this.n/dt);this.ppe=(this.n/this.ev).toFixed(1)}else{this.hz=0}
     this.n=this.ev=0;
     const ce=typeof PointerEvent!=='undefined'&&'getCoalescedEvents' in PointerEvent.prototype,pe=typeof PointerEvent!=='undefined'&&'getPredictedEvents' in PointerEvent.prototype;
-    const rows=[['Entrada',this.type==='pen'?'Apple Pencil':this.type==='touch'?'Dedo':this.type==='mouse'?'Ratón':'Sin datos'],['Muestras',this.hz+' por segundo'],['Puntos por evento',this.ppe||'0'],['Presión',this.p.toFixed(2)],['Inclinación',Math.round(this.tl*90)+'°'],['Ancho del toque',Math.round(this.wd)+' px'],['Cuadros',V.fps+' por segundo'],['Composición',V.composeMs.toFixed(1)+' ms'],['Muestras agrupadas',ce?'sí':'no'],['Predicción',pe?'sí':'no'],['Guardado en segundo plano',Enc.ok===false?'no':'sí'],['Solo lápiz',penOnly()?'sí':'no']];
+    const rows=[['Entrada',this.type==='pen'?'Apple Pencil':this.type==='touch'?'Dedo':this.type==='mouse'?'Ratón':'Sin datos'],['Muestras',this.hz+' por segundo'],['Puntos por evento',this.ppe||'0'],['Presión',this.p.toFixed(2)],['Inclinación',Math.round(this.tl*90)+'°'],['Ancho del toque',Math.round(this.wd)+' px'],['Cuadros',V.fps+' por segundo'],['Composición',V.composeMs.toFixed(1)+' ms'],['Muestras agrupadas',ce?'sí':'no'],['Predicción',pe?'sí':'no'],['Guardado en segundo plano',Enc.ok===false?'no':'sí'],['Modo ligero',Perf.lite?'sí':'no'],['Solo lápiz',penOnly()?'sí':'no']];
     $('#diag').innerHTML='<b>Diagnóstico del lápiz</b>'+rows.map(([a,b])=>`<div><span>${a}</span><span>${esc(String(b))}</span></div>`).join('');
   }
 };
 
 /* ===== Galería ===== */
 let thumbURLs=[];
-const SIZES=[['sq','Cuadrado',2048,2048],['v','Vertical',1536,2048],['h','Horizontal',2048,1536],['s','Ligero',1200,1200]];
+const SIZES=[['sq','Cuadrado',2048,2048],['v','Vertical',1536,2048],['h','Horizontal',2048,1536],['s','Ligero',1200,1200],['g','Grande',3072,3072],['x','Máximo',4096,4096]];
 function fmtDate(t){const d=new Date(t),now=new Date(),diff=(now-d)/60000;if(diff<1)return'Hace un momento';if(diff<60)return'Hace '+Math.round(diff)+' min';if(d.toDateString()===now.toDateString())return'Hoy, '+d.toLocaleTimeString('es-MX',{hour:'numeric',minute:'2-digit'});return d.toLocaleDateString('es-MX',{day:'numeric',month:'short',year:'numeric'})}
 let gallerySeq=0;
 async function renderGallery(){
@@ -2347,7 +2472,7 @@ function newProjectDialog(){
   const m=$('#modal');
   m.innerHTML=`<div class="dlg wide" role="dialog" aria-modal="true"><h2>Nuevo personaje</h2><p>Elige una plantilla de construcción. Las guías no se imprimen y puedes cambiarlas después.</p>
   <div class="tpls" id="np-tpl">${Object.entries(GUIDES).map(([k,v])=>`<button class="tpl${k===st.tpl?' on':''}" type="button" data-k="${k}"><canvas width="240" height="180"></canvas><span>${esc(v.name)}<small>${esc(v.sub)}</small></span></button>`).join('')}</div>
-  <div class="lab">Tamaño del lienzo</div><div class="chips" id="np-size">${SIZES.map(s=>`<button type="button" data-k="${s[0]}" class="${s[0]===st.size?'on':''}">${s[1]} ${s[2]}×${s[3]}</button>`).join('')}</div>
+  <div class="lab">Tamaño del lienzo</div><div class="chips" id="np-size">${SIZES.map(s=>`<button type="button" data-k="${s[0]}" class="${s[0]===st.size?'on':''}">${s[1]} ${s[2]}×${s[3]}${s[2]>2048?' (experimental)':''}</button>`).join('')}</div>
   <div class="lab">Papel</div><div class="chips" id="np-paper">${PAPERS.map(([c,n])=>`<button type="button" data-k="${c}" class="${c===st.paper?'on':''}">${n}</button>`).join('')}<button type="button" data-k="none">Transparente</button></div>
   <div class="lab">Nombre</div><input type="text" id="np-name" maxlength="60" autocomplete="off">
   <div class="foot"><button class="btn ghost" type="button" id="np-no">Cancelar</button><button class="btn acc" type="button" id="np-ok">Crear personaje</button></div></div>`;
@@ -2359,7 +2484,9 @@ function newProjectDialog(){
   $('#np-no').onclick=()=>{m.hidden=true};
   m.onpointerdown=e=>{if(e.target===m)m.hidden=true};
   $('#np-ok').onclick=()=>{
-    const sz=SIZES.find(s=>s[0]===st.size);m.hidden=true;
+    let sz=SIZES.find(s=>s[0]===st.size);
+    if(sz[2]*sz[3]>2048*2048&&!canAlloc(sz[2],sz[3],7)){toast('Este equipo no pudo reservar un lienzo de '+sz[2]+' × '+sz[3]+'. Se usará 2048 × 2048.',4200);sz=SIZES[0]}
+    m.hidden=true;
     makeDoc({name:$('#np-name').value.trim()||'Personaje',w:sz[2],h:sz[3],paper:st.paper==='none'?'#fbf6ea':st.paper,paperVisible:st.paper!=='none',tpl:st.tpl});
     S.brush=S.brush||'boceto';enterStudio();Store.saveNow();
   };
@@ -2575,6 +2702,61 @@ async function renderGalleryNote(){
   $('#g-note-go').onclick=openSafe;
 }
 
+/* ===== Lápiz: calibración de presión, mano apoyada que aprende y calidad adaptativa ===== */
+
+/* Calibración: unos trazos de muestra dicen cuál es tu presión más suave, la normal y la más fuerte */
+function calFromSamples(ps){
+  const a=ps.filter(p=>p>0).sort((x,y)=>x-y);if(a.length<40)return null;
+  const q=f=>a[Math.min(a.length-1,Math.floor(f*a.length))];
+  const lo=Math.max(0,q(.04)*.7),hi=clamp(q(.97),lo+.2,1),med=clamp((q(.5)-lo)/(hi-lo),.05,.95);
+  return{lo:+lo.toFixed(3),hi:+hi.toFixed(3),g:+clamp(Math.log(.5)/Math.log(med),.5,2).toFixed(3),n:a.length};
+}
+function openCalibration(){
+  const ps=[];let strokes=0,down=false,last=null,res=null;
+  const sh=sheet('Calibrar la presión','<p>Dibuja aquí cinco trazos con el Apple Pencil, como dibujas normalmente: algunos muy suaves y otros con fuerza. La app ajustará la curva a tu mano.</p><canvas id="cal-cv" width="1200" height="440" style="width:100%;height:220px;border-radius:14px;background:#fbf6ea;touch-action:none;display:block"></canvas><p class="hint" id="cal-st" style="margin-top:10px">Trazos: 0 de 5</p>',{foot:'<button class="btn acc" type="button" id="cal-ok" disabled>Usar esta calibración</button>'});
+  const cv=$('#cal-cv',sh.el),c=cv.getContext('2d'),st=$('#cal-st',sh.el),ok=$('#cal-ok',sh.el);
+  const pos=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*cv.width/r.width,y:(e.clientY-r.top)*cv.height/r.height}};
+  const upd=()=>{
+    res=strokes>=5?calFromSamples(ps):null;
+    if(!ps.length&&strokes){st.textContent='No llegó presión del lápiz. La calibración necesita el Apple Pencil.';return}
+    st.textContent=res?('Listo. Tu trazo más suave: '+Math.round(res.lo*100)+' %, el más fuerte: '+Math.round(res.hi*100)+' %. Puedes seguir trazando para afinar.'):('Trazos: '+Math.min(strokes,5)+' de 5'+(strokes>=5?' (traza un poco más largo)':''));
+    ok.disabled=!res;
+  };
+  cv.addEventListener('pointerdown',e=>{e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}down=true;last=pos(e)});
+  cv.addEventListener('pointermove',e=>{
+    if(!down)return;const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
+    for(const ev of(evs.length?evs:[e])){const p=pos(ev),pr=ev.pointerType==='pen'?(+ev.pressure||0):0;if(pr>0)ps.push(pr);c.strokeStyle='#2a2230';c.lineCap='round';c.lineWidth=2+(pr||.3)*22;c.beginPath();c.moveTo(last.x,last.y);c.lineTo(p.x,p.y);c.stroke();last=p}
+  });
+  const up=()=>{if(down){down=false;strokes++;upd()}};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+  ok.onclick=()=>{if(!res)return;S.cal=res;S.calOn=true;lsSet('cal',res);lsSet('calOn',true);sh.close();toast('Presión calibrada a tu mano');if(Pop.open==='menu')renderMenu()};
+}
+MENU_ACT.cal=openCalibration;
+
+/* Mano apoyada: aprende hacia dónde cae tu mano respecto a la punta del lápiz */
+const Palm={
+  st:lsGet('palmStats',{n:0,sx:0,sy:0,sxx:0,syy:0}),
+  learn(dx,dy){const s=this.st;if(s.n>400){for(const k of['n','sx','sy','sxx','syy'])s[k]*=.5}s.n++;s.sx+=dx;s.sy+=dy;s.sxx+=dx*dx;s.syy+=dy*dy;lsSet('palmStats',s)},
+  zone(){const s=this.st;if(s.n<8)return null;const mx=s.sx/s.n,my=s.sy/s.n;return{mx,my,rx:Math.max(150,2.2*Math.sqrt(Math.max(0,s.sxx/s.n-mx*mx))),ry:Math.max(150,2.2*Math.sqrt(Math.max(0,s.syy/s.n-my*my)))}},
+  inZone(x,y,pen){const z=this.zone();if(!z||!pen)return false;return Math.hypot((x-pen.x-z.mx)/z.rx,(y-pen.y-z.my)/z.ry)<1},
+  reset(){this.st={n:0,sx:0,sy:0,sxx:0,syy:0};lsSet('palmStats',this.st)},
+  label(){const z=this.zone();if(!z)return'Aprender dónde apoyas la mano';return'Mano aprendida: '+(Math.abs(z.my)>60?(z.my>0?'abajo':'arriba'):'al lado')+(Math.abs(z.mx)>60?(z.mx>0?' a la derecha':' a la izquierda'):'')}
+};
+
+/* Calidad adaptativa: si los cuadros se alargan mientras dibujas, la vista previa se aligera sola */
+const Perf={
+  lite:false,win:[],good:0,last:0,
+  feed(dt){
+    if(!S.adapt){if(this.lite)this.set(false);return}
+    if(!this.lite){this.win.push(dt>24?1:0);if(this.win.length>40)this.win.shift();if(this.win.length>=40&&this.win.reduce((a,b)=>a+b,0)>=24)this.set(true)}
+    else{this.good=dt<19?this.good+1:0;if(this.good>=150)this.set(false)}
+  },
+  set(v){this.lite=v;this.win=[];this.good=0;viewResize();showHud(v?'Modo ligero: vista previa más simple para mantener la fluidez':'Calidad completa de nuevo')},
+  frame(t){if(Stroke.live&&this.last)this.feed(t-this.last);this.last=Stroke.live?t:0}
+};
+
+function renderBrushExtra(){}
+function bindBrushExtra(){}
+
 /* ===== Mantenimiento: grabación del lápiz, autoprueba en el equipo, registro de errores y avisos de versión ===== */
 
 /* Grabación de 10 segundos de lo que la app recibe del lápiz y de cada cuadro dibujado */
@@ -2755,7 +2937,7 @@ function onResize(){
   syncSliders();
 }
 async function boot(){
-  if(/[?&]prueba\b/.test(location.search))window.__c={get doc(){return doc},S,P,Hist,V,W,FC,Float,Store,Enc,Diag,Magic,Layers,Lasso,Stroke,BRUSHES,PARTS,GUIDES,MAGIC_PRESETS,composeRect,fullRecompose,markDirty,strokeBegin,strokeMove,strokeEnd,strokeFlush,strokeAbort,strokeCatchUp,quickShape,fitEllipse,arcFit,resampleLen,doFill,contentBox,setTool,setColor,placePart,stampGuides,fitView,fitScale,toDoc,toScr,flatten,openProject,showGallery,enterStudio,makeDoc,Pop,renderLayers,renderGuides,renderMenu,DB,bstate,lassoEnd,xformDown,xformMove,xformUp,metaOp,snapMeta,toneSet,colorMatrix,pickAt,growBounds,openMagic,closeMagic,magicValues,Journal,Safe,Snaps,Rec,ErrLog,Upd,SelfTest,galleryBackup,galleryRestore,restoreFromFile,spaceReport,openSafe,projectBackup,importProject,packBlob,unpackBlob,drawStored,saveFile,drawGuides,drawUi,placeCursor,newLayer,refLayer,activeLayer,toggleSym};
+  if(/[?&]prueba\b/.test(location.search))window.__c={get doc(){return doc},S,P,Hist,V,W,FC,Float,Store,Enc,Diag,Magic,Layers,Lasso,Stroke,BRUSHES,PARTS,GUIDES,MAGIC_PRESETS,composeRect,fullRecompose,markDirty,strokeBegin,strokeMove,strokeEnd,strokeFlush,strokeAbort,strokeCatchUp,quickShape,fitEllipse,arcFit,resampleLen,doFill,contentBox,setTool,setColor,placePart,stampGuides,fitView,fitScale,toDoc,toScr,flatten,openProject,showGallery,enterStudio,makeDoc,Pop,renderLayers,renderGuides,renderMenu,DB,bstate,lassoEnd,xformDown,xformMove,xformUp,metaOp,snapMeta,toneSet,colorMatrix,pickAt,growBounds,openMagic,closeMagic,magicValues,maxLayers,canAlloc,FillBg,GapMark,findGaps,fillPaint,symMats,pressureOf,Palm,Perf,calFromSamples,openCalibration,tailEligible,Journal,Safe,Snaps,Rec,ErrLog,Upd,SelfTest,galleryBackup,galleryRestore,restoreFromFile,spaceReport,openSafe,projectBackup,importProject,packBlob,unpackBlob,drawStored,saveFile,drawGuides,drawUi,placeCursor,newLayer,refLayer,activeLayer,toggleSym};
   fillIcons();
   viewInit();Enc.init();
   bindInput();bindUI();viewResize();

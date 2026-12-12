@@ -1,4 +1,7 @@
 /* ===== Pinceles y motor de trazo ===== */
+/* Simetría: lista de transformaciones (matrices afines) que repiten lo que dibujas */
+function symMats(){return S.sym?[{a:-1,b:0,c:0,d:1,e:doc.w,f:0}]:[]}
+function matRect(M,r){const P=[[r.x,r.y],[r.x+r.w,r.y],[r.x,r.y+r.h],[r.x+r.w,r.y+r.h]].map(([x,y])=>[M.a*x+M.c*y+M.e,M.b*x+M.d*y+M.f]);const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]),x0=Math.min(...xs),y0=Math.min(...ys);return{x:x0,y:y0,w:Math.max(...xs)-x0,h:Math.max(...ys)-y0}}
 const BRUSHES=[
   {id:'tinta',name:'Tinta caricatura',desc:'Línea con puntas afiladas',tip:'round',size:10,opacity:1,spacing:.05,pSize:.92,pOpa:0,min:.06,stream:.22,taper:true},
   {id:'pluma',name:'Pluma fina',desc:'Detalles, pelaje y brillos',tip:'round',size:4,opacity:1,spacing:.06,pSize:.8,pOpa:0,min:.14,stream:.2,taper:true},
@@ -53,7 +56,7 @@ function grainPattern(c,kind){
 /* ===== Del lápiz a la pincelada ===== */
 const Stroke={live:null};
 function pressureOf(e,speed){
-  if(e.pointerType==='pen'){let p=+e.pressure||0;const m=S.minPress||0;if(m)p=clamp((p-m)/(1-m),0,1);return clamp(Math.pow(p,S.curve),0,1)}
+  if(e.pointerType==='pen'){let p=+e.pressure||0;if(S.calOn&&S.cal){const c=S.cal;return clamp(Math.pow(clamp((p-c.lo)/(c.hi-c.lo),0,1),c.g),0,1)}const m=S.minPress||0;if(m)p=clamp((p-m)/(1-m),0,1);return clamp(Math.pow(p,S.curve),0,1)}
   return clamp(1.04-speed*.32,.42,1); // ratón y dedo: la velocidad afina la línea
 }
 /* Inclinación: 0 con el lápiz vertical, 1 casi acostado */
@@ -75,9 +78,13 @@ function strokeBegin(pt,erase){
 /* Estabilizador de cuerda: la tinta sigue a la punta a una distancia corta fija en pantalla */
 function strokeMove(pt){
   const s=Stroke.live;if(!s||s.locked)return;
-  s.raw=pt;s.rawT=performance.now();if(pt.p>s.maxP)s.maxP=pt.p;
+  /* Estabilizador según la velocidad: más firme al trazar despacio, casi libre al trazar rápido */
+  const now=pt.t||performance.now(),vel=Math.hypot(pt.x-s.raw.x,pt.y-s.raw.y)*V.s/Math.max(1,now-s.rawT);
+  s.vel=s.vel==null?vel:lerp(s.vel,vel,.35);
+  const kv=S.vstab?(s.vel<.15?1.5:s.vel>1.2?.35:lerp(1.5,.35,(s.vel-.15)/1.05)):1;
+  s.raw=pt;s.rawT=now;if(pt.p>s.maxP)s.maxP=pt.p;
   s.sm.p=s.stream?lerp(s.sm.p,pt.p,.6):pt.p;s.sm.tl=lerp(s.sm.tl,pt.tl||0,.4);
-  const R=s.stream*22/V.s,dx=pt.x-s.sm.x,dy=pt.y-s.sm.y,d=Math.hypot(dx,dy);
+  const R=s.stream*22*kv/V.s,dx=pt.x-s.sm.x,dy=pt.y-s.sm.y,d=Math.hypot(dx,dy);
   if(d>R){const k=(d-R)/d;s.sm.x+=dx*k;s.sm.y+=dy*k;addPoint(s,{x:s.sm.x,y:s.sm.y,p:s.sm.p,tl:s.sm.tl})}
 }
 /* Si el lápiz se detiene, la tinta alcanza la punta en pocos cuadros */
@@ -107,7 +114,7 @@ function drawSeg(s,i){
     let pos=0;
     while(seg>0){
       const f0=pos/seg,pr=lerp(ap,bp,f0),ln=lerp(al,bl,f0);
-      const sp=Math.max(.5,dabSize(s,pr,ln)*2*s.B.spacing);
+      const sp=Math.max(.5,dabSize(s,pr,ln)*2*s.B.spacing*(Perf.lite&&s.B.tip==='round'&&!s.B.pOpa?1.6:1));
       const need=sp-s.residual;
       if(pos+need>seg){s.residual+=seg-pos;break}
       pos+=need;s.residual=0;
@@ -193,11 +200,13 @@ function strokeEnd(){
 function strokeAbort(){const s=Stroke.live;if(!s)return;const b=rClip(rGrow(s.bbox,2),doc.w,doc.h);W.st.clear(b);Stroke.live=null;V.uiDirty=true;if(b)markDirty(b)}
 
 /* Punta predicha: un tramo provisional hasta donde está (o estará) la punta, solo en tintas opacas */
-function tailEligible(s){const B=s.B,L=s.layer;return S.predict&&!s.erase&&!s.locked&&B.tip==='round'&&!B.pOpa&&s.opacity>=.9&&L.blend==='source-over'&&!L.clip&&!L.lockAlpha&&L.visible}
+/* Tintas opacas y también puntas suaves con grano (lápiz, crayón); el aerógrafo acumula y no se puede anticipar */
+function tailEligible(s){const B=s.B,L=s.layer;return S.predict&&!Perf.lite&&!s.erase&&!s.locked&&!s.behind&&!B.flow&&(B.tip==='round'?(!B.pOpa&&s.opacity>=.9):B.hard>0)&&L.blend==='source-over'&&!L.clip&&!L.lockAlpha&&L.visible}
 function drawTail(c,s){
   const t=s.tail,a=s.pts[s.pts.length-1];if(!t||!a||!tailEligible(s))return;
   const d=Math.hypot(t.x-a.x,t.y-a.y);if(d<.5||d*V.s>140)return;
-  c.save();c.globalAlpha=s.opacity*s.layer.opacity;c.strokeStyle=s.color;c.lineCap='round';c.lineWidth=dabSize(s,s.sm.p,a.len+d)*2;
+  const B=s.B,soft=B.tip!=='round';
+  c.save();c.globalAlpha=s.opacity*s.layer.opacity*(soft?(B.pOpa?lerp(1,s.sm.p,B.pOpa):1)*(B.grain?.6:.85):1);c.strokeStyle=s.color;c.lineCap='round';c.lineWidth=dabSize(s,s.sm.p,a.len+d)*(soft?1.5:2);
   c.beginPath();c.moveTo(a.x,a.y);c.lineTo(t.x,t.y);if(s.sym){c.moveTo(doc.w-a.x,a.y);c.lineTo(doc.w-t.x,t.y)}c.stroke();c.restore();
 }
 

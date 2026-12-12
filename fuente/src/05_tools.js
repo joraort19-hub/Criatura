@@ -44,32 +44,106 @@ function dilatedFor(bar,gap){
   if(bar===FC.bar){const k=FC.key+':'+gap;if(FC.dilKey!==k){FC.dil=dilate(bar,doc.w,doc.h,gap);FC.dilKey=k}return FC.dil}
   return dilate(bar,doc.w,doc.h,gap);
 }
-function doFill(px,py){
-  const L=activeLayer();if(!L.visible){toast('La capa está oculta');return}
-  const w=doc.w,h=doc.h;px=Math.floor(px);py=Math.floor(py);if(px<0||py<0||px>=w||py>=h)return;
+/* Pinta en la capa la máscara de relleno (mb: un byte por píxel de la caja) y lo registra para deshacer */
+function fillPaint(L,box,mb,color,label){
+  const[r,g,b]=hexToRgb(color),img=new ImageData(box.w,box.h),D=new Uint32Array(img.data.buffer),col=(255<<24)|(b<<16)|(g<<8)|r;
+  for(let i=0;i<mb.length;i++)if(mb[i])D[i]=col;
+  const tmp=mkCanvas(box.w,box.h);tmp.getContext('2d').putImageData(img,0,0);
+  const mats=symMats();let r2=box;for(const M of mats)r2=rUnion(r2,matRect(M,box));
+  commitPixels(L,r2,()=>{const c=L.ctx;c.save();c.globalCompositeOperation=L.lockAlpha?'source-atop':'source-over';c.drawImage(tmp,box.x,box.y);for(const M of mats){c.setTransform(M.a,M.b,M.c,M.d,M.e,M.f);c.drawImage(tmp,box.x,box.y)}c.restore()},label||'relleno');
+  queueFree(tmp);
+  if(Pop.open==='layers')renderLayersSoon();
+}
+function doFill(px,py,quiet){
+  const L=activeLayer();if(!L.visible){if(!quiet)toast('La capa está oculta');return false}
+  if(L.locked){if(!quiet)toast('La capa «'+L.name+'» está bloqueada');return false}
+  const w=doc.w,h=doc.h;px=Math.floor(px);py=Math.floor(py);if(px<0||py<0||px>=w||py>=h)return false;
   let mode=S.fill.sample,ref=null;
-  if(mode==='ref'){ref=refLayer();if(!ref){mode='all';toast('No hay capa de referencia: se usa todo el dibujo')}}
+  if(mode==='ref'){ref=refLayer();if(!ref){mode='all';if(!quiet)toast('No hay capa de referencia: se usa todo el dibujo')}}
+  if(FillBg.use()){FillBg.start(L,mode,ref,px,py,quiet);return true}
   const N=w*h,seed=py*w+px,bar=fillBarrier(mode,L,ref,seed);
-  if(bar[seed]){toast(mode==='ref'?'Toca dentro de una zona, no sobre la línea':'Ese punto ya es del color de borde');return}
+  if(bar[seed]){if(!quiet)toast(mode==='ref'?'Toca dentro de una zona, no sobre la línea':'Ese punto ya es del color de borde');return false}
   const gap=S.fill.gap|0;
   let use=dilatedFor(bar,gap);
   if(use[seed])use=bar; // tocaste muy cerca de la línea: rellena sin cerrar huecos
-  const f=flood(use,w,h,px,py);if(!f.box)return;
+  const f=flood(use,w,h,px,py);if(!f.box)return false;
   const m=f.m,grow=(use===bar?0:gap)+(S.fill.expand|0);
+  const leaked=mode==='ref'&&f.count>N*.9;
+  let holes=null;if(leaked&&!quiet)holes=findGaps(bar,m,w,h,px,py,gap);
   if(grow>0){
     const box=rClip(rGrow(f.box,grow+1),w,h),g=dilate(m,w,h,grow),lim=use===bar?dilate(bar,w,h,1):use;
     for(let y=box.y;y<box.y+box.h;y++){const o=y*w;for(let x=box.x;x<box.x+box.w;x++){const i=o+x;if(g[i]&&!m[i]&&(lim[i]||bar[i]))m[i]=1}}
   }
-  let box=rClip(rGrow(f.box,grow+1),w,h);
-  const[r,g,b]=hexToRgb(S.color),img=new ImageData(box.w,box.h),D=new Uint32Array(img.data.buffer),col=(255<<24)|(b<<16)|(g<<8)|r;
-  for(let y=0;y<box.h;y++){const so=(y+box.y)*w+box.x,dO=y*box.w;for(let x=0;x<box.w;x++)if(m[so+x])D[dO+x]=col}
-  const tmp=mkCanvas(box.w,box.h);tmp.getContext('2d').putImageData(img,0,0);
-  let r2=box;if(S.sym)r2=rUnion(box,{x:doc.w-box.x-box.w,y:box.y,w:box.w,h:box.h});
-  commitPixels(L,r2,()=>{const c=L.ctx;c.save();c.globalCompositeOperation=L.lockAlpha?'source-atop':'source-over';c.drawImage(tmp,box.x,box.y);if(S.sym){c.translate(doc.w,0);c.scale(-1,1);c.drawImage(tmp,box.x,box.y)}c.restore()},'relleno');
-  queueFree(tmp);
-  if(mode==='ref'&&f.count>N*.9)toast('El relleno cubrió casi todo: cierra la línea o sube «Huecos»',3200);
-  if(Pop.open==='layers')renderLayersSoon();
+  const box=rClip(rGrow(f.box,grow+1),w,h),mb=new Uint8Array(box.w*box.h);
+  for(let y=0;y<box.h;y++){const so=(y+box.y)*w+box.x,dO=y*box.w;for(let x=0;x<box.w;x++)mb[dO+x]=m[so+x]}
+  fillPaint(L,box,mb,S.color);
+  if(leaked&&!quiet){
+    if(holes&&holes.length){GapMark.show(holes);toast('El color se salió por donde está marcado: cierra la línea ahí o sube «Huecos»',3600)}
+    else toast('El relleno cubrió casi todo: cierra la línea o sube «Huecos»',3200);
+  }
+  return true;
 }
+/* ¿Por dónde se salió el color? Se busca el cierre mínimo que contiene la zona y se localiza la abertura */
+function findGaps(bar,m,w,h,px,py,gap){
+  try{
+    const N=w*h,seed=py*w+px;let closed=null,rr=0;
+    for(let r=Math.max(4,gap+3);r<=36;r+=r<16?3:5){const d=dilate(bar,w,h,r);if(d[seed])break;const f=flood(d,w,h,px,py);if(f.count<N*.6){closed=f;rr=r;break}}
+    if(!closed)return null;
+    const inner=dilate(closed.m,w,h,rr+1),cells=new Map();
+    for(let y=1;y<h-1;y++){const o=y*w;for(let x=1;x<w-1;x++){const i=o+x;if(!m[i]||inner[i])continue;if(inner[i-1]||inner[i+1]||inner[i-w]||inner[i+w]){const k=(y>>6)*4096+(x>>6);let c=cells.get(k);if(!c)cells.set(k,c={n:0,x:0,y:0});c.n++;c.x+=x;c.y+=y}}}
+    const pts=[...cells.values()].sort((a,b)=>b.n-a.n).map(c=>({x:c.x/c.n,y:c.y/c.n})),out=[];
+    for(const p of pts){if(out.length>=3)break;if(out.every(q=>Math.hypot(q.x-p.x,q.y-p.y)>90))out.push(p)}
+    return out;
+  }catch(e){console.warn(e);return null}
+}
+/* Marcas que señalan la abertura de la línea (se dibujan sobre el lienzo unos segundos) */
+const GapMark={pts:null,t:0,show(pts){this.pts=pts;V.uiDirty=true;clearTimeout(this.t);this.t=setTimeout(()=>{this.pts=null;V.uiDirty=true},4500)}};
+
+/* Relleno en segundo plano: en lienzos grandes el cálculo se hace en otro hilo y la app no se detiene */
+const FillBg={
+  w:null,seq:0,cb:new Map(),key:null,busy:false,done:Promise.resolve(),fail:false,
+  use(){if(this.fail||!window.Worker||typeof OffscreenCanvas==='undefined'||!window.createImageBitmap)return false;return S.fillBg==='always'||(S.fillBg==='auto'&&doc.w*doc.h>2048*2048*1.05)},
+  init(){
+    if(this.w)return;
+    const src=dilate.toString()+'\n'+flood.toString()+'\n'+`let key=null,data=null,W=0,H=0,dk=null,dil=null,barK=null,bar=null;
+onmessage=e=>{const d=e.data;try{
+  if(d.bm){const o=new OffscreenCanvas(d.bm.width,d.bm.height),x=o.getContext('2d');x.drawImage(d.bm,0,0);if(d.bm.close)d.bm.close();W=o.width;H=o.height;data=x.getImageData(0,0,W,H).data;key=d.key;barK=null;dk=null}
+  if(key!==d.key){postMessage({id:d.id,err:'clave'});return}
+  const N=W*H,seed=d.py*W+d.px;let b;
+  if(d.mode==='ref'){if(barK!==key){const u=new Uint32Array(data.buffer);bar=new Uint8Array(N);for(let i=0;i<N;i++)bar[i]=(u[i]>>>24)>100?1:0;barK=key;dk=null}b=bar}
+  else{const j0=seed*4,r0=data[j0],g0=data[j0+1],b0=data[j0+2],a0=data[j0+3],tol=d.tol*2.55;b=new Uint8Array(N);for(let i=0,j=0;i<N;i++,j+=4){const dd=Math.max(Math.abs(data[j]-r0),Math.abs(data[j+1]-g0),Math.abs(data[j+2]-b0),Math.abs(data[j+3]-a0));b[i]=dd>tol?1:0}}
+  if(b[seed]){postMessage({id:d.id,err:'borde'});return}
+  let use=b;if(d.gap){if(d.mode==='ref'){const k=key+':'+d.gap;if(dk!==k){dil=dilate(b,W,H,d.gap);dk=k}use=dil}else use=dilate(b,W,H,d.gap)}
+  if(use[seed])use=b;
+  const f=flood(use,W,H,d.px,d.py);if(!f.box){postMessage({id:d.id,err:'nada'});return}
+  const m=f.m,grow=(use===b?0:d.gap)+d.expand;
+  const x0=Math.max(0,f.box.x-grow-1),y0=Math.max(0,f.box.y-grow-1),x1=Math.min(W,f.box.x+f.box.w+grow+1),y1=Math.min(H,f.box.y+f.box.h+grow+1);
+  if(grow>0){const g=dilate(m,W,H,grow),lim=use===b?dilate(b,W,H,1):use;for(let y=y0;y<y1;y++){const o=y*W;for(let x=x0;x<x1;x++){const i=o+x;if(g[i]&&!m[i]&&(lim[i]||b[i]))m[i]=1}}}
+  const bw=x1-x0,bh=y1-y0,out=new Uint8Array(bw*bh);for(let y=0;y<bh;y++){const so=(y+y0)*W+x0,dO=y*bw;for(let x=0;x<bw;x++)out[dO+x]=m[so+x]}
+  postMessage({id:d.id,box:{x:x0,y:y0,w:bw,h:bh},mask:out,count:f.count,N},[out.buffer]);
+}catch(err){postMessage({id:d.id,err:String(err)})}}`;
+    this.w=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));
+    this.w.onmessage=e=>{const f=this.cb.get(e.data.id);if(f){this.cb.delete(e.data.id);f(e.data)}};
+    this.w.onerror=()=>{this.fail=true;this.cb.forEach(f=>f({err:'worker'}));this.cb.clear()};
+  },
+  start(L,mode,ref,px,py,quiet){if(this.busy)return;this.done=this.run(L,mode,ref,px,py,quiet)},
+  async run(L,mode,ref,px,py,quiet){
+    this.busy=true;const d=doc,color=S.color;
+    try{
+      this.init();showHud('Rellenando…');
+      const src=mode==='ref'?ref.canvas:mode==='layer'?L.canvas:W.comp,key=d.id+'|'+(mode==='ref'?'R'+ref.id+':'+ref.ver:mode==='layer'?'L'+L.id+':'+L.ver:'C'+W.cver);
+      const msg={id:++this.seq,key,mode,px,py,gap:S.fill.gap|0,expand:S.fill.expand|0,tol:S.fill.tol},tr=[];
+      if(this.key!==key){if(V.pending&&mode==='all'){composeRect(V.pending);V.pending=null}msg.bm=await createImageBitmap(src);tr.push(msg.bm);this.key=key}
+      const r=await new Promise(res=>{this.cb.set(msg.id,res);this.w.postMessage(msg,tr)});
+      if(r.err){if(r.err==='worker'||r.err==='clave'){this.key=null}if(!quiet&&r.err==='borde')toast(mode==='ref'?'Toca dentro de una zona, no sobre la línea':'Ese punto ya es del color de borde');return false}
+      if(doc!==d||!d.layers.includes(L)||Float.cur||Magic.on)return false;
+      const keep=S.color;S.color=color;fillPaint(L,r.box,r.mask,color);S.color=keep;
+      if(!quiet&&mode==='ref'&&r.count>r.N*.9)toast('El relleno cubrió casi todo: cierra la línea o sube «Huecos»',3200);
+      return true;
+    }catch(e){console.warn(e);this.fail=true;return false}
+    finally{this.busy=false}
+  }
+};
 
 /* ===== Lazo: rellenar, borrar o seleccionar para mover ===== */
 const Lasso={pts:null,select:false};

@@ -5,6 +5,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bateria as B
 from bateria import App, rec, R
 from playwright.sync_api import sync_playwright
+MEDIDAS = {}
 
 # ---------------------------------------------------------------- Tanda 1
 def g_seguridad(a, tag=''):
@@ -136,7 +137,126 @@ def g_mantenimiento(a, tag=''):
     v = a.E("()=>document.querySelector('#m-ver').textContent"); a.pg.keyboard.press('Escape')
     rec(G, 'El menú muestra la versión 3.0', '3.0' in v, v)
 
-GROUPS = [('seguridad', g_seguridad), ('mantenimiento', g_mantenimiento)]
+# ---------------------------------------------------------------- Tanda 2
+def g_lapiz2(a, tag=''):
+    G = 'Lápiz y respuesta' + tag
+    print('\n' + G)
+    r = a.E("""()=>{const c=T.c,ps=[];for(let i=0;i<400;i++)ps.push(.1+.5*(i/399));const cal=c.calFromSamples(ps);const o0=[c.S.cal,c.S.calOn];c.S.cal=cal;c.S.calOn=true;
+      const f=p=>c.pressureOf({pointerType:'pen',pressure:p},0);const r={cal,bajo:f(cal.lo),alto:f(cal.hi),medio:f(.35),pocos:c.calFromSamples([.2,.3])};c.S.cal=o0[0];c.S.calOn=o0[1];return r}""")
+    rec(G, '1. La calibración lleva tu presión más suave a 0, la más fuerte a 1 y la media al centro', r['bajo'] == 0 and abs(r['alto'] - 1) < 1e-6 and abs(r['medio'] - .5) < .06 and r['pocos'] is None, r)
+    if a.cdp:
+        a.E("async()=>{await T.reset(1024,1024);localStorage.removeItem('criatura.cal');T.c.S.cal=null;T.c.S.calOn=false;T.c.openCalibration()}"); a.wait(200)
+        bb = a.E("()=>{const r=document.querySelector('#cal-cv').getBoundingClientRect();return[r.left,r.top,r.width,r.height]}")
+        for k in range(5):
+            f = .15 + k * .15
+            def ev(t, x, y, buttons=1, force=f):
+                a.cdp.send('Input.dispatchMouseEvent', {'type': t, 'x': x, 'y': y, 'button': 'left' if buttons or t == 'mouseReleased' else 'none', 'buttons': buttons, 'clickCount': 1, 'pointerType': 'pen', 'force': force})
+            y = bb[1] + 30 + k * 35
+            ev('mousePressed', bb[0] + 20, y)
+            for i in range(1, 22): ev('mouseMoved', bb[0] + 20 + i * (bb[2] - 40) / 22, y)
+            ev('mouseReleased', bb[0] + bb[2] - 20, y, 0, 0)
+        a.wait(150)
+        st = a.E("()=>({dis:document.querySelector('#cal-ok').disabled,t:document.querySelector('#cal-st').textContent})")
+        a.pg.click('#cal-ok'); a.wait(100)
+        r = a.E("()=>({on:T.c.S.calOn,cal:T.c.S.cal,ls:JSON.parse(localStorage.getItem('criatura.cal'))})")
+        rec(G, '1. Cinco trazos en la ventana de calibración producen una curva personal y se guarda', (not st['dis']) and r['on'] and r['cal'] and abs(r['cal']['hi'] - .75) < .03 and r['ls'] is not None, (st, r))
+        a.pg.click('#t-menu'); a.wait(150)
+        on = a.E("()=>document.querySelector('#m-curve [data-v=cal]').classList.contains('on')")
+        a.pg.click('#m-curve [data-v="1"]'); a.wait(60); off = a.E("()=>T.c.S.calOn")
+        a.pg.click('#m-curve [data-v="cal"]'); a.wait(60); on2 = a.E("()=>T.c.S.calOn")
+        a.pg.click('#m-curve [data-v="1"]'); a.pg.keyboard.press('Escape')
+        rec(G, '1. En el menú se alterna entre la curva Personal y las curvas fijas', on and (not off) and on2, (on, off, on2))
+    r = a.E("""async()=>{await T.reset(1024,1024);const c=T.c;c.doc.active=4;T.setBrush('tinta',{stream:.5});
+      const run=(dt,vs)=>{c.S.vstab=vs;let t=1000;c.strokeBegin({x:100,y:500,p:.7,tl:0},false);c.Stroke.live.rawT=t;let lag=0;for(let i=1;i<=60;i++){t+=dt;c.strokeMove({x:100+i*6,y:500,p:.7,tl:0,t});const s=c.Stroke.live;lag=Math.hypot(s.raw.x-s.sm.x,s.raw.y-s.sm.y)}c.strokeAbort();return lag*c.V.s};
+      const r={lento:run(120,true),rapido:run(2,true),fijoL:run(120,false),fijoR:run(2,false)};c.S.vstab=true;return r}""")
+    rec(G, '2. Al trazar despacio el estabilizador sujeta más; al trazar rápido casi suelta la tinta', r['lento'] > r['fijoL'] * 1.3 and r['rapido'] < r['fijoR'] * .5 and abs(r['fijoL'] - r['fijoR']) < .5, r)
+    r = a.E("""async()=>{await T.reset(1024,1024);const c=T.c,o={};for(const b of ['tinta','boceto','crayon','aero','pincel']){T.setBrush(b);c.doc.active=b==='boceto'?3:4;c.doc.layers[3].opacity=1;c.strokeBegin({x:100,y:500,p:.7,tl:0},false);o[b]=c.tailEligible(c.Stroke.live);c.strokeAbort()}return o}""")
+    rec(G, '3. La punta predicha funciona también en el lápiz de boceto y el crayón (el aerógrafo no se puede anticipar)', r == {'tinta': True, 'boceto': True, 'crayon': True, 'aero': False, 'pincel': True}, r)
+    if a.cdp:
+        a.E("async()=>{await T.reset(1024,1024);T.c.doc.active=4;T.setBrush('crayon');T.c.S.predict=true;T.c.P.penSeen=true}")
+        a.pen([(200 + i * 25, 500, .8) for i in range(14)], release=False); a.wait(60)
+        ink = a.E("()=>T.uiInk()"); a.pen([(560, 500, .8)], press=False)
+        rec(G, '3. Con el crayón se dibuja la punta predicha mientras trazas', ink > 0, ink)
+        # mano que aprende
+        a.E("async()=>{await T.reset(1024,1024);const c=T.c;c.doc.active=4;T.setBrush('tinta');c.S.pen='auto';c.S.palm=true;c.S.palmLearn=true;c.Palm.reset();c.P.penSeen=true;c.fitView();await T.settle(2)}")
+        last = None
+        for k in range(9):
+            pts = [(300 + i * 15, 300 + k * 20, .7) for i in range(6)]
+            a.pen(pts[:3], release=False)
+            sx, sy = a.scr(*pts[2][:2]); a.touch('touchStart', [(sx + 240, sy + 170)], r=30); a.touch('touchEnd', [], r=30)
+            a.pen(pts[3:], press=False); last = pts[-1]
+        st = a.E("()=>({n:T.c.Palm.st.n,l:T.c.Palm.label(),z:T.c.Palm.zone()})")
+        rec(G, '4. Tras varios trazos la app aprende de qué lado apoyas la mano', st['n'] >= 8 and 'derecha' in st['l'] and 'abajo' in st['l'], st)
+        a.wait(600); sx, sy = a.scr(*last[:2]); v0 = a.E("()=>[T.c.V.x,T.c.V.y]")
+        a.touch('touchStart', [(sx + 230, sy + 160)])
+        for k in range(1, 6): a.touch('touchMove', [(sx + 230 + k * 12, sy + 160)])
+        a.touch('touchEnd', []); a.wait(60); v1 = a.E("()=>[T.c.V.x,T.c.V.y]")
+        a.touch('touchStart', [(sx - 260, sy - 190)])
+        for k in range(1, 6): a.touch('touchMove', [(sx - 260 + k * 12, sy - 190)])
+        a.touch('touchEnd', []); a.wait(60); v2 = a.E("()=>[T.c.V.x,T.c.V.y]")
+        rec(G, '4. Un toque donde suele caer tu mano se ignora aunque sea pequeño', v0 == v1, (v0, v1))
+        rec(G, '4. Un toque del otro lado sí mueve el lienzo', abs(v2[0] - v0[0] - 60) < 3, (v0, v2))
+        a.pg.click('#t-menu'); a.wait(150); lbl = a.E("()=>document.querySelector('#m-plearn-l').textContent"); a.pg.click('#m-plearn'); a.wait(60)
+        n0 = a.E("()=>T.c.Palm.st.n"); a.pg.click('#m-plearn'); a.pg.keyboard.press('Escape')
+        rec(G, '4. El menú muestra lo aprendido y al apagarlo se olvida', 'Mano aprendida' in lbl and n0 == 0, (lbl, n0))
+    r = a.E("""async()=>{await T.reset(1024,1024);const c=T.c;c.doc.active=4;T.setBrush('tinta');c.S.adapt=true;c.Perf.set(false);
+      const cuenta=()=>{let n=0;const d=c.W.st.dab.bind(c.W.st);c.W.st.dab=(b,f,cl)=>{n++;return d(b,f,cl)};T.stroke(T.line(100,500,900,500,40,.8),{brush:'tinta',layer:4,taper:false});c.W.st.dab=d;c.Hist.undo();return n};
+      const normal=cuenta();for(let i=0;i<40;i++)c.Perf.feed(40);const lite=c.Perf.lite,dpr=c.V.dpr;c.strokeBegin({x:100,y:500,p:.7,tl:0},false);const cola=c.tailEligible(c.Stroke.live);c.strokeAbort();const ligero=cuenta();
+      for(let i=0;i<150;i++)c.Perf.feed(10);const vuelve=!c.Perf.lite;c.S.adapt=false;for(let i=0;i<60;i++)c.Perf.feed(40);const apagado=!c.Perf.lite;c.S.adapt=true;return{normal,ligero,lite,dpr,cola,vuelve,apagado,dpr2:c.V.dpr}}""")
+    rec(G, '5. Si los cuadros se alargan al dibujar, se activa el modo ligero (vista previa más simple)', r['lite'] and r['dpr'] == 1 and r['cola'] is False and r['ligero'] < r['normal'] * .8, r)
+    rec(G, '5. Cuando la fluidez vuelve, regresa la calidad completa; y se puede desactivar', r['vuelve'] and r['apagado'] and r['dpr2'] == 2, r)
+
+# ---------------------------------------------------------------- Tanda 3
+def g_memoria(a, tag=''):
+    G = 'Memoria y velocidad' + tag
+    print('\n' + G)
+    wk = a.eng == 'webkit'
+    r = a.E("""async()=>{await T.reset(2048,2048);const c=T.c;const o={m2048:c.maxLayers(2048,2048),m1200:c.maxLayers(1200,1200),m4096:c.maxLayers(4096,4096)};c.S.memTier='alta';o.alta=c.maxLayers(2048,2048);c.S.memTier='normal';
+      document.querySelector('#t-layers').click();await T.settle(1);o.txt=document.querySelector('#l-count').textContent;c.Pop.close();return o}""")
+    rec(G, '13. El máximo de capas depende del tamaño del lienzo (14 en 2048 px, 40 en 1200 px) y del ajuste de memoria', r['m2048'] == 14 and r['m1200'] == 40 and r['m4096'] == 5 and r['alta'] == 25 and r['txt'] == '5 de 14', r)
+    r = a.E("""async()=>{await T.reset(1024,1024);const c=T.c,h0=T.hashAll(false);for(let i=0;i<20;i++)T.stroke(T.zig(60,40+i*46,960,30),{brush:i%2?'pincel':'tinta',layer:i%2?0:4,color:'#'+((i*1234567)%0xffffff).toString(16).padStart(6,'0')});
+      const h1=T.hashAll(false),b0=c.Hist.bytes;let t=0;while(c.Hist.stack.slice(0,8).some(e=>e.patches.some(p=>p.c&&p.z!==false))&&t++<200)await T.sleep(100);
+      const b1=c.Hist.bytes,z=c.Hist.stack.filter(e=>e.patches.some(p=>p.z)).length,rec12=c.Hist.stack.slice(-12).every(e=>e.patches.every(p=>p.c));
+      while(c.Hist.pos>0){c.Hist.undo();while(c.Hist.inflating)await c.Hist.inflating}const hu=T.hashAll(false);
+      while(c.Hist.pos<c.Hist.stack.length){c.Hist.redo();while(c.Hist.inflating)await c.Hist.inflating}
+      return{b0,b1,z,rec12,u:hu===h0,r:T.hashAll(false)===h1,max:c.Hist.MAX}}""")
+    rec(G, '14. Los pasos antiguos del historial se comprimen sin pérdida y ocupan menos memoria', r['z'] >= 8 and r['b1'] < r['b0'] * .75 and r['rec12'] and r['max'] == 300, r)
+    rec(G, '14. Deshacer y rehacer a través de pasos comprimidos devuelve el dibujo exacto', r['u'] and r['r'], r)
+    r = a.E("""async()=>{await T.reset(1024,1024);const c=T.c;T.outline(4,300,300,400,400,8);T.clearR(4,690,500,20,6);Object.assign(c.S.fill,{sample:'ref',gap:4,expand:2,tol:12});c.doc.active=0;c.S.color='#ff8800';
+      c.S.fillBg='never';c.doFill(500,500);const hs=T.hashLayer(T.L(0));c.Hist.undo();
+      c.S.fillBg='always';const usa=c.FillBg.use();c.doFill(500,500);const inmediato=T.alpha(0,500,500);await c.FillBg.done;const hb=T.hashLayer(T.L(0));
+      c.Hist.undo();const hu=T.alpha(0,500,500);c.S.fill.sample='layer';T.fillRect(0,100,100,200,200,'#204060');c.doFill(150,150);await c.FillBg.done;const capa=T.px(0,150,150);
+      document.querySelector('#toast').textContent='';c.S.fill.sample='ref';c.doFill(300,500);await c.FillBg.done;const t=T.toast();c.S.fillBg='auto';return{usa,inmediato,igual:hs===hb,hu,capa,t,auto:c.FillBg.use()}}""")
+    rec(G, '16. El relleno en segundo plano da exactamente el mismo resultado que el normal', r['usa'] and r['inmediato'] == 0 and r['igual'] and r['hu'] == 0, r)
+    rec(G, '16. En segundo plano también funcionan los bordes de «Esta capa» y el aviso al tocar la línea', r['capa'][:3] == [255, 136, 0] and 'no sobre la línea' in r['t'] and r['auto'] is False, r)
+    r = a.E("""async()=>{const c=T.c;if(!c.canAlloc(4096,4096,7))return{no:true};
+      c.makeDoc({name:'Grande',w:4096,h:4096,paper:'#fbf6ea',paperVisible:true,tpl:'libre'});c.enterStudio();await T.settle(2);
+      c.doc.active=4;T.setBrush('tinta');const ts=[];c.strokeBegin({x:300,y:600,p:.8,tl:0},false);T.flush();
+      for(let i=0;i<120;i++){const t=performance.now();c.strokeMove({x:300+i*28,y:600+Math.sin(i/10)*900,p:.8,tl:0});c.strokeFlush();T.flush();c.W.c.getImageData(0,0,1,1);ts.push(performance.now()-t)}
+      c.strokeEnd();T.flush();ts.sort((x,y)=>x-y);
+      T.outline(4,1000,2000,2000,1500,10);Object.assign(c.S.fill,{sample:'ref',gap:3,expand:2});c.doc.active=0;c.S.color='#7ad9c4';const bg=c.FillBg.use();
+      let lag=0,last=performance.now();const iv=setInterval(()=>{const n=performance.now();lag=Math.max(lag,n-last-8);last=n},8);c.doFill(2000,2700);await c.FillBg.done;clearInterval(iv);
+      const dentro=T.alpha(0,2000,2700),fuera=T.alpha(0,3500,3800);const hs=[T.hashLayer(T.L(0)),T.hashLayer(T.L(4))],id=c.doc.id;await c.Store.saveNow();await c.showGallery();await c.openProject(id);await T.settle(1);
+      const r={med:ts[60],p95:ts[114],bg,lag,dentro,fuera,igual:T.hashLayer(T.L(0))===hs[0]&&T.hashLayer(T.L(4))===hs[1],max:c.maxLayers(),w:c.doc.w};await c.showGallery();return r}""")
+    if r.get('no'):
+        rec(G, '17. Lienzo de 4096 px (este equipo de pruebas no puede reservarlo)', True, 'omitida')
+    else:
+        if wk:
+            print(f"  (medido, sin contar como prueba) Trazo en 4096 px con el WebKit de Linux: {r['med']:.0f} ms por paso; este motor dibuja por software y no representa al iPad")
+            MEDIDAS['trazo_4096_webkit_ms'] = r['med']
+        else:
+            rec(G, '17. En un lienzo de 4096 px el trazo sigue siendo fluido', r['med'] < 6 and r['p95'] < 14, f"{r['med']:.1f} / {r['p95']:.1f} ms")
+        rec(G, '17. En 4096 px el relleno va en segundo plano y respeta la línea', r['bg'] and r['dentro'] == 255 and r['fuera'] == 0, r)
+        rec(G, '17. Un personaje de 4096 px se guarda y se reabre idéntico', r['igual'] and r['w'] == 4096 and r['max'] == 5, r)
+    a.E("async()=>{await T.c.showGallery();await T.settle(1)}"); a.pg.click('#g-new'); a.wait(250)
+    n = a.E("()=>[...document.querySelectorAll('#np-size button')].map(b=>b.textContent)"); a.pg.click('#np-no')
+    rec(G, '17. Al crear un personaje se ofrecen los tamaños 3072 y 4096, marcados como experimentales', any('4096' in x and 'experimental' in x for x in n) and any('3072' in x for x in n), n)
+    r = a.E("""async()=>{await T.reset(1024,1024);const c=T.c;T.outline(4,300,300,400,400,8);T.clearR(4,690,500,20,30);Object.assign(c.S.fill,{sample:'ref',gap:2,expand:2});c.doc.active=0;document.querySelector('#toast').textContent='';
+      c.doFill(500,500);await T.settle(2);return{pts:c.GapMark.pts,t:T.toast(),ink:T.uiInk()}}""")
+    ok = r['pts'] and any(abs(p['x'] - 700) < 40 and abs(p['y'] - 515) < 40 for p in r['pts'])
+    rec(G, '34. Si el color se sale, un círculo marca dónde está abierta la línea', bool(ok) and 'se salió' in r['t'] and r['ink'] > 0, r)
+
+GROUPS = [('seguridad', g_seguridad), ('mantenimiento', g_mantenimiento), ('lapiz2', g_lapiz2), ('memoria', g_memoria)]
 
 def main():
     t0 = time.time(); args = sys.argv[1:]

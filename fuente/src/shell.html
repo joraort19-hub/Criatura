@@ -251,7 +251,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 </style>
 
   <div class="pop" id="pop-layers" hidden style="right:max(10px,var(--sr));top:calc(62px + var(--st));width:330px">
-    <h3>Capas<span class="sp"></span><button class="ib sm" id="l-add" type="button" aria-label="Nueva capa" title="Nueva capa"><i data-ic="plus"></i></button></h3>
+    <h3>Capas<small id="l-count" style="font:500 13px var(--ui);color:var(--mute);margin-left:4px"></small><span class="sp"></span><button class="ib sm" id="l-add" type="button" aria-label="Nueva capa" title="Nueva capa"><i data-ic="plus"></i></button></h3>
     <div class="body" id="l-list"></div>
   </div>
 
@@ -331,6 +331,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
       <div id="b-list"></div>
       <div class="lab">Ajustes del pincel</div>
       <div class="slider"><span>Estabilizador</span><input type="range" id="b-stream" min="0" max="100"><output id="b-stream-o"></output></div>
+      <div class="row"><span>Estabilizador según la velocidad</span><button class="tog" id="b-vstab" type="button" aria-label="Estabilizador según la velocidad"></button></div>
       <div class="row"><span>Puntas afiladas</span><button class="tog" id="b-taper" type="button" aria-label="Puntas afiladas"></button></div>
       <div class="row"><span>Forma rápida (mantén el lápiz al terminar)</span><button class="tog" id="b-qs" type="button" aria-label="Forma rápida"></button></div>
     </div>
@@ -383,7 +384,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
       <div class="row"><span>Dibujar solo con el Pencil</span></div>
       <div class="seg" id="m-pen" style="width:100%"><button type="button" data-v="auto" style="flex:1">Automático</button><button type="button" data-v="on" style="flex:1">Siempre</button><button type="button" data-v="off" style="flex:1">Nunca</button></div>
       <div class="row" style="margin-top:6px"><span>Curva de presión</span></div>
-      <div class="seg" id="m-curve" style="width:100%"><button type="button" data-v="0.65" style="flex:1">Suave</button><button type="button" data-v="1" style="flex:1">Normal</button><button type="button" data-v="1.6" style="flex:1">Firme</button></div>
+      <div class="seg" id="m-curve" style="width:100%"><button type="button" data-v="0.65" style="flex:1">Suave</button><button type="button" data-v="1" style="flex:1">Normal</button><button type="button" data-v="1.6" style="flex:1">Firme</button><button type="button" data-v="cal" style="flex:1">Personal</button></div>
       <button type="button" data-act="cal"><i data-ic="target"></i>Calibrar la presión con tu mano</button>
       <div class="slider" style="margin-top:6px"><span>Fuerza mínima</span><input type="range" id="m-minp" min="0" max="30"><output id="m-minp-o"></output></div>
       <div class="row"><span>Predicción del trazo (la tinta llega a la punta)</span><button class="tog" id="m-predict" type="button" aria-label="Predicción del trazo"></button></div>

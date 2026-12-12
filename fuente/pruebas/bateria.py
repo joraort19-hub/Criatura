@@ -280,7 +280,7 @@ def g_relleno(a, tag=''):
     rec(G, 'Deshacer un relleno restaura exacto', r['u'], r)
     rec(G, 'Rehacer un relleno lo recupera exacto', r['r'], r)
     r = a.E("""async()=>{await T.reset(1024,1024);T.outline(4,300,300,400,400,8);T.clearR(4,690,500,20,60);Object.assign(T.c.S.fill,{sample:'ref',gap:0});T.c.doc.active=0;T.c.doFill(500,500);return T.toast()}""")
-    rec(G, 'Si el color se sale a casi todo el lienzo, lo avisa', 'casi todo' in r, r)
+    rec(G, 'Si el color se sale a casi todo el lienzo, lo avisa', 'casi todo' in r or 'se salió' in r, r)
 
 # ---------------------------------------------------------------- G5
 def g_lazo(a, tag=''):
@@ -431,7 +431,7 @@ def g_capas(a, tag=''):
     rec(G, 'La capa marcada como referencia define los bordes del relleno', r[0] == 255 and r[1] == 0, r)
     r = a.E("async()=>{await T.reset(1024,1024);T.fillRect(4,100,100,300,300,'#000000');const a=T.comp(200,200);document.querySelector('#t-layers').click();await T.settle(1);document.querySelector('[data-vis=\"4\"]').click();await T.settle(1);const b=T.comp(200,200);T.c.Pop.close();return{a,b}}")
     rec(G, 'Ocultar una capa la quita del dibujo', r['a'][0] == 0 and r['b'][0] > 200, r)
-    r = a.E("async()=>{await T.reset(1024,1024);while(T.c.doc.layers.length<14)T.c.Layers.add();document.querySelector('#t-layers').click();await T.settle(1);const dis=document.querySelector('#l-add').disabled;T.c.Pop.close();return{n:T.c.doc.layers.length,dis}}")
+    r = a.E("async()=>{await T.reset(2048,2048);while(T.c.doc.layers.length<14)T.c.Layers.add();document.querySelector('#t-layers').click();await T.settle(1);const dis=document.querySelector('#l-add').disabled;T.c.Pop.close();return{n:T.c.doc.layers.length,dis}}")
     rec(G, 'Máximo de 14 capas para cuidar la memoria del iPad', r['n'] == 14 and r['dis'], r)
     r = a.E("async()=>{await T.reset(1024,1024);document.querySelector('#t-layers').click();await T.settle(1);document.querySelector('[data-paper=\"#e8f4fb\"]').click();await T.settle(1);const a=T.comp(10,10);T.c.Hist.undo();const b=T.comp(10,10);T.c.Pop.close();return{a,b}}")
     rec(G, 'Cambiar el color del papel', r['a'][:3] == [232, 244, 251], r)
@@ -517,7 +517,7 @@ def g_fuzz(a, n=20):
         rec(G, f'Secuencia aleatoria {k + 1} ({r["pasos"]} pasos): deshacer y rehacer exactos', not r['bad'] and r['d'] <= 2, r)
     r = a.E("""async()=>{await T.reset(2048,2048);for(let i=0;i<120;i++){T.stroke([[10,10,.8],[2030,2030,.8],[10,2030,.8]],{brush:'rotulador',layer:4})}return{b:T.c.Hist.bytes,max:T.c.Hist.MAXB,n:T.c.Hist.stack.length}}""")
     rec(G, 'El historial no pasa de su límite de memoria tras 120 trazos grandes', r['b'] <= r['max'], r)
-    r = a.E("""()=>{const s=T.c.Hist.stack;return s.length>=1&&s.every(e=>(e.patches||[]).every(p=>p.c))}""")
+    r = a.E("""()=>{const s=T.c.Hist.stack;return s.length>=1&&s.every(e=>(e.patches||[]).every(p=>p.c||p.z))}""")
     rec(G, 'Cada paso del historial conserva su copia', r, r)
 
 # ---------------------------------------------------------------- G10
