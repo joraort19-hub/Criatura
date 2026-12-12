@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Criatura Studio</title>
+<meta name="claude:search" content="Estudio de dibujo para crear personajes caricaturescos desde cero en el iPad con Apple Pencil. Ofrece capas con recorte, tinta con puntas afiladas, relleno inteligente que respeta la línea, sombras cel automáticas, piezas de cara y guías de construcción. Interfaz oscura de cristal con lienzo color crema, al estilo de apps profesionales como Procreate.">
+<meta name="theme-color" content="#1c1921">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Criatura">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 48 48%22%3E%3Ccircle cx=%2224%22 cy=%2228%22 r=%2217%22 fill=%22%237ad9c4%22/%3E%3C/svg%3E">
+<!--PWA-->
+<style>
+/*STYLES*/
+</style>
+</head>
+<body>
+
+<style>
+#gallery{position:fixed;inset:0;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;-webkit-overflow-scrolling:touch;background:var(--bg)}
+.g-top{display:flex;align-items:center;gap:12px;padding:calc(18px + var(--st)) max(28px,var(--sr)) 0 max(28px,var(--sl))}
+.mark{display:flex;align-items:center;gap:10px;font:700 24px/1 var(--round);letter-spacing:-.01em}
+.mark svg{width:38px;height:38px}
+.g-top .sp{flex:1}
+.g-hero{position:relative;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:24px;margin:22px max(28px,var(--sr)) 0 max(28px,var(--sl));padding:clamp(28px,4vw,52px);border-radius:30px;background:#5ec8f2;color:#0d2733;overflow:hidden;min-height:340px}
+.g-hero::before{content:"";position:absolute;right:-8%;top:-30%;width:70%;aspect-ratio:1;border-radius:50%;background:#8ad9f7}
+.g-hero::after{content:"";position:absolute;right:6%;bottom:-48%;width:46%;aspect-ratio:1;border-radius:50%;background:#ffd166}
+.g-hero>*{position:relative;z-index:1}
+.g-hero h1{font:700 clamp(34px,4.6vw,52px)/1.04 var(--round);margin:0 0 14px;letter-spacing:-.02em;max-width:12ch}
+.g-hero p{font-size:17px;line-height:1.5;margin:0 0 26px;max-width:40ch;color:#163847}
+.g-hero .mascot{justify-self:center;width:min(100%,380px);filter:drop-shadow(0 18px 24px rgba(13,39,51,.25))}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:46px;padding:0 20px;border-radius:14px;font-weight:600;font-size:16px;background:var(--raised);color:var(--ink);transition:transform .15s,background .15s}
+.btn:active{transform:scale(.97)}
+.btn.pri{background:#1c1921;color:#fff}
+.btn.acc{background:var(--acc);color:var(--acc-ink)}
+.btn.ghost{background:transparent;box-shadow:inset 0 0 0 1px var(--line2)}
+.btn.danger{background:var(--danger);color:#2b0509}
+.g-head{display:flex;align-items:baseline;gap:12px;padding:34px max(28px,var(--sr)) 14px max(28px,var(--sl))}
+.g-head h2{font:700 24px/1.1 var(--round);margin:0}
+.g-head span{color:var(--mute)}
+#g-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:20px;padding:0 max(28px,var(--sr)) calc(40px + var(--sb)) max(28px,var(--sl))}
+.card{position:relative;display:flex;flex-direction:column;border-radius:20px;background:var(--panel);overflow:hidden;text-align:left;box-shadow:inset 0 0 0 1px var(--line);transition:transform .18s}
+.card:active{transform:scale(.98)}
+.card .th{aspect-ratio:1;display:grid;place-items:center;background:var(--desk);overflow:hidden}
+.card .th img{width:100%;height:100%;object-fit:contain}
+.card .nm{padding:12px 14px 2px;font-weight:600;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:48px}
+.card .dt{padding:0 14px 14px;color:var(--mute);font-size:13px}
+.card .more{position:absolute;right:8px;bottom:10px;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:var(--mute)}
+.card.new{align-items:center;justify-content:center;min-height:260px;gap:12px;background:transparent;box-shadow:inset 0 0 0 2px var(--line2);color:var(--mute);font-weight:600}
+.card.new .plus{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:var(--acc-ink)}
+.card.new .plus svg{width:30px;height:30px;stroke-width:2.2}
+@media (max-width:760px){.g-hero{grid-template-columns:1fr;text-align:left}.g-hero .mascot{width:220px;justify-self:end;margin-top:-10px}}
+</style>
+<section id="gallery" hidden>
+  <header class="g-top">
+    <div class="mark"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 20C8 12 6 5 9 3c5 2 9 9 11 15z" fill="#7ad9c4" stroke="#1c1921" stroke-width="2.4" stroke-linejoin="round"/><path d="M34 20c6-8 8-15 5-17-5 2-9 9-11 15z" fill="#7ad9c4" stroke="#1c1921" stroke-width="2.4" stroke-linejoin="round"/><path d="M24 15c11 0 17 8 17 17s-7 13-17 13S7 41 7 32s6-17 17-17z" fill="#7ad9c4" stroke="#1c1921" stroke-width="2.4"/><ellipse cx="18" cy="30" rx="4" ry="5" fill="#fff" stroke="#1c1921" stroke-width="1.6"/><ellipse cx="30" cy="30" rx="4" ry="5" fill="#fff" stroke="#1c1921" stroke-width="1.6"/><ellipse cx="18.8" cy="31.2" rx="2.4" ry="3.2" fill="#1c1921"/><ellipse cx="29.2" cy="31.2" rx="2.4" ry="3.2" fill="#1c1921"/><circle cx="17.6" cy="29.4" r="1" fill="#fff"/><circle cx="28.2" cy="29.4" r="1" fill="#fff"/></svg>Criatura</div>
+    <div class="sp"></div>
+    <button class="btn ghost" id="g-import" type="button"><i data-ic="upload"></i>Importar proyecto</button>
+  </header>
+  <div class="g-hero">
+    <div>
+      <h1>Crea personajes desde la primera línea</h1>
+      <p>Boceta con guías de construcción, entinta con puntas afiladas y colorea con relleno que respeta la línea y sombras cel automáticas.</p>
+      <button class="btn pri" id="g-new" type="button"><i data-ic="plus"></i>Nuevo personaje</button>
+    </div>
+    <svg class="mascot" viewBox="0 0 320 300" aria-label="Mascota de Criatura">
+      <defs><clipPath id="mbody"><path d="M160 74c68 0 102 56 96 116-6 56-44 80-96 80s-90-24-96-80c-6-60 28-116 96-116z"/></clipPath></defs>
+      <ellipse cx="160" cy="278" rx="96" ry="13" fill="rgba(13,39,51,.22)"/>
+      <path d="M232 222c40-6 56-38 46-70 20 18 22 62-14 86-12 8-28 8-36 1z" fill="#7ad9c4" stroke="#1c1921" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M248 214c22-10 30-32 28-52" fill="none" stroke="#4fb3a5" stroke-width="6" stroke-linecap="round"/>
+      <path d="M114 94C86 62 72 26 88 12c22 12 42 44 50 74z" fill="#7ad9c4" stroke="#1c1921" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M206 94c28-32 42-68 26-82-22 12-42 44-50 74z" fill="#7ad9c4" stroke="#1c1921" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M115 80c-15-21-21-40-17-50 11 9 22 30 28 48z" fill="#ffb3c7"/>
+      <path d="M205 80c15-21 21-40 17-50-11 9-22 30-28 48z" fill="#ffb3c7"/>
+      <path d="M160 74c68 0 102 56 96 116-6 56-44 80-96 80s-90-24-96-80c-6-60 28-116 96-116z" fill="#7ad9c4"/>
+      <g clip-path="url(#mbody)">
+        <path d="M236 110c30 46 26 124-24 150-26 14-70 18-104 8 82-4 132-56 128-158z" fill="#4fb3a5"/>
+        <ellipse cx="160" cy="214" rx="60" ry="48" fill="#fff1d6" stroke="#1c1921" stroke-width="3.5"/>
+        <path d="M206 196c6 22-6 46-30 58 22-2 40-22 40-44z" fill="#f1d9ae"/>
+      </g>
+      <path d="M160 74c68 0 102 56 96 116-6 56-44 80-96 80s-90-24-96-80c-6-60 28-116 96-116z" fill="none" stroke="#1c1921" stroke-width="5"/>
+      <path d="M94 140c5-24 22-42 46-50" fill="none" stroke="#c9f5ea" stroke-width="7" stroke-linecap="round"/>
+      <ellipse cx="128" cy="150" rx="21" ry="27" fill="#fff" stroke="#1c1921" stroke-width="4.5"/>
+      <ellipse cx="192" cy="150" rx="21" ry="27" fill="#fff" stroke="#1c1921" stroke-width="4.5"/>
+      <ellipse cx="133" cy="157" rx="13" ry="17" fill="#1c1921"/>
+      <ellipse cx="187" cy="157" rx="13" ry="17" fill="#1c1921"/>
+      <circle cx="127" cy="147" r="5.5" fill="#fff"/><circle cx="138" cy="164" r="2.6" fill="#fff"/>
+      <circle cx="181" cy="147" r="5.5" fill="#fff"/><circle cx="192" cy="164" r="2.6" fill="#fff"/>
+      <ellipse cx="104" cy="184" rx="13" ry="7.5" fill="#ff8fab" opacity=".75"/>
+      <ellipse cx="216" cy="184" rx="13" ry="7.5" fill="#ff8fab" opacity=".75"/>
+      <path d="M146 184q7 10 14 2 7 8 14-2" fill="none" stroke="#1c1921" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M163 188h7l-3.5 8z" fill="#fff" stroke="#1c1921" stroke-width="2.4" stroke-linejoin="round"/>
+      <ellipse cx="96" cy="214" rx="15" ry="12" fill="#7ad9c4" stroke="#1c1921" stroke-width="4.5"/>
+      <ellipse cx="224" cy="214" rx="15" ry="12" fill="#7ad9c4" stroke="#1c1921" stroke-width="4.5"/>
+      <ellipse cx="124" cy="266" rx="27" ry="13" fill="#7ad9c4" stroke="#1c1921" stroke-width="4.5"/>
+      <ellipse cx="196" cy="266" rx="27" ry="13" fill="#7ad9c4" stroke="#1c1921" stroke-width="4.5"/>
+      <path d="M44 70l5 13 13 5-13 5-5 13-5-13-13-5 13-5z" fill="#fff"/>
+      <path d="M282 42l4 9 9 4-9 4-4 9-4-9-9-4 9-4z" fill="#fff"/>
+      <path d="M40 200l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#ffd166"/>
+    </svg>
+  </div>
+  <div class="g-head"><h2>Tus personajes</h2><span id="g-count"></span></div>
+  <div id="g-grid"></div>
+</section>
+
+<style>
+#studio{position:fixed;inset:0;overflow:hidden;background:var(--desk);touch-action:none}
+#view{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.glass{background:var(--glass);-webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5);box-shadow:var(--shadow),inset 0 0 0 1px var(--line)}
+#top{position:absolute;left:0;right:0;top:0;height:calc(54px + var(--st));padding:var(--st) max(10px,var(--sr)) 0 max(10px,var(--sl));display:flex;align-items:center;gap:4px;z-index:5;background:rgba(28,25,33,.78);-webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5);border-bottom:1px solid var(--line)}
+.ib{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:var(--ink);transition:background .15s,color .15s,transform .12s;position:relative}
+.ib:active{transform:scale(.92)}
+.ib.on{background:var(--acc);color:var(--acc-ink)}
+.ib[disabled]{opacity:.32;pointer-events:none}
+.ib.sm{width:38px;height:38px}
+#t-name{max-width:30vw;height:40px;padding:0 10px;border-radius:10px;font-weight:600;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#t-save{color:var(--dim);font-size:13px;white-space:nowrap}
+#top .sp{flex:1}
+.sep{width:1px;height:24px;background:var(--line2);margin:0 6px;flex:none}
+#t-color{width:44px;height:44px;border-radius:50%;display:grid;place-items:center}
+#t-color span{width:32px;height:32px;border-radius:50%;box-shadow:0 0 0 2px rgba(255,255,255,.9),0 0 0 4px rgba(0,0,0,.35)}
+@media (max-width:700px){#t-save{display:none}#t-name{max-width:24vw}}
+</style>
+<section id="studio" hidden>
+  <canvas id="view" aria-label="Lienzo de dibujo"></canvas>
+
+  <header id="top">
+    <button class="ib" id="t-gallery" type="button" aria-label="Galería" title="Galería"><i data-ic="grid"></i></button>
+    <button id="t-name" type="button" title="Cambiar nombre">Personaje</button>
+    <span id="t-save"></span>
+    <div class="sp"></div>
+    <button class="ib" id="t-undo" type="button" aria-label="Deshacer" title="Deshacer"><i data-ic="undo"></i></button>
+    <button class="ib" id="t-redo" type="button" aria-label="Rehacer" title="Rehacer"><i data-ic="redo"></i></button>
+    <span class="sep"></span>
+    <button class="ib" id="t-magic" type="button" aria-label="Pintura mágica" title="Pintura mágica"><i data-ic="wand"></i></button>
+    <button class="ib" id="t-menu" type="button" aria-label="Exportar y ajustes" title="Exportar y ajustes"><i data-ic="share"></i></button>
+    <button class="ib" id="t-layers" type="button" aria-label="Capas" title="Capas"><i data-ic="layers"></i></button>
+    <button id="t-color" type="button" aria-label="Color" title="Color"><span id="t-swatch"></span></button>
+  </header>
+
+<style>
+#opts{position:absolute;top:calc(64px + var(--st));left:50%;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:6px;padding:5px;border-radius:16px;max-width:calc(100vw - 170px);overflow-x:auto;scrollbar-width:none;touch-action:pan-x}
+#opts::-webkit-scrollbar{display:none}
+#opts:empty{display:none}
+.ob{height:38px;padding:0 12px;border-radius:11px;display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:600;color:var(--ink);white-space:nowrap;flex:none}
+.ob:active{background:var(--hover)}
+.ob.on{background:var(--acc);color:var(--acc-ink)}
+.ob svg.i{width:19px;height:19px}
+.ob.pri{background:var(--acc);color:var(--acc-ink)}
+.olbl{color:var(--mute);font-size:13px;padding:0 4px 0 8px;white-space:nowrap;flex:none}
+.seg{display:inline-flex;background:rgba(0,0,0,.25);border-radius:11px;padding:2px;flex:none}
+.seg button{height:34px;padding:0 11px;border-radius:9px;font-size:14px;font-weight:600;color:var(--mute);white-space:nowrap}
+.seg button.on{background:var(--raised);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.mini{display:inline-flex;align-items:center;gap:8px;flex:none;padding:0 6px}
+.mini input{width:96px}
+.mini output{min-width:22px;font-size:13px;color:var(--mute);text-align:right;font-variant-numeric:tabular-nums}
+.brushchip canvas{width:54px;height:22px}
+input[type=range]{-webkit-appearance:none;appearance:none;height:28px;background:transparent;touch-action:none}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--line2)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;margin-top:-9px;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--line2)}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:0}
+</style>
+  <div id="opts" class="glass"></div>
+
+<style>
+#left{position:absolute;left:max(10px,var(--sl));top:50%;transform:translateY(-50%);z-index:4;width:56px;padding:10px 0;border-radius:22px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.vs{position:relative;width:44px;height:clamp(110px,22vh,170px);border-radius:14px;touch-action:none;cursor:ns-resize}
+.vs .tr{position:absolute;left:19px;width:6px;top:10px;bottom:10px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}
+.vs .fl{position:absolute;left:0;right:0;bottom:0;background:var(--acc2)}
+.vs .th{position:absolute;left:8px;width:28px;height:16px;margin-top:-8px;border-radius:8px;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.45)}
+.vs .bub{position:absolute;left:52px;margin-top:-16px;height:32px;padding:0 10px;border-radius:10px;display:none;align-items:center;gap:8px;white-space:nowrap;font-size:13px;font-weight:600;background:var(--glass2);box-shadow:var(--shadow)}
+.vs.drag .bub{display:flex}
+.vs .bub i{display:block;border-radius:50%;background:var(--ink)}
+.vlbl{font-size:13px;color:var(--mute);margin-top:-4px}
+.tones{display:flex;flex-direction:column;gap:7px;padding-top:4px}
+.tones button{width:30px;height:30px;border-radius:50%;box-shadow:0 0 0 2px rgba(255,255,255,.18)}
+</style>
+  <aside id="left" class="glass">
+    <div class="vs" id="s-size" role="slider" aria-label="Tamaño" tabindex="0"><div class="tr"><div class="fl"></div></div><div class="th"></div><div class="bub"><i></i><span></span></div></div>
+    <div class="vlbl">Tamaño</div>
+    <div class="vs" id="s-opa" role="slider" aria-label="Opacidad" tabindex="0"><div class="tr"><div class="fl"></div></div><div class="th"></div><div class="bub"><span></span></div></div>
+    <div class="vlbl">Opacidad</div>
+    <div class="tones" aria-label="Tonos automáticos">
+      <button type="button" id="q-light" title="Luz del color actual" aria-label="Luz del color actual"></button>
+      <button type="button" id="q-shadow" title="Sombra del color actual" aria-label="Sombra del color actual"></button>
+    </div>
+    <button class="ib sm" id="q-fit" type="button" aria-label="Encajar lienzo" title="Encajar lienzo"><i data-ic="fit"></i></button>
+  </aside>
+
+<style>
+#tools{position:absolute;right:max(10px,var(--sr));top:50%;transform:translateY(-50%);z-index:4;width:56px;padding:6px;border-radius:22px;display:flex;flex-direction:column;align-items:center;gap:3px}
+#tools .ib{width:44px;height:44px}
+#tools .sep{width:26px;height:1px;margin:5px 0}
+</style>
+  <nav id="tools" class="glass" aria-label="Herramientas">
+    <button class="ib" data-tool="brush" type="button" title="Pincel (B)" aria-label="Pincel"><i data-ic="brush"></i></button>
+    <button class="ib" data-tool="eraser" type="button" title="Borrador (E)" aria-label="Borrador"><i data-ic="eraser"></i></button>
+    <button class="ib" data-tool="fill" type="button" title="Relleno inteligente (G)" aria-label="Relleno inteligente"><i data-ic="bucket"></i></button>
+    <button class="ib" data-tool="lasso" type="button" title="Lazo (L)" aria-label="Lazo"><i data-ic="lasso"></i></button>
+    <button class="ib" data-tool="transform" type="button" title="Transformar (V)" aria-label="Transformar"><i data-ic="move"></i></button>
+    <button class="ib" data-tool="picker" type="button" title="Cuentagotas (I)" aria-label="Cuentagotas"><i data-ic="pipette"></i></button>
+    <span class="sep"></span>
+    <button class="ib" id="b-parts" type="button" title="Piezas de personaje" aria-label="Piezas de personaje"><i data-ic="face"></i></button>
+    <button class="ib" id="b-guides" type="button" title="Guías de construcción" aria-label="Guías de construcción"><i data-ic="guides"></i></button>
+    <button class="ib" id="b-sym" type="button" title="Simetría" aria-label="Simetría"><i data-ic="sym"></i></button>
+  </nav>
+
+<style>
+.pop{position:absolute;z-index:8;border-radius:20px;background:var(--glass2);-webkit-backdrop-filter:blur(24px) saturate(1.5);backdrop-filter:blur(24px) saturate(1.5);box-shadow:var(--shadow),inset 0 0 0 1px var(--line2);display:flex;flex-direction:column;max-height:calc(100% - 90px - var(--st) - var(--sb));overflow:hidden;transform-origin:top right;animation:popin .16s ease-out}
+@keyframes popin{from{opacity:0;transform:scale(.96) translateY(-4px)}}
+.pop>h3{margin:0;padding:16px 18px 10px;font:700 18px/1.2 var(--round);display:flex;align-items:center;gap:8px}
+.pop>h3 .sp{flex:1}
+.pop .body{overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;padding:0 14px 14px}
+.lab{font-size:13px;color:var(--mute);margin:14px 4px 8px;font-weight:600}
+.row{display:flex;align-items:center;gap:10px;min-height:44px}
+.row>span{flex:1}
+.tog{width:50px;height:30px;border-radius:15px;background:rgba(255,255,255,.14);position:relative;flex:none;transition:background .15s}
+.tog::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .18s;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.tog.on{background:var(--acc)}
+.tog.on::after{transform:translateX(20px)}
+.slider{display:flex;align-items:center;gap:10px;min-height:44px}
+.slider span{width:104px;flex:none;font-size:14px}
+.slider input{flex:1}
+.slider output{width:44px;text-align:right;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+</style>
+
+  <div class="pop" id="pop-layers" hidden style="right:max(10px,var(--sr));top:calc(62px + var(--st));width:330px">
+    <h3>Capas<span class="sp"></span><button class="ib sm" id="l-add" type="button" aria-label="Nueva capa" title="Nueva capa"><i data-ic="plus"></i></button></h3>
+    <div class="body" id="l-list"></div>
+  </div>
+
+<style>
+.lr{display:flex;align-items:center;gap:10px;padding:6px;border-radius:14px;margin-bottom:4px;position:relative}
+.lr.act{background:rgba(94,200,242,.16);box-shadow:inset 0 0 0 1.5px var(--acc)}
+.lr.clip{margin-left:22px}
+.lr.clip::before{content:"";position:absolute;left:-14px;top:12px;width:9px;height:18px;border-left:2px solid var(--mute);border-bottom:2px solid var(--mute);border-bottom-left-radius:6px}
+.lr canvas{width:52px;height:52px;border-radius:9px;flex:none;background:#fff;box-shadow:inset 0 0 0 1px var(--line2)}
+.lr .lm{flex:1;display:flex;flex-direction:column;gap:2px;text-align:left;min-height:44px;justify-content:center}
+.lr .ln{font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lr .lt{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lr .ib{width:40px;height:40px;color:var(--mute)}
+.lr.hid .ln,.lr.hid canvas{opacity:.4}
+.lopt{background:rgba(0,0,0,.2);border-radius:14px;padding:6px 12px 10px;margin:-2px 0 8px}
+.lopt input[type=text]{width:100%;height:42px;border-radius:10px;border:0;background:rgba(255,255,255,.08);padding:0 12px;font-size:16px;margin:8px 0 4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{height:34px;padding:0 11px;border-radius:10px;font-size:13px;font-weight:600;background:rgba(255,255,255,.07);color:var(--mute)}
+.chips button.on{background:var(--acc);color:var(--acc-ink)}
+.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
+.acts button{height:58px;border-radius:12px;background:rgba(255,255,255,.07);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px;color:var(--ink)}
+.acts button svg.i{width:20px;height:20px}
+.acts button.dz{color:var(--danger)}
+.paper-row{display:flex;align-items:center;gap:10px;padding:8px 6px;margin-top:6px;border-top:1px solid var(--line)}
+.paper-row .pw{width:52px;height:36px;border-radius:9px;box-shadow:inset 0 0 0 1px var(--line2)}
+.paper-row span{flex:1;font-weight:600}
+</style>
+
+<style>
+#pop-color .sv{position:relative;height:180px;border-radius:14px;overflow:hidden;touch-action:none}
+#pop-color .sv canvas{width:100%;height:100%;display:block}
+.knob{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.4),0 2px 6px rgba(0,0,0,.4);pointer-events:none}
+#c-hue{position:relative;height:30px;border-radius:15px;margin-top:12px;background:linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00);touch-action:none}
+#c-hue .knob{top:50%}
+.crow{display:flex;align-items:center;gap:10px;margin-top:12px}
+.crow .cur{width:44px;height:44px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--line2);flex:none}
+.crow input{flex:1;height:44px;border-radius:12px;border:0;background:rgba(255,255,255,.08);padding:0 12px;font-size:16px;font-variant-numeric:tabular-nums;text-transform:uppercase}
+.tonerow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.tonerow button{height:46px;border-radius:12px;position:relative;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.tonerow button.on{box-shadow:0 0 0 2px var(--ink)}
+.tonecap{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;font-size:13px;color:var(--mute);text-align:center;margin-top:4px}
+.sw{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+.sw button{aspect-ratio:1;border-radius:10px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.sw button.on{box-shadow:0 0 0 2px var(--ink)}
+.palsel{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;touch-action:pan-x;padding-bottom:8px}
+.palsel::-webkit-scrollbar{display:none}
+.palsel button{flex:none;height:32px;padding:0 11px;border-radius:10px;font-size:13px;font-weight:600;background:rgba(255,255,255,.07);color:var(--mute);white-space:nowrap}
+.palsel button.on{background:var(--ink);color:var(--bg)}
+</style>
+  <div class="pop" id="pop-color" hidden style="right:max(10px,var(--sr));top:calc(62px + var(--st));width:330px">
+    <h3>Color</h3>
+    <div class="body">
+      <div class="sv" id="c-sv"><canvas width="600" height="360"></canvas><div class="knob"></div></div>
+      <div id="c-hue"><div class="knob"></div></div>
+      <div class="crow"><div class="cur" id="c-cur"></div><input id="c-hex" type="text" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Código hexadecimal"></div>
+      <div class="lab">Tonos automáticos para color cel</div>
+      <div class="tonerow" id="c-tones"></div>
+      <div class="tonecap"><span>Sombra profunda</span><span>Sombra</span><span>Base</span><span>Luz</span><span>Brillo</span></div>
+      <div class="lab">Paletas</div>
+      <div class="palsel" id="c-pals"></div>
+      <div class="sw" id="c-sw"></div>
+      <div class="lab">Recientes</div>
+      <div class="sw" id="c-recent"></div>
+    </div>
+  </div>
+
+<style>
+.bl{display:flex;align-items:center;gap:12px;width:100%;padding:8px 10px;border-radius:14px;text-align:left}
+.bl.on{background:rgba(94,200,242,.16);box-shadow:inset 0 0 0 1.5px var(--acc)}
+.bl canvas{width:120px;height:40px;flex:none;border-radius:8px;background:#f7f1e3}
+.bl b{display:block;font-size:15px}
+.bl small{display:block;font-size:13px;color:var(--mute)}
+</style>
+  <div class="pop" id="pop-brush" hidden style="left:50%;top:calc(116px + var(--st));width:360px;margin-left:-180px;transform-origin:top center">
+    <h3 id="b-title">Pinceles</h3>
+    <div class="body">
+      <div id="b-list"></div>
+      <div class="lab">Ajustes del pincel</div>
+      <div class="slider"><span>Estabilizador</span><input type="range" id="b-stream" min="0" max="100"><output id="b-stream-o"></output></div>
+      <div class="row"><span>Puntas afiladas</span><button class="tog" id="b-taper" type="button" aria-label="Puntas afiladas"></button></div>
+      <div class="row"><span>Forma rápida (mantén el lápiz al terminar)</span><button class="tog" id="b-qs" type="button" aria-label="Forma rápida"></button></div>
+    </div>
+  </div>
+
+<style>
+.pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pgrid button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border-radius:14px;background:rgba(255,255,255,.06);font-size:13px;color:var(--ink)}
+.pgrid button:active{background:var(--hover)}
+.pgrid canvas{width:84px;height:56px;border-radius:8px;background:#f7f1e3}
+.hint{font-size:13px;color:var(--mute);line-height:1.45;margin:4px 4px 12px}
+</style>
+  <div class="pop" id="pop-parts" hidden style="right:calc(76px + var(--sr));top:calc(62px + var(--st));width:330px">
+    <h3>Piezas de personaje</h3>
+    <div class="body"><p class="hint">Toca una pieza: aparece en la capa actual lista para mover, girar y escalar. El trazo usa el color y el grosor de tu tinta.</p><div class="pgrid" id="p-grid"></div></div>
+  </div>
+
+  <div class="pop" id="pop-guides" hidden style="right:calc(76px + var(--sr));top:calc(62px + var(--st));width:330px">
+    <h3>Guías de construcción<span class="sp"></span><button class="tog" id="g-vis" type="button" aria-label="Mostrar guías"></button></h3>
+    <div class="body">
+      <p class="hint">Formas base que no se imprimen. Dibuja encima en la capa Boceto y luego entinta.</p>
+      <div class="pgrid" id="gd-grid"></div>
+      <div class="slider"><span>Opacidad</span><input type="range" id="g-opa" min="10" max="100"><output id="g-opa-o"></output></div>
+      <button class="btn ghost" id="g-stamp" type="button" style="width:100%;margin-top:6px"><i data-ic="pencil"></i>Copiar guías al Boceto</button>
+    </div>
+  </div>
+
+<style>
+.menu>button{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:0 12px;border-radius:12px;font-size:15px;text-align:left}
+.menu>button:active{background:var(--hover)}
+.menu .seg{display:flex}
+.menu hr{border:0;border-top:1px solid var(--line);margin:6px 4px}
+</style>
+  <div class="pop" id="pop-menu" hidden style="right:calc(100px + var(--sr));top:calc(62px + var(--st));width:310px">
+    <h3>Proyecto</h3>
+    <div class="body menu">
+      <button type="button" data-act="png"><i data-ic="image"></i>Exportar imagen PNG</button>
+      <button type="button" data-act="pngt"><i data-ic="image"></i>Exportar PNG sin papel</button>
+      <button type="button" data-act="backup"><i data-ic="save"></i>Guardar copia del proyecto</button>
+      <hr>
+      <button type="button" data-act="ref"><i data-ic="upload"></i>Importar imagen de referencia</button>
+      <button type="button" data-act="flip"><i data-ic="fliph"></i>Ver lienzo en espejo</button>
+      <hr>
+      <div class="lab">Apple Pencil</div>
+      <div class="row"><span>Dibujar solo con el Pencil</span></div>
+      <div class="seg" id="m-pen" style="width:100%"><button type="button" data-v="auto" style="flex:1">Automático</button><button type="button" data-v="on" style="flex:1">Siempre</button><button type="button" data-v="off" style="flex:1">Nunca</button></div>
+      <div class="row" style="margin-top:6px"><span>Curva de presión</span></div>
+      <div class="seg" id="m-curve" style="width:100%"><button type="button" data-v="0.65" style="flex:1">Suave</button><button type="button" data-v="1" style="flex:1">Normal</button><button type="button" data-v="1.6" style="flex:1">Firme</button></div>
+      <div class="row" style="margin-top:6px"><span>Mostrar contorno del pincel</span><button class="tog" id="m-cursor" type="button" aria-label="Mostrar contorno del pincel"></button></div>
+    </div>
+  </div>
+
+<style>
+#sheet-magic{left:50%;bottom:calc(18px + var(--sb));top:auto;width:min(560px,calc(100vw - 32px));transform:translateX(-50%);transform-origin:bottom center;animation:sheetin .2s ease-out}
+@keyframes sheetin{from{opacity:0;transform:translate(-50%,10px)}}
+#sheet-magic .foot{display:flex;gap:10px;justify-content:flex-end;padding:4px 14px 14px}
+</style>
+  <div class="pop" id="sheet-magic" hidden>
+    <h3>Pintura mágica<span class="sp"></span></h3>
+    <div class="body">
+      <p class="hint">Cambia el color de la capa sin repintar. Si tus sombras están en Multiplicar, basta con cambiar Color base.</p>
+      <div class="seg" id="mg-target" style="margin-bottom:10px"><button type="button" data-v="layer">Solo esta capa</button><button type="button" data-v="group">También sombras y brillos recortados</button></div>
+      <div class="palsel" id="mg-pre"></div>
+      <div class="slider"><span>Tono</span><input type="range" id="mg-h" min="-180" max="180" value="0"><output id="mg-h-o"></output></div>
+      <div class="slider"><span>Saturación</span><input type="range" id="mg-s" min="-100" max="100" value="0"><output id="mg-s-o"></output></div>
+      <div class="slider"><span>Brillo</span><input type="range" id="mg-b" min="-100" max="100" value="0"><output id="mg-b-o"></output></div>
+    </div>
+    <div class="foot"><button class="btn ghost" id="mg-cancel" type="button">Cancelar</button><button class="btn acc" id="mg-ok" type="button">Aplicar</button></div>
+  </div>
+
+<style>
+#coach{position:absolute;left:calc(78px + var(--sl));bottom:calc(16px + var(--sb));z-index:6;width:min(340px,calc(100vw - 170px));border-radius:20px;padding:16px 16px 12px}
+#coach h4{margin:0 0 8px;font:700 17px/1.2 var(--round)}
+#coach ul{margin:0;padding:0;list-style:none;display:grid;gap:8px;font-size:14px;line-height:1.4;color:#ddd6e4}
+#coach li{display:flex;gap:10px;align-items:flex-start}
+#coach li svg.i{width:20px;height:20px;color:var(--acc);margin-top:1px}
+#coach .ok{margin-top:12px;width:100%}
+</style>
+  <div id="coach" class="glass" hidden>
+    <h4>Tu estudio está listo</h4>
+    <ul>
+      <li><i data-ic="pencil"></i><span>Dibuja con el Apple Pencil; con un dedo mueves el lienzo y con dos lo acercas o giras.</span></li>
+      <li><i data-ic="undo"></i><span>Toca con dos dedos para deshacer y con tres para rehacer.</span></li>
+      <li><i data-ic="bucket"></i><span>Entinta en la capa Línea y rellena en Color base: el relleno respeta la línea aunque tenga pequeños huecos.</span></li>
+      <li><i data-ic="brush"></i><span>Pinta en Sombras con cualquier tono violeta claro: se recorta al color y oscurece solo.</span></li>
+    </ul>
+    <button class="btn acc ok" id="coach-ok" type="button">Entendido</button>
+  </div>
+</section>
+
+<style>
+#modal{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:rgba(10,8,14,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);padding:20px;animation:fade .15s}
+@keyframes fade{from{opacity:0}}
+.dlg{width:min(460px,100%);max-height:calc(100% - 20px);overflow-y:auto;touch-action:pan-y;border-radius:24px;background:var(--panel);box-shadow:var(--shadow),inset 0 0 0 1px var(--line2);padding:22px}
+.dlg.wide{width:min(760px,100%)}
+.dlg h2{margin:0 0 6px;font:700 22px/1.2 var(--round)}
+.dlg p{margin:0 0 14px;color:var(--mute);line-height:1.5}
+.dlg input[type=text]{width:100%;height:48px;border-radius:12px;border:0;background:rgba(255,255,255,.08);padding:0 14px;font-size:16px}
+.dlg .foot{display:flex;gap:10px;justify-content:flex-end;position:sticky;bottom:-22px;margin:20px -22px -22px;padding:14px 22px 22px;background:var(--panel);border-radius:0 0 24px 24px}
+.tpls{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tpl{display:flex;flex-direction:column;gap:8px;align-items:stretch;padding:8px;border-radius:16px;background:rgba(255,255,255,.05);text-align:left;font-size:14px;font-weight:600}
+.tpl canvas{width:100%;aspect-ratio:4/3;border-radius:10px;background:#f7f1e3}
+.tpl small{display:block;color:var(--mute);font-weight:400;font-size:13px;margin-top:-4px}
+.tpl.on{background:rgba(94,200,242,.16);box-shadow:inset 0 0 0 2px var(--acc)}
+.dlg .lab{margin:18px 2px 8px}
+#toast{position:fixed;left:50%;bottom:calc(26px + var(--sb));transform:translate(-50%,10px);z-index:30;max-width:calc(100vw - 40px);padding:12px 18px;border-radius:14px;background:rgba(245,241,248,.96);color:#1c1921;font-weight:600;font-size:15px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+body.sheet #toast{bottom:auto;top:calc(122px + var(--st))}
+#boot{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);color:var(--mute);font:600 16px var(--ui);z-index:40}
+</style>
+<div id="modal" hidden></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="boot">Abriendo Criatura…</div>
+<input type="file" id="f-img" accept="image/*" hidden>
+<input type="file" id="f-proj" accept=".json,.criatura,application/json" hidden>
+
+<script>
+/*SCRIPT*/
+</script>
+</body>
+</html>
