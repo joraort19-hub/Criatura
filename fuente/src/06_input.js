@@ -6,7 +6,7 @@ const S={
   pen:lsGet('pen','auto'),curve:lsGet('curve',1),minPress:lsGet('minPress',0),cursor:lsGet('cursor',true),qs:lsGet('qs',true),
   predict:lsGet('predict',true),palm:lsGet('palm',true),fingerPick:lsGet('fingerPick',true),
   cal:lsGet('cal',null),calOn:lsGet('calOn',false),vstab:lsGet('vstab',true),palmLearn:lsGet('palmLearn',true),adapt:lsGet('adapt',true),
-  magicTarget:'layer',palette:lsGet('palette',0),memTier:lsGet('memTier','normal'),fillBg:'auto',
+  magicTarget:'layer',palette:lsGet('palette',0),behind:false,memTier:lsGet('memTier','normal'),fillBg:'auto',
   lefty:lsGet('lefty',false),uiScale:lsGet('uiScale',1),keys:lsGet('keys',{}),gest:Object.assign({tap2:'undo',tap3:'redo',dbl:'none',pinchFit:true},lsGet('gest',{}))
 };
 
@@ -97,6 +97,7 @@ function fingerPick(info){
 function beginAction(info,e){
   if(Magic.on)return;
   const p=toDoc(info.x,info.y),tool=S.tool;
+  if(ShapeEdit.on){const i=ShapeEdit.hit(info.x,info.y);if(i<0){ShapeEdit.done();return}P.act={type:info.type,id:info.id,tool:'shape',h:i};return}
   P.act={type:info.type,id:info.id,tool,p0:p};
   if(tool==='brush'||tool==='eraser'){
     const L=activeLayer();if(!L.visible){toast('La capa «'+L.name+'» está oculta');P.act=null;return}
@@ -131,6 +132,11 @@ function onMove(e){
     if(S.qs&&s&&!s.locked&&dist(info,a.still)>4){a.still={x:info.x,y:info.y};clearTimeout(a.qs);a.qs=setTimeout(()=>{if(P.act===a&&Stroke.live&&!Stroke.live.locked)quickShape()},650)}
   }else if(a.tool==='lasso'&&Lasso.pts){const q=toDoc(info.x,info.y),l=Lasso.pts[Lasso.pts.length-1];if(dist(q,l)>1.5/V.s){Lasso.pts.push(q);V.uiDirty=true}}
   else if(a.tool==='transform')xformMove(toDoc(info.x,info.y));
+  else if(a.tool==='shape')ShapeEdit.drag(a.h,toDoc(info.x,info.y));
+  else if(a.tool==='fill'){
+    if(!a.drag&&Math.hypot(info.x-info.x0,info.y-info.y0)>=12){a.drag=true;a.h0=Hist.pos;fillDragAt(a,toDoc(info.x0,info.y0))}
+    if(a.drag&&(!a.lastF||Math.hypot(info.x-a.lastF.x,info.y-a.lastF.y)>6)){a.lastF={x:info.x,y:info.y};fillDragAt(a,toDoc(info.x,info.y))}
+  }
 }
 function onUp(e){
   if(Rec.on)Rec.event(e,'u');
@@ -161,7 +167,7 @@ function finishAction(a,info,cancelled){
   clearTimeout(a.qs);P.act=null;
   if(a.picking){V.loupe=null;placeLoupe();if(a.col){setColor(a.col);if(a.tool==='picker'&&!a.finger&&S.prevTool!=='picker')setTool(S.prevTool)}return}
   if(a.tool==='brush'||a.tool==='eraser'){if(cancelled&&info.type==='touch')strokeAbort();else strokeEnd()}
-  else if(a.tool==='fill'){if(Math.hypot(info.x-info.x0,info.y-info.y0)<12){const q=toDoc(info.x0,info.y0);doFill(q.x,q.y)}}
+  else if(a.tool==='fill'){if(a.drag){if(Hist.merge(a.h0,'relleno múltiple'))toast('Zonas rellenadas: '+(Hist.stack[Hist.pos-1].patches.length),1400)}else if(Math.hypot(info.x-info.x0,info.y-info.y0)<12){const q=toDoc(info.x0,info.y0);doFill(q.x,q.y)}}
   else if(a.tool==='lasso')lassoEnd();
   else if(a.tool==='transform')xformUp();
 }
@@ -185,7 +191,7 @@ function bindInput(){
   el.addEventListener('contextmenu',e=>e.preventDefault());
   el.addEventListener('wheel',e=>{e.preventDefault();const u=e.deltaMode===1?16:e.deltaMode===2?V.h:1,dx=e.deltaX*u,dy=e.deltaY*u;if(e.ctrlKey||e.metaKey)zoomAt(e.clientX,e.clientY,Math.exp(-clamp(dy,-120,120)*.01));else{V.x-=dx;V.y-=dy;V.viewDirty=true}},{passive:false});
   ['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault()));
-  document.addEventListener('visibilitychange',()=>{if(document.hidden){const a=P.act;if(a)finishAction(a,P.ptr.get(a.id)||{type:a.type,x:0,y:0,x0:0,y0:0},false);P.ptr.clear();P.nav=null;P.gest=null}});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){if(ShapeEdit.on)ShapeEdit.done();const a=P.act;if(a)finishAction(a,P.ptr.get(a.id)||{type:a.type,x:0,y:0,x0:0,y0:0},false);P.ptr.clear();P.nav=null;P.gest=null}});
   addEventListener('keydown',e=>{
     if($('#studio').hidden||!$('#modal').hidden)return;
     if(e.target.matches&&e.target.matches('input,textarea,select'))return;

@@ -9,6 +9,7 @@ const RENDER={layers:()=>renderLayers(),color:()=>renderColor(),brush:()=>render
 
 /* ===== Herramientas ===== */
 function setTool(t,keep){
+  if(ShapeEdit.on)ShapeEdit.done();
   if(t!=='transform'&&Float.cur)Float.commit();
   if(t==='transform'&&!keep&&!Float.cur){Float.begin(activeLayer());return}
   if(S.tool!==t&&S.tool!=='picker'&&S.tool!=='transform')S.prevTool=S.tool;
@@ -24,15 +25,23 @@ function layerChip(){const L=activeLayer();return`<button class="ob" type="butto
 function renderOpts(){
   const o=$('#opts');if(!doc){o.innerHTML='';return}
   const t=S.tool;let h='';
-  if(t==='brush'||t==='eraser'){
-    const B=brushById(curBrushId());
-    h=`<button class="ob brushchip" type="button" id="o-brush"><canvas width="108" height="44"></canvas>${esc(B.name)}${ic('down')}</button><span class="sep"></span>${layerChip()}`;
+  Last.shown='';
+  if(ShapeEdit.on){
+    h=`<span class="olbl">Mueve los puntos para ajustar la forma</span><button class="ob" type="button" data-se="cancel">${ic('x')}Cancelar</button><button class="ob pri" type="button" data-se="ok">${ic('check')}Listo</button>`;Last.shown='edit';
+  }else if(t==='brush'||t==='eraser'){
+    const B=brushById(curBrushId());let ex='';
+    if(t==='brush')ex+=`<button class="ob${S.behind?' on':''}" type="button" id="o-behind" title="Pinta solo donde todavía no hay nada">Detrás</button>`;
+    if(lastValid()){
+      if(Last.shape){ex+=`<button class="ob" type="button" id="o-shape">${ic('pencil')}Editar forma</button>`;Last.shown='shape'}
+      else{ex+=`<label class="mini"><span class="olbl">Suavizar trazo</span><input type="range" id="o-sm" min="0" max="100" value="0"><output>0</output></label>`;Last.shown='smooth'}
+    }
+    h=`<button class="ob brushchip" type="button" id="o-brush"><canvas width="108" height="44"></canvas>${esc(B.name)}${ic('down')}</button>${ex?'<span class="sep"></span>'+ex:''}${symChip()}<span class="sep"></span>${layerChip()}`;
   }else if(t==='fill'){
     const f=S.fill;
     h=`<span class="olbl">Bordes de</span><div class="seg" id="o-sample"><button type="button" data-v="ref" class="${f.sample==='ref'?'on':''}">Línea</button><button type="button" data-v="layer" class="${f.sample==='layer'?'on':''}">Esta capa</button><button type="button" data-v="all" class="${f.sample==='all'?'on':''}">Todo</button></div>
     <label class="mini"><span class="olbl">Huecos</span><input type="range" id="o-gap" min="0" max="12" value="${f.gap}"><output>${f.gap}</output></label>
     <label class="mini"><span class="olbl">Bajo la línea</span><input type="range" id="o-exp" min="0" max="6" value="${f.expand}"><output>${f.expand}</output></label>
-    ${f.sample!=='ref'?`<label class="mini"><span class="olbl">Tolerancia</span><input type="range" id="o-tol" min="0" max="60" value="${f.tol}"><output>${f.tol}</output></label>`:''}<span class="sep"></span>${layerChip()}`;
+    ${f.sample!=='ref'?`<label class="mini"><span class="olbl">Tolerancia</span><input type="range" id="o-tol" min="0" max="60" value="${f.tol}"><output>${f.tol}</output></label>`:''}<button class="ob" type="button" id="o-base" title="Rellena todas las zonas cerradas sin color">Base automática</button>${symChip()}<span class="sep"></span>${layerChip()}`;
   }else if(t==='lasso'){
     h=`<div class="seg" id="o-lasso"><button type="button" data-v="fill" class="${S.lasso==='fill'?'on':''}">Rellenar</button><button type="button" data-v="erase" class="${S.lasso==='erase'?'on':''}">Borrar</button><button type="button" data-v="select" class="${S.lasso==='select'?'on':''}">Seleccionar y mover</button></div><span class="sep"></span>${layerChip()}`;
   }else if(t==='transform'){
@@ -44,6 +53,12 @@ function renderOpts(){
   const bc=$('#o-brush canvas',o);if(bc)brushPreview(bc,brushById(curBrushId()),'#f5f1f8');
   const ob=$('#o-brush',o);if(ob)ob.onclick=()=>Pop.toggle('brush',ob);
   const ol=$('#o-layer',o);if(ol)ol.onclick=()=>Pop.show('layers',$('#t-layers'));
+  $$('[data-se]',o).forEach(b=>b.onclick=()=>{if(b.dataset.se==='ok')ShapeEdit.done();else ShapeEdit.cancel()});
+  const obh=$('#o-behind',o);if(obh)obh.onclick=()=>{S.behind=!S.behind;obh.classList.toggle('on',S.behind);toast(S.behind?'Pintar detrás: el color entra solo donde aún no hay nada':'Pintar normal',1800)};
+  const osh=$('#o-shape',o);if(osh)osh.onclick=()=>ShapeEdit.begin();
+  const osm=$('#o-sm',o);if(osm){let rq=0;osm.oninput=()=>{osm.nextElementSibling.textContent=osm.value;cancelAnimationFrame(rq);rq=requestAnimationFrame(()=>smoothLast(osm.value/100))}}
+  const oba=$('#o-base',o);if(oba)oba.onclick=()=>autoBase();
+  const osy=$('#o-sym',o);if(osy)osy.onclick=()=>Pop.toggle('sym',osy);
   segBind($('#o-sample',o),v=>{S.fill.sample=v;lsSet('fill',S.fill);renderOpts()});
   segBind($('#o-lasso',o),v=>{S.lasso=v});
   [['o-gap','gap'],['o-exp','expand'],['o-tol','tol']].forEach(([id,k])=>{const i=$('#'+id,o);if(i)i.oninput=()=>{S.fill[k]=+i.value;i.nextElementSibling.textContent=i.value;lsSet('fill',S.fill)}});
@@ -345,7 +360,7 @@ function bindMagic(){
 }
 
 /* ===== Barra superior y estado ===== */
-function updateUndoUI(){const u=$('#t-undo'),r=$('#t-redo');if(!u)return;u.disabled=!(Hist.pos>0||Float.cur);r.disabled=Hist.pos>=Hist.stack.length||!!Float.cur}
+function updateUndoUI(){const u=$('#t-undo'),r=$('#t-redo');if(!u)return;u.disabled=!(Hist.pos>0||Float.cur||ShapeEdit.on);r.disabled=Hist.pos>=Hist.stack.length||!!Float.cur;lastUI()}
 function setSave(t){const el=$('#t-save');if(el)el.textContent=t}
 function docChanged(){if(!doc)return;doc.updated=Date.now();Store.schedule()}
 
@@ -464,7 +479,7 @@ const Diag={
 };
 
 /* ===== Galería ===== */
-let thumbURLs=[];
+let thumbURLs=[],thumbOld=[];
 const SIZES=[['sq','Cuadrado',2048,2048],['v','Vertical',1536,2048],['h','Horizontal',2048,1536],['s','Ligero',1200,1200],['g','Grande',3072,3072],['x','Máximo',4096,4096]];
 function fmtDate(t){const d=new Date(t),now=new Date(),diff=(now-d)/60000;if(diff<1)return'Hace un momento';if(diff<60)return'Hace '+Math.round(diff)+' min';if(d.toDateString()===now.toDateString())return'Hoy, '+d.toLocaleTimeString('es-MX',{hour:'numeric',minute:'2-digit'});return d.toLocaleDateString('es-MX',{day:'numeric',month:'short',year:'numeric'})}
 let gallerySeq=0;
@@ -472,7 +487,8 @@ async function renderGallery(){
   const seq=++gallerySeq;let metas=[];try{metas=await DB.all('meta')}catch(e){Store.ok=false}
   if(seq!==gallerySeq)return; // una lectura más reciente ya está en camino: no pintar datos viejos
   metas.sort((a,b)=>b.updated-a.updated);
-  thumbURLs.forEach(u=>URL.revokeObjectURL(u));thumbURLs=[];renderGalleryNote();
+  /* Las direcciones de la pasada anterior se liberan una pasada después: así ninguna imagen se queda a medio cargar */
+  thumbOld.forEach(u=>URL.revokeObjectURL(u));thumbOld=thumbURLs;thumbURLs=[];renderGalleryNote();
   $('#g-count').textContent=metas.length?(metas.length===1?'1 personaje':metas.length+' personajes'):'';
   const g=$('#g-grid');
   g.innerHTML=`<button class="card new" type="button" id="g-new2"><span class="plus">${ic('plus')}</span>Nuevo personaje</button>`+metas.map(m=>{const tb=unpackBlob(m.thumb),u=tb?URL.createObjectURL(tb):'';if(u)thumbURLs.push(u);return`<div class="card" data-id="${esc(m.id)}" role="button" tabindex="0"><div class="th">${u?`<img src="${u}" alt="">`:''}</div><div class="nm">${esc(m.name)}</div><div class="dt">${esc(fmtDate(m.updated))}</div><button class="more" type="button" data-more="${esc(m.id)}" aria-label="Opciones de ${esc(m.name)}">${ic('more')}</button></div>`}).join('')+(Store.ok?'':`<p class="hint" style="grid-column:1/-1">Este navegador no permite guardar personajes. Exporta una copia del proyecto desde el estudio para conservarlos.</p>`);
@@ -522,7 +538,7 @@ function enterStudio(){
   setTool(S.tool==='transform'||S.tool==='picker'?'brush':S.tool);updateSwatches();updateUndoUI();setSave('');
 }
 async function showGallery(){
-  if(doc){if(Float.cur)Float.commit();if(Magic.on){Magic.cancel();closeMagic()}await Store.saveNow()}
+  if(doc){if(ShapeEdit.on)ShapeEdit.done();if(Float.cur)Float.commit();if(Magic.on){Magic.cancel();closeMagic()}await Store.saveNow()}
   Pop.close();$('#studio').hidden=true;$('#gallery').hidden=false;await renderGallery();
 }
 function tplPreview(cv,k){const c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);c.strokeStyle='#2f9fd6';c.fillStyle='#2f9fd6';c.lineWidth=2;c.setLineDash([5,4]);drawGuideShapes(c,k,cv.width,cv.height,false)}
@@ -574,7 +590,7 @@ function bindUI(){
   $('#f-resp').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)restoreFromFile(f)};
   SZ=vslider($('#s-size'),{get:()=>curBrushState().size,set:v=>{curBrushState().size=v},toT:v=>Math.log(v)/LN500,fromT:t=>Math.max(1,Math.round(Math.exp(t*LN500))),fmt:v=>v+' px',dot:()=>clamp(curBrushState().size*V.s,2,40)});
   OP=vslider($('#s-opa'),{get:()=>curBrushState().opacity,set:v=>{curBrushState().opacity=v},toT:v=>v,fromT:t=>Math.max(.01,Math.round(t*100)/100),fmt:v=>Math.round(v*100)+'%'});
-  const leave=()=>{if(!doc||$('#studio').hidden)return;if(Float.cur)Float.commit();if(Journal.canZone())Journal.flush();Store.saveNow()};
+  const leave=()=>{if(!doc||$('#studio').hidden)return;if(ShapeEdit.on)ShapeEdit.done();if(Float.cur)Float.commit();if(Journal.canZone())Journal.flush();Store.saveNow()};
   addEventListener('visibilitychange',()=>{if(document.hidden)leave()});
   addEventListener('pagehide',leave);addEventListener('freeze',leave);
 }

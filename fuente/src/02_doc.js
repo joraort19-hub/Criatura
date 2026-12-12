@@ -81,7 +81,7 @@ function layerSrc(L,r){
   if(sh){
     const s=strokeSource(st,r);
     c.globalAlpha=st.opacity;
-    c.globalCompositeOperation=st.erase?'destination-out':(L.lockAlpha?'source-atop':'source-over');
+    c.globalCompositeOperation=st.erase?'destination-out':st.behind?'destination-over':(L.lockAlpha?'source-atop':'source-over');
     c.drawImage(s.c,r.x-s.ox,r.y-s.oy,r.w,r.h,0,0,r.w,r.h);
     c.globalAlpha=1;c.globalCompositeOperation='source-over';
   }
@@ -190,6 +190,7 @@ const Hist={
     this.kick();updateUndoUI();docChanged();if(Pop.open==='hist')renderHist();
   },
   undo(){
+    if(ShapeEdit.on){ShapeEdit.abort();toast('Forma eliminada',1200);return}
     if(Magic.on){Magic.cancel();closeMagic();return}
     if(Float.cur){Float.cancel();toast('Transformación cancelada');return}
     if(Stroke.live||P.act)return;

@@ -45,28 +45,29 @@ function dilatedFor(bar,gap){
   return dilate(bar,doc.w,doc.h,gap);
 }
 /* Pinta en la capa la máscara de relleno (mb: un byte por píxel de la caja) y lo registra para deshacer */
-function fillPaint(L,box,mb,color,label){
+function fillPaint(L,box,mb,color,label,noSym){
   const[r,g,b]=hexToRgb(color),img=new ImageData(box.w,box.h),D=new Uint32Array(img.data.buffer),col=(255<<24)|(b<<16)|(g<<8)|r;
   for(let i=0;i<mb.length;i++)if(mb[i])D[i]=col;
   const tmp=mkCanvas(box.w,box.h);tmp.getContext('2d').putImageData(img,0,0);
-  const mats=symMats();let r2=box;for(const M of mats)r2=rUnion(r2,matRect(M,box));
+  const mats=noSym?[]:symMats();let r2=box;for(const M of mats)r2=rUnion(r2,matRect(M,box));
   commitPixels(L,r2,()=>{const c=L.ctx;c.save();c.globalCompositeOperation=L.lockAlpha?'source-atop':'source-over';c.drawImage(tmp,box.x,box.y);for(const M of mats){c.setTransform(M.a,M.b,M.c,M.d,M.e,M.f);c.drawImage(tmp,box.x,box.y)}c.restore()},label||'relleno');
   queueFree(tmp);
   if(Pop.open==='layers')renderLayersSoon();
 }
-function doFill(px,py,quiet){
+function doFill(px,py,quiet,inner){
   const L=activeLayer();if(!L.visible){if(!quiet)toast('La capa está oculta');return false}
   if(L.locked){if(!quiet)toast('La capa «'+L.name+'» está bloqueada');return false}
   const w=doc.w,h=doc.h;px=Math.floor(px);py=Math.floor(py);if(px<0||py<0||px>=w||py>=h)return false;
   let mode=S.fill.sample,ref=null;
   if(mode==='ref'){ref=refLayer();if(!ref){mode='all';if(!quiet)toast('No hay capa de referencia: se usa todo el dibujo')}}
-  if(FillBg.use()){FillBg.start(L,mode,ref,px,py,quiet);return true}
+  if(FillBg.use()){FillBg.start(L,mode,ref,px,py,quiet,inner);return true}
   const N=w*h,seed=py*w+px,bar=fillBarrier(mode,L,ref,seed);
   if(bar[seed]){if(!quiet)toast(mode==='ref'?'Toca dentro de una zona, no sobre la línea':'Ese punto ya es del color de borde');return false}
   const gap=S.fill.gap|0;
   let use=dilatedFor(bar,gap);
   if(use[seed])use=bar; // tocaste muy cerca de la línea: rellena sin cerrar huecos
   const f=flood(use,w,h,px,py);if(!f.box)return false;
+  if(inner&&(f.box.x<=0||f.box.y<=0||f.box.x+f.box.w>=w||f.box.y+f.box.h>=h))return false; // al arrastrar no se rellena el exterior
   const m=f.m,grow=(use===bar?0:gap)+(S.fill.expand|0);
   const leaked=mode==='ref'&&f.count>N*.9;
   let holes=null;if(leaked&&!quiet)holes=findGaps(bar,m,w,h,px,py,gap);
@@ -126,8 +127,8 @@ onmessage=e=>{const d=e.data;try{
     this.w.onmessage=e=>{const f=this.cb.get(e.data.id);if(f){this.cb.delete(e.data.id);f(e.data)}};
     this.w.onerror=()=>{this.fail=true;this.cb.forEach(f=>f({err:'worker'}));this.cb.clear()};
   },
-  start(L,mode,ref,px,py,quiet){if(this.busy)return;this.done=this.run(L,mode,ref,px,py,quiet)},
-  async run(L,mode,ref,px,py,quiet){
+  start(L,mode,ref,px,py,quiet,inner){if(this.busy)return;this.done=this.run(L,mode,ref,px,py,quiet,inner)},
+  async run(L,mode,ref,px,py,quiet,inner){
     this.busy=true;const d=doc,color=S.color;
     try{
       this.init();showHud('Rellenando…');
@@ -137,6 +138,7 @@ onmessage=e=>{const d=e.data;try{
       const r=await new Promise(res=>{this.cb.set(msg.id,res);this.w.postMessage(msg,tr)});
       if(r.err){if(r.err==='worker'||r.err==='clave'){this.key=null}if(!quiet&&r.err==='borde')toast(mode==='ref'?'Toca dentro de una zona, no sobre la línea':'Ese punto ya es del color de borde');return false}
       if(doc!==d||!d.layers.includes(L)||Float.cur||Magic.on)return false;
+      if(inner&&(r.box.x<=0||r.box.y<=0||r.box.x+r.box.w>=d.w||r.box.y+r.box.h>=d.h))return false;
       const keep=S.color;S.color=color;fillPaint(L,r.box,r.mask,color);S.color=keep;
       if(!quiet&&mode==='ref'&&r.count>r.N*.9)toast('El relleno cubrió casi todo: cierra la línea o sube «Huecos»',3200);
       return true;

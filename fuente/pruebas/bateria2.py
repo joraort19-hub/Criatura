@@ -348,7 +348,103 @@ def g_controles(a, tag=''):
     a.pg.select_option('#ct-dbl', 'none'); a.pg.click('#ct-pf'); a.pg.click('#ct-mem [data-v="normal"]'); a.E("()=>document.querySelector('#modal [data-close]').click()")
     rec(G, '22. Los gestos y la memoria para capas se eligen en la ventana de controles y se recuerdan', r['g']['dbl'] == 'gray' and r['g']['pinchFit'] is False and r['m'] == 'alta' and r['max'] == 25, r)
 
-GROUPS = [('seguridad', g_seguridad), ('mantenimiento', g_mantenimiento), ('lapiz2', g_lapiz2), ('memoria', g_memoria), ('controles', g_controles)]
+# ---------------------------------------------------------------- Tanda 5
+def g_dibujo(a, tag=''):
+    G = 'Pinceles, formas y relleno' + tag
+    print('\n' + G)
+    ext = "const ext=(l,x,y0,y1)=>{const d=T.L(l).ctx.getImageData(x,y0,1,y1-y0).data;let a=-1,b=-1;for(let y=0;y<y1-y0;y++)if(d[y*4+3]>20){if(a<0)a=y;b=y}return a<0?0:b-a+1};"
+    r = a.E("""async()=>{await T.reset(1024,1024);const c=T.c;""" + ext + """T.setBrush('boceto');const st=c.bstate('brush','boceto');st.hard=.9;st.spacing=.2;st.pSize=.1;
+      const nb=c.saveBrushAs('Lápiz duro');const o={id:nb.id,custom:nb.custom,hard:nb.hard,sel:c.S.brush===nb.id,ls:JSON.parse(localStorage.getItem('criatura.ubrushes')).length,n:c.BRUSHES.length};
+      T.stroke(T.line(100,500,900,500,40,.8),{brush:nb.id,layer:4});o.pinta=ext(4,500,400,600)>2;delete st.hard;delete st.spacing;delete st.pSize;return o}""")
+    rec(G, '26. Los ajustes de un pincel se guardan como pincel propio y se puede pintar con él', r['custom'] and abs(r['hard'] - .9) < 1e-9 and r['sel'] and r['ls'] >= 1 and r['pinta'], r)
+    a.open(); a.wait(200)
+    r2 = a.E("""async([id])=>{await T.reset(1024,1024);const c=T.c;const esta=c.BRUSHES.some(b=>b.id===id&&b.name==='Lápiz duro');const del=c.deleteBrush(id);return{esta,del,ya:!c.BRUSHES.some(b=>b.id===id),tinta:!c.deleteBrush('tinta'),brush:c.S.brush}}""", [r['id']])
+    rec(G, '26. El pincel propio sigue en la lista al volver a abrir la app y se puede eliminar (los de la app no)', r2['esta'] and r2['del'] and r2['ya'] and r2['tinta'] and r2['brush'] == 'tinta', r2)
+    a.E("()=>{T.c.setTool('brush')}"); a.pg.click('[data-tool="brush"]'); a.wait(200)
+    ui = a.E("()=>({n:document.querySelectorAll('#b-extra input[type=range]').length,uni:!!document.querySelector('#b-uni'),save:!!document.querySelector('#b-saveas')})")
+    a.pg.click('#b-uni'); a.wait(80); u1 = a.E("()=>T.c.bstate('brush',T.c.S.brush).uniform"); a.pg.click('#b-reset'); a.wait(80); u2 = a.E("()=>!!T.c.bstate('brush',T.c.S.brush).uniform"); a.pg.keyboard.press('Escape')
+    rec(G, '26. El panel de pinceles muestra los ajustes finos, «Guardar como pincel nuevo» y «Restablecer»', ui['n'] >= 4 and ui['uni'] and ui['save'] and u1 is True and u2 is False, (ui, u1, u2))
+    r = a.E("""async()=>{await T.reset(1024,1024);const c=T.c;""" + ext + """const o={};for(const b of ['pincel','aero','tinta']){T.stroke(T.line(100,300,900,300,40,.7).map(p=>[p[0],p[1],p[2],0]),{brush:b,layer:4});const v=ext(4,500,100,500);c.Hist.undo();
+        T.stroke(T.line(100,300,900,300,40,.7).map(p=>[p[0],p[1],p[2],.8]),{brush:b,layer:4});o[b]=[v,ext(4,500,100,500)];c.Hist.undo()}return o}""")
+    rec(G, '27. Inclinar el lápiz ensancha también el pincel de color y el aerógrafo (la tinta no cambia)', r['pincel'][1] > r['pincel'][0] * 1.3 and r['aero'][1] > r['aero'][0] * 1.2 and r['tinta'][1] == r['tinta'][0], r)
+    r = a.E("""async()=>{await T.reset(1024,1024);const c=T.c;""" + ext + """const st=c.bstate('brush','tinta');const m=(p,y)=>{T.stroke(T.line(100,y,900,y,40,p),{brush:'tinta',layer:4,taper:false});return ext(4,500,y-40,y+40)};
+      const o={suave:m(.2,200),fuerte:m(1,300)};st.uniform=true;c.S.brush='tinta';c.S.tool='brush';
+      const u=(p,y)=>{c.doc.active=4;c.strokeBegin({x:100,y,p,tl:0},false);for(let i=1;i<=40;i++)c.strokeMove({x:100+i*20,y,p,tl:0});c.strokeEnd();return ext(4,500,y-40,y+40)};
+      o.uSuave=u(.2,500);o.uFuerte=u(1,600);st.uniform=false;return o}""")
+    rec(G, '28. Con «Grosor uniforme» la línea mide lo mismo con poca o mucha presión', r['fuerte'] > r['suave'] + 3 and r['uSuave'] == r['uFuerte'] and r['uFuerte'] >= r['fuerte'] - 1, r)
+    r = a.E("""async()=>{await T.reset(1024,1024);const c=T.c;""" + ext + """const R=T.rng(9),h0=T.hashLayer(T.L(4));c.S.brush='rotulador';c.S.tool='brush';c.doc.active=4;T.setBrush('rotulador',{stream:0});
+      c.strokeBegin({x:100,y:500,p:.7,tl:0},false);for(let i=1;i<=80;i++)c.strokeMove({x:100+i*10,y:500+(R()-.5)*36,p:.7,tl:0});c.strokeEnd();
+      const alto=()=>{const d=T.L(4).ctx.getImageData(300,380,400,240).data;let a=-1,b=-1;for(let y=0;y<240;y++)for(let x=0;x<400;x++)if(d[(y*400+x)*4+3]>60){if(a<0)a=y;b=y;break}return b-a+1};
+      const pos=c.Hist.pos,h1=T.hashLayer(T.L(4)),e0=alto(),val=c.lastValid();const ok=c.smoothLast(.9);
+      const o={val,ok,pos,pos2:c.Hist.pos,cambio:T.hashLayer(T.L(4))!==h1,e0,e1:alto(),ini:T.maxAlpha(4,100,500,14),fin:T.maxAlpha(4,900,500,20)};
+      c.smoothLast(0);o.vuelve=T.hashLayer(T.L(4))===h1;c.smoothLast(.9);c.Hist.undo();o.undo=T.hashLayer(T.L(4))===h0;o.pos3=c.Hist.pos;return o}""")
+    rec(G, '29. «Suavizar trazo» alisa el último trazo sin mover sus extremos y sin añadir pasos al historial', r['val'] and r['ok'] and r['pos2'] == r['pos'] and r['cambio'] and r['e1'] < r['e0'] * .7 and r['ini'] > 100 and r['fin'] > 100, r)
+    rec(G, '29. Con el suavizado en 0 vuelve el trazo original, y un solo Deshacer lo quita entero', r['vuelve'] and r['undo'] and r['pos3'] == r['pos'] - 1, r)
+    a.E("async()=>{await T.reset(1024,1024);T.c.doc.active=4;T.setBrush('rotulador');T.c.setTool('brush')}")
+    a.mouse_stroke([(200, 500), (400, 470), (600, 530), (800, 500)], steps=6); a.wait(120)
+    has = a.E("()=>!!document.querySelector('#o-sm')")
+    h1 = a.E("()=>T.hashLayer(T.L(4))"); a.pg.fill('#o-sm', '80'); a.pg.dispatch_event('#o-sm', 'input'); a.wait(150)
+    r = a.E("()=>({h:T.hashLayer(T.L(4)),still:!!document.querySelector('#o-sm'),pos:T.c.Hist.pos})")
+    a.E("()=>{T.c.setColor('#3366ff');T.c.doFill(100,100)}"); a.wait(80); gone = a.E("()=>!document.querySelector('#o-sm')")
+    rec(G, '29. El deslizador «Suavizar trazo» aparece tras dibujar, actúa al moverlo y desaparece al hacer otra cosa', has and r['h'] != h1 and r['still'] and r['pos'] == 1 and gone, (has, r, gone))
+    r = a.E("""async()=>{await T.reset(1024,1024);const c=T.c;T.fillRect(4,300,300,400,400,'#ff0000');c.S.behind=true;c.S.tool='brush';T.setBrush('pincel',{stream:0});c.doc.active=4;c.S.color='#0000ff';
+      c.strokeBegin({x:100,y:500,p:.9,tl:0},false);for(let i=1;i<=40;i++)c.strokeMove({x:100+i*20,y:500,p:.9,tl:0});c.strokeFlush();T.flush();const prev=T.hashComp();c.strokeEnd();T.flush();c.fullRecompose();const fin=T.hashComp();
+      const o={dentro:T.px(4,500,500),fuera:T.px(4,200,500),igual:prev===fin};c.S.behind=false;return o}""")
+    rec(G, '30. «Pintar detrás» deja intacto lo ya pintado y colorea solo lo vacío, y se ve así mientras trazas', r['dentro'] == [255, 0, 0, 255] and r['fuera'][2] == 255 and r['fuera'][0] == 0 and r['igual'], r)
+    shape = """const draw=(pts)=>{c.doc.active=4;c.S.tool='brush';T.setBrush('rotulador',{stream:0});c.strokeBegin({x:pts[0][0],y:pts[0][1],p:.7,tl:0},false);for(const p of pts.slice(1))c.strokeMove({x:p[0],y:p[1],p:.7,tl:0});const ok=c.quickShape();const sh=c.Stroke.live.shape;c.strokeEnd();return ok?sh:null};const R=T.rng(4),j=()=>(R()-.5)*8;
+      const path=(V,n)=>{const o=[];for(let k=0;k<V.length;k++){const a=V[k],b=V[(k+1)%V.length];for(let i=0;i<n;i++)o.push([a[0]+(b[0]-a[0])*i/n+j(),a[1]+(b[1]-a[1])*i/n+j()])}o.push([V[0][0]+j(),V[0][1]+j()]);return o};"""
+    r = a.E("""async()=>{await T.reset(1024,1024);const c=T.c;""" + shape + """
+      const o={};o.rect=draw(path([[300,350],[720,350],[720,640],[300,640]],16));
+      const rot=(x,y)=>[512+x*Math.cos(.5)-y*Math.sin(.5),512+x*Math.sin(.5)+y*Math.cos(.5)];o.rot=draw(path([rot(-220,-120),rot(220,-120),rot(220,120),rot(-220,120)],16));
+      o.cuad=draw(path([[300,300],[600,300],[600,596],[300,596]],16));
+      o.tri=draw(path([[512,250],[780,700],[240,700]],18));
+      const cir=[];for(let i=0;i<=48;i++){const t=i/48*Math.PI*2;cir.push([512+(200+j()/2)*Math.cos(t),512+(200+j()/2)*Math.sin(t)])}o.cir=draw(cir);
+      const ell=[];for(let i=0;i<=52;i++){const t=i/52*Math.PI*2;ell.push([512+260*Math.cos(t)+j()/2,512+110*Math.sin(t)+j()/2])}o.ell=draw(ell);
+      const sc=[];for(let i=0;i<=50;i++){const t=i/50;sc.push([200+t*600+j()/2,500+Math.sin(t*Math.PI*2)*140+j()/2])}o.curva=draw(sc);
+      const ar=[];for(let i=0;i<=40;i++){const t=Math.PI*(1.15+.7*i/40);ar.push([512+300*Math.cos(t)+j()/2,700+300*Math.sin(t)+j()/2])}o.arco=draw(ar);
+      o.linea=draw(Array.from({length:30},(_,i)=>[200+i*20+j()/2,300+i*10+j()/2]));return o}""")
+    k = {n: (v or {}).get('kind') for n, v in r.items()}
+    rc = r['rect'] or {}; rt = r['rot'] or {}; cu = r['cuad'] or {}
+    rec(G, '31. Un rectángulo trazado a mano se vuelve rectángulo recto, con su tamaño', k['rect'] == 'rect' and abs(rc.get('ang', 9)) < 1e-9 and abs(rc['hw'] - 210) < 12 and abs(rc['hh'] - 145) < 12 and abs(rc['c']['x'] - 510) < 8, rc)
+    rec(G, '31. Un rectángulo inclinado conserva su inclinación, y un casi cuadrado queda cuadrado', k['rot'] == 'rect' and abs(abs(rt.get('ang', 9)) - .5) < .06 and k['cuad'] == 'rect' and cu['hw'] == cu['hh'], (rt, cu))
+    rec(G, '31. Un triángulo trazado a mano se vuelve triángulo', k['tri'] == 'tri' and len(r['tri']['p']) == 3, r['tri'])
+    rec(G, '31. Una S trazada a mano se vuelve una curva limpia', k['curva'] == 'curve', k)
+    rec(G, '31. Círculos, elipses, arcos y líneas se siguen reconociendo igual', k['cir'] == 'circle' and k['ell'] == 'ellipse' and k['arco'] == 'arc' and k['linea'] == 'line', k)
+    r = a.E("""async()=>{await T.reset(1024,1024);const c=T.c;""" + shape + """const h0=T.hashLayer(T.L(4));
+      const cir=[];for(let i=0;i<=48;i++){const t=i/48*Math.PI*2;cir.push([512+150*Math.cos(t),512+150*Math.sin(t)])}draw(cir);
+      const pos=c.Hist.pos,h1=T.hashLayer(T.L(4)),val=c.lastValid()&&c.Last.shape.kind==='circle';
+      c.ShapeEdit.begin();const on=c.ShapeEdit.on;c.ShapeEdit.drag(1,{x:512+300,y:512});c.ShapeEdit.cancel();const cancela=T.hashLayer(T.L(4))===h1&&c.Hist.pos===pos;
+      c.ShapeEdit.begin();c.ShapeEdit.drag(1,{x:512+300,y:512});c.ShapeEdit.drag(0,{x:500,y:520});c.ShapeEdit.done();
+      const o={val,on,cancela,nuevo:T.maxAlpha(4,800,520,4),viejo:T.maxAlpha(4,662,512,3),pos:c.Hist.pos===pos,off:!c.ShapeEdit.on};
+      c.ShapeEdit.begin();c.Hist.undo();o.undoQuita=T.hashLayer(T.L(4))===h0&&!c.ShapeEdit.on&&!c.Stroke.live;return o}""")
+    rec(G, '32. «Editar forma» permite mover y cambiar el tamaño de la forma con asas; «Cancelar» la deja como estaba', r['val'] and r['on'] and r['cancela'] and r['nuevo'] > 100 and r['viejo'] == 0 and r['pos'] and r['off'], r)
+    rec(G, '32. Deshacer mientras editas quita la forma completa', r['undoQuita'], r)
+    a.E("""async()=>{await T.reset(1024,1024);const c=T.c;c.fitView();await T.settle(1);""" + shape + """draw(Array.from({length:30},(_,i)=>[300+i*15,400]));c.setTool('brush');c.renderOpts&&c.renderOpts()}""")
+    a.wait(100); has = a.E("()=>!!document.querySelector('#o-shape')")
+    if has:
+        a.pg.click('#o-shape'); a.wait(120)
+        x, y = a.scr(735, 400); x2, y2 = a.scr(735, 700)
+        a.pg.mouse.move(x, y); a.pg.mouse.down(); a.pg.mouse.move(x2, y2, steps=6); a.pg.mouse.up(); a.wait(80)
+        listo = a.E("()=>!!document.querySelector('#opts [data-se=ok]')"); a.pg.click('#opts [data-se="ok"]'); a.wait(100)
+        r = a.E("()=>({fin:T.maxAlpha(4,735,700,6),antes:T.maxAlpha(4,735,400,3),mid:T.maxAlpha(4,517,550,8),pos:T.c.Hist.pos})")
+        rec(G, '32. Con el lápiz o el ratón se arrastra un asa de la forma y «Listo» la fija', listo and r['fin'] > 100 and r['antes'] == 0 and r['mid'] > 100 and r['pos'] == 1, r)
+    else:
+        rec(G, '32. Con el lápiz o el ratón se arrastra un asa de la forma y «Listo» la fija', False, 'no aparece el botón Editar forma')
+    a.E("""async()=>{await T.reset(1024,1024);const c=T.c;for(let k=0;k<3;k++)T.outline(4,150+k*250,400,200,200,8);Object.assign(c.S.fill,{sample:'ref',gap:3,expand:2});c.doc.active=0;c.setTool('fill');c.setColor('#ff8800');c.fitView();await T.settle(2)}""")
+    a.mouse_stroke([(250, 500), (500, 500), (750, 500)], steps=10); a.wait(120)
+    r = a.E("()=>{const c=T.c,o={a:[T.alpha(0,250,500),T.alpha(0,500,500),T.alpha(0,750,500)],fuera:T.alpha(0,80,80),pos:c.Hist.pos,label:c.Hist.stack[0]&&c.Hist.stack[0].label};c.Hist.undo();o.undo=T.box(0)===null;return o}")
+    rec(G, '33. Arrastrar el relleno por varias zonas las rellena todas, sin tocar lo de fuera', r['a'] == [255, 255, 255] and r['fuera'] == 0, r)
+    rec(G, '33. Todas las zonas rellenadas al arrastrar cuentan como un solo paso de deshacer', r['pos'] == 1 and r['label'] == 'relleno múltiple' and r['undo'], r)
+    r = a.E("""async()=>{await T.reset(1024,1024);const c=T.c;for(let k=0;k<3;k++)T.outline(4,150+k*250,200,200,200,8);T.outline(4,300,600,300,300,8);T.clearR(4,590,700,20,60);
+      Object.assign(c.S.fill,{sample:'ref',gap:3,expand:2});c.doc.active=0;c.S.color='#7ad9c4';const n=c.autoBase();
+      const o={n,a:[T.alpha(0,250,300),T.alpha(0,500,300),T.alpha(0,750,300)],abierta:T.alpha(0,450,750),fuera:T.alpha(0,60,60),bajoLinea:T.alpha(0,152,300),pos:c.Hist.pos};c.Hist.undo();o.undo=T.box(0)===null;
+      T.fillRect(0,170,220,160,160,'#ff0000');const n2=c.autoBase();o.n2=n2;o.respeta=T.px(0,250,300)[0]===255&&T.px(0,250,300)[1]===0;
+      c.doc.active=4;document.querySelector('#toast').textContent='';o.n3=c.autoBase();o.t=T.toast();return o}""")
+    rec(G, '35. «Base automática» rellena de una vez todas las zonas cerradas y deja fuera lo abierto y el exterior', r['n'] == 3 and r['a'] == [255, 255, 255] and r['abierta'] == 0 and r['fuera'] == 0 and r['bajoLinea'] == 255 and r['pos'] == 1 and r['undo'], r)
+    rec(G, '35. La base automática no pisa las zonas que ya tienen color, y avisa si eliges la capa de línea', r['n2'] == 2 and r['respeta'] and r['n3'] == 0 and 'capa de color' in r['t'], r)
+    a.E("()=>{T.c.setTool('fill')}"); a.wait(60); rec(G, '35. El botón «Base automática» está en las opciones del relleno', a.E("()=>!!document.querySelector('#o-base')"))
+
+GROUPS = [('seguridad', g_seguridad), ('mantenimiento', g_mantenimiento), ('lapiz2', g_lapiz2), ('memoria', g_memoria), ('controles', g_controles), ('dibujo', g_dibujo)]
 
 def main():
     t0 = time.time(); args = sys.argv[1:]

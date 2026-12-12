@@ -66,7 +66,7 @@ function drawGuides(){
 function drawUi(){
   const c=V.uX,cv=V.el.ui;
   const lasso=Lasso.pts&&Lasso.pts.length>1,tail=Stroke.live&&Stroke.live.tail;
-  if(!lasso&&!Float.cur&&!tail&&!GapMark.pts){if(V.uiDrawn){c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);V.uiDrawn=false}return}
+  if(!lasso&&!Float.cur&&!tail&&!GapMark.pts&&!ShapeEdit.on){if(V.uiDrawn){c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);V.uiDrawn=false}return}
   c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);V.uiDrawn=true;
   setDocTransform(c);const px=1/V.s;
   if(lasso){
@@ -77,6 +77,7 @@ function drawUi(){
     c.restore();
   }
   if(Float.cur)drawHandles(c);
+  if(ShapeEdit.on)drawShapeHandles(c);
   if(GapMark.pts){c.save();c.lineWidth=3*px;for(const p of GapMark.pts){c.strokeStyle='#fff';c.beginPath();c.arc(p.x,p.y,26*px,0,Math.PI*2);c.stroke();c.strokeStyle='#ff5a6e';c.setLineDash([7*px,5*px]);c.beginPath();c.arc(p.x,p.y,26*px,0,Math.PI*2);c.stroke();c.setLineDash([])}c.restore()}
   if(tail)drawTail(c,Stroke.live);
 }

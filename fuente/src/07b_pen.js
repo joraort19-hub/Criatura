@@ -50,5 +50,3 @@ const Perf={
   frame(t){if(Stroke.live&&this.last)this.feed(t-this.last);this.last=Stroke.live?t:0}
 };
 
-function renderBrushExtra(){}
-function bindBrushExtra(){}
