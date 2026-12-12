@@ -6,7 +6,7 @@ const S={
   pen:lsGet('pen','auto'),curve:lsGet('curve',1),minPress:lsGet('minPress',0),cursor:lsGet('cursor',true),qs:lsGet('qs',true),
   predict:lsGet('predict',true),palm:lsGet('palm',true),fingerPick:lsGet('fingerPick',true),
   cal:lsGet('cal',null),calOn:lsGet('calOn',false),vstab:lsGet('vstab',true),palmLearn:lsGet('palmLearn',true),adapt:lsGet('adapt',true),
-  magicTarget:'layer',palette:lsGet('palette',0),behind:false,selOp:'new',lassoPoly:false,memTier:lsGet('memTier','normal'),fillBg:'auto',
+  magicTarget:'layer',palette:lsGet('palette',0),symMode:lsGet('symMode','v'),symN:lsGet('symN',6),symC:lsGet('symC',{x:.5,y:.5}),symA:lsGet('symA',0),harm:lsGet('harm','comp'),behind:false,selOp:'new',lassoPoly:false,memTier:lsGet('memTier','normal'),fillBg:'auto',
   lefty:lsGet('lefty',false),uiScale:lsGet('uiScale',1),keys:lsGet('keys',{}),gest:Object.assign({tap2:'undo',tap3:'redo',dbl:'none',pinchFit:true},lsGet('gest',{}))
 };
 
@@ -95,8 +95,10 @@ function fingerPick(info){
   pickUpdate(info);
 }
 function beginAction(info,e){
-  if(Magic.on)return;
+  if(Magic.on){if(Magic.scope==='one'){const q=toDoc(info.x,info.y);Magic.pick(q.x,q.y)}return}
   const p=toDoc(info.x,info.y),tool=S.tool;
+  if(SymEdit.on){P.act={type:info.type,id:info.id,tool:'symc'};SymEdit.move(p);return}
+  if(GEdit.on){const h=GEdit.hit(info.x,info.y);if(h)P.act={type:info.type,id:info.id,tool:'guide',h};return}
   if(ShapeEdit.on){const i=ShapeEdit.hit(info.x,info.y);if(i<0){ShapeEdit.done();return}P.act={type:info.type,id:info.id,tool:'shape',h:i};return}
   P.act={type:info.type,id:info.id,tool,p0:p};
   if(tool==='brush'||tool==='eraser'){
@@ -140,6 +142,8 @@ function onMove(e){
   else if(a.tool==='lasso'&&Lasso.pts){const q=toDoc(info.x,info.y),l=Lasso.pts[Lasso.pts.length-1];if(dist(q,l)>1.5/V.s){Lasso.pts.push(q);V.uiDirty=true}}
   else if(a.tool==='transform')xformMove(toDoc(info.x,info.y));
   else if(a.tool==='shape')ShapeEdit.drag(a.h,toDoc(info.x,info.y));
+  else if(a.tool==='guide')GEdit.drag(a.h,toDoc(info.x,info.y));
+  else if(a.tool==='symc')SymEdit.move(toDoc(info.x,info.y));
   else if(a.tool==='fill'){
     if(!a.drag&&Math.hypot(info.x-info.x0,info.y-info.y0)>=12){a.drag=true;a.h0=Hist.pos;fillDragAt(a,toDoc(info.x0,info.y0))}
     if(a.drag&&(!a.lastF||Math.hypot(info.x-a.lastF.x,info.y-a.lastF.y)>6)){a.lastF={x:info.x,y:info.y};fillDragAt(a,toDoc(info.x,info.y))}
@@ -177,6 +181,8 @@ function finishAction(a,info,cancelled){
   else if(a.tool==='fill'){if(a.drag){if(Hist.merge(a.h0,'relleno múltiple'))toast('Zonas rellenadas: '+(Hist.stack[Hist.pos-1].patches.length),1400)}else if(Math.hypot(info.x-info.x0,info.y-info.y0)<12){const q=toDoc(info.x0,info.y0);doFill(q.x,q.y)}}
   else if(a.tool==='lasso'){if(!a.poly)lassoEnd()}
   else if(a.tool==='transform')xformUp();
+  else if(a.tool==='symc')SymEdit.end();
+  else if(a.tool==='guide')docChanged();
 }
 function cancelAction(){
   const a=P.act;if(!a)return;clearTimeout(a.qs);P.act=null;
@@ -208,7 +214,7 @@ function bindInput(){
     if(mod)return;
     if(k===' '){P.space=true;e.preventDefault();return}
     if(k==='enter'&&Float.cur){Float.commit();setTool(S.prevTool==='transform'?'brush':S.prevTool);return}
-    if(k==='escape'){if(Lasso.polyOn){polyCancel();return}if(Sel.paths.length){Sel.clear();renderOpts();return}if(Float.cur){Float.cancel();return}if(document.body.classList.contains('clean')){toggleClean(false);return}Pop.close();return}
+    if(k==='escape'){if(GEdit.on){GEdit.done();return}if(SymEdit.on){SymEdit.end();return}if(Lasso.polyOn){polyCancel();return}if(Sel.paths.length){Sel.clear();renderOpts();return}if(Float.cur){Float.cancel();return}if(document.body.classList.contains('clean')){toggleClean(false);return}Pop.close();return}
     const act=Object.keys(KEYDEF).find(a=>keyOf(a)===k);
     if(act){e.preventDefault();runAction(act);return}
   });

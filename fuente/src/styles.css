@@ -51,3 +51,19 @@ body.clean #ui-back{display:grid}
 .lr.dragging{z-index:3;background:var(--raised);box-shadow:var(--shadow);opacity:.95}
 .lr.drop{box-shadow:inset 0 0 0 2px var(--acc2)}
 .lr .ln svg.i{width:14px;height:14px;display:inline-block;vertical-align:-2px;margin-right:4px;color:var(--acc)}
+.sw .padd{display:grid;place-items:center;font-size:20px;font-weight:700;color:var(--mute);background:rgba(255,255,255,.06)}
+.mp{position:relative}
+.mp>button:first-child{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;padding:8px 4px;border-radius:14px;background:rgba(255,255,255,.06);font-size:13px;color:var(--ink)}
+.mp .ib{position:absolute;right:2px;top:2px;width:30px;height:30px;background:rgba(28,25,33,.7);color:var(--mute)}
+.mp .ib svg.i{width:16px;height:16px}
+#refwin{position:absolute;z-index:6;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;touch-action:none}
+#refwin .rw-h{display:flex;align-items:center;gap:8px;height:38px;padding:0 6px 0 12px;font-size:13px;font-weight:600;cursor:move;touch-action:none}
+#refwin .rw-h span{flex:1}
+#refwin .rw-h button{height:28px;padding:0 9px;border-radius:8px;font-size:13px;color:var(--mute)}
+#rw-col{width:20px;height:20px;border-radius:6px;box-shadow:inset 0 0 0 1px var(--line2)}
+#rw-cv{display:block;width:100%;height:auto;background:#fff;touch-action:none;cursor:crosshair}
+#refwin .rw-r{position:absolute;right:0;bottom:0;width:30px;height:30px;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 55%,rgba(255,255,255,.7) 56%,rgba(255,255,255,.7) 64%,transparent 65%,transparent 75%,rgba(255,255,255,.7) 76%,rgba(255,255,255,.7) 84%,transparent 85%)}
+body.clean #refwin{display:none!important}
+/* Solo un color: la ventana se encoge para dejar ver el dibujo mientras eliges el color */
+#sheet-magic.one .body>.hint,#sheet-magic.one #mg-pre,#sheet-magic.one #mg-target{display:none}
+#sheet-magic.one:not(.picked) .slider,#sheet-magic.one:not(.picked) #mg-one .row:last-child{display:none}

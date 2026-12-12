@@ -320,6 +320,10 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
       <div class="lab">Paletas</div>
       <div class="palsel" id="c-pals"></div>
       <div class="sw" id="c-sw"></div>
+      <div class="btnrow" id="c-pedit" style="margin-top:8px"></div>
+      <div class="lab">Armonías del color actual</div>
+      <div class="palsel" id="c-harm"></div>
+      <div class="sw" id="c-harmsw"></div>
       <div class="lab">Recientes</div>
       <div class="sw" id="c-recent"></div>
     </div>
@@ -354,8 +358,20 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 </style>
   <div class="pop" id="pop-parts" hidden style="right:calc(76px + var(--sr));top:calc(62px + var(--st));width:330px">
     <h3>Piezas de personaje</h3>
-    <div class="body"><p class="hint">Toca una pieza: aparece en la capa actual lista para mover, girar y escalar. El trazo usa el color y el grosor de tu tinta.</p><div class="pgrid" id="p-grid"></div></div>
+    <div class="body"><p class="hint">Toca una pieza: aparece en la capa actual lista para mover, girar y escalar. El trazo usa el color y el grosor de tu tinta.</p><div class="pgrid" id="p-grid"></div>
+      <div class="lab">Mis piezas</div><div class="pgrid" id="p-mine"></div>
+      <button class="btn ghost" id="p-save" type="button" style="width:100%;margin-top:10px"><i data-ic="plus"></i>Guardar la capa actual como pieza</button></div>
   </div>
+  <div class="pop" id="pop-sym" hidden style="right:calc(76px + var(--sr));top:calc(62px + var(--st));width:320px">
+    <h3>Simetría<span class="sp"></span><button class="tog" id="sy-on" type="button" aria-label="Activar simetría"></button></h3>
+    <div class="body">
+      <div class="seg" id="sy-mode" style="display:flex"><button type="button" data-v="v" style="flex:1">Vertical</button><button type="button" data-v="h" style="flex:1">Horizontal</button><button type="button" data-v="q" style="flex:1">Cuatro</button><button type="button" data-v="r" style="flex:1">Radial</button></div>
+      <div class="slider" id="sy-n-row"><span>Sectores</span><input type="range" id="sy-n" min="3" max="12"><output id="sy-n-o"></output></div>
+      <div class="slider"><span>Giro del eje</span><input type="range" id="sy-a" min="-90" max="90"><output id="sy-a-o"></output></div>
+      <div class="btnrow"><button class="btn ghost sm" id="sy-move" type="button">Mover el centro</button><button class="btn ghost sm" id="sy-center" type="button">Centrar y enderezar</button></div>
+    </div>
+  </div>
+  <div id="refwin" class="glass" hidden><div class="rw-h"><span>Referencia</span><i id="rw-col" title="Color tomado"></i><button type="button" id="rw-chg">Cambiar</button><button type="button" id="rw-x" aria-label="Cerrar referencia">✕</button></div><canvas id="rw-cv" width="2" height="2"></canvas><div class="rw-r" title="Cambiar tamaño"></div></div>
 
   <div class="pop" id="pop-guides" hidden style="right:calc(76px + var(--sr));top:calc(62px + var(--st));width:330px">
     <h3>Guías de construcción<span class="sp"></span><button class="tog" id="g-vis" type="button" aria-label="Mostrar guías"></button></h3>
@@ -363,6 +379,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
       <p class="hint">Formas base que no se imprimen. Dibuja encima en la capa Boceto y luego entinta.</p>
       <div class="pgrid" id="gd-grid"></div>
       <div class="slider"><span>Opacidad</span><input type="range" id="g-opa" min="10" max="100"><output id="g-opa-o"></output></div>
+      <button class="btn ghost" id="g-edit" type="button" style="width:100%;margin-top:6px"><i data-ic="move"></i>Mover y escalar las guías</button>
       <button class="btn ghost" id="g-stamp" type="button" style="width:100%;margin-top:6px"><i data-ic="pencil"></i>Copiar guías al Boceto</button>
     </div>
   </div>
@@ -422,6 +439,12 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
     <div class="body">
       <p class="hint">Cambia el color de la capa sin repintar. Si tus sombras están en Multiplicar, basta con cambiar Color base.</p>
       <div class="seg" id="mg-target" style="margin-bottom:10px"><button type="button" data-v="layer">Solo esta capa</button><button type="button" data-v="group">También sombras y brillos recortados</button></div>
+      <div class="seg" id="mg-scope" style="margin-bottom:10px"><button type="button" data-v="all">Todos los colores</button><button type="button" data-v="one">Solo un color</button></div>
+      <div id="mg-one" hidden>
+        <div class="row"><i id="mg-pick" style="width:30px;height:30px;border-radius:8px;box-shadow:inset 0 0 0 1px var(--line2);flex:none"></i><span id="mg-pick-l" class="hint" style="margin:0"></span></div>
+        <div class="slider"><span>Parecido</span><input type="range" id="mg-tol" min="2" max="80" value="30"><output id="mg-tol-o">30</output></div>
+        <div class="row"><span>Cambiarlo a mi color actual</span><button class="tog" id="mg-to" type="button" aria-label="Cambiarlo a mi color actual"></button></div>
+      </div>
       <div class="palsel" id="mg-pre"></div>
       <div class="slider"><span>Tono</span><input type="range" id="mg-h" min="-180" max="180" value="0"><output id="mg-h-o"></output></div>
       <div class="slider"><span>Saturación</span><input type="range" id="mg-s" min="-100" max="100" value="0"><output id="mg-s-o"></output></div>

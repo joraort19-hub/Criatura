@@ -60,6 +60,8 @@ async function galleryBackup(){
     const p={meta:{...m},layers:[],journal:[]};delete p.meta.thumb;p.thumb=await ref(m.thumb);
     for(const l of d.layers){const q={...l};delete q.blob;q.px=await ref(l.blob);p.layers.push(q)}
     for(const j of await DB.range('journal',jkey(m.id,0),jkey(m.id,999999999999))){const q={...j};q.px=await ref(j.px);p.journal.push(q)}
+    const vr=await DB.kget('var:'+m.id,null);
+    if(vr&&Array.isArray(vr.list)){p.vars={cur:vr.cur,list:[]};for(const it of vr.list){const o={name:it.name,layers:null};if(it.layers){o.layers={};for(const id in it.layers){const e=it.layers[id];o.layers[id]={box:e.box,px:await ref(e.px)}}}p.vars.list.push(o)}}
     head.projects.push(p);
   }
   const enc=new TextEncoder(),hb=enc.encode(JSON.stringify(head));
@@ -80,6 +82,7 @@ async function galleryRestore(file){
     const layers=[];for(const l of p.layers){const q={...l};delete q.px;q.blob=await get(l.px);layers.push(q)}
     await DB.put('data',{id,layers});
     for(const j of p.journal||[])await DB.put('journal',{...j,k:jkey(id,j.seq),doc:id,px:await get(j.px)});
+    if(p.vars&&Array.isArray(p.vars.list)){const v={cur:p.vars.cur|0,list:[]};for(const it of p.vars.list){const o={name:String(it.name||'Variante'),layers:null};if(it.layers){o.layers={};for(const lid in it.layers){const e=it.layers[lid];o.layers[lid]={box:e.box,px:await get(e.px)}}}v.list.push(o)}await DB.kset('var:'+id,v)}
     await DB.put('meta',{...m,id,name,thumb:await get(p.thumb)});
     added++;
   }

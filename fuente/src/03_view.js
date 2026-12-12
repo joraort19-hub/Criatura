@@ -59,8 +59,8 @@ function drawGuides(){
   const c=V.gX,cv=V.el.guides;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);
   const g=doc.guide.visible&&doc.guide.tpl!=='libre';if(!g&&!S.sym)return;
   setDocTransform(c);const px=1/V.s;
-  if(g){c.save();c.globalAlpha=doc.guide.opacity;c.strokeStyle='#2f9fd6';c.fillStyle='#2f9fd6';c.lineWidth=2*px;c.setLineDash([9*px,7*px]);drawGuideShapes(c,doc.guide.tpl,doc.w,doc.h,true);c.restore()}
-  if(S.sym){c.save();c.strokeStyle='rgba(94,200,242,.9)';c.lineWidth=1.5*px;c.setLineDash([10*px,8*px]);c.beginPath();c.moveTo(doc.w/2,-20*px);c.lineTo(doc.w/2,doc.h+20*px);c.stroke();c.restore()}
+  if(g){c.save();c.globalAlpha=doc.guide.opacity;c.strokeStyle='#2f9fd6';c.fillStyle='#2f9fd6';c.lineWidth=2*px;c.setLineDash([9*px,7*px]);drawGuideShapes(c,doc.guide.tpl,doc.w,doc.h,true,doc.guide.custom);c.restore();if(GEdit.on){c.save();for(const hd of GEdit.handles()){c.beginPath();c.arc(hd.x,hd.y,(hd.hi?6:8)*px,0,Math.PI*2);c.fillStyle=hd.hi?'#fff':'#2f9fd6';c.fill();c.lineWidth=1.5*px;c.strokeStyle='#1c1921';c.stroke()}c.restore()}}
+  if(S.sym)drawSymAxis(c,px);
 }
 /* Lazo, asas de transformar y punta predicha del trazo */
 function drawUi(){
@@ -105,8 +105,8 @@ const GUIDES={
   giro:{name:'Hoja de giro',sub:'Frente, 3/4 y perfil',s:[['c',.18,.3,.105],['c',.5,.3,.105],['c',.82,.3,.105],['e',.18,.58,.085,.13,0],['e',.5,.58,.085,.13,0],['e',.82,.58,.085,.13,0],['l',.18,.16,.18,.86],['q',.54,.2,.56,.3,.54,.41],['l',.03,.195,.97,.195],['l',.03,.31,.97,.31],['l',.03,.405,.97,.405],['l',.03,.6,.97,.6],['l',.03,.82,.97,.82],['t',.18,.1,'Frente'],['t',.5,.1,'Tres cuartos'],['t',.82,.1,'Perfil']]},
   expresiones:{name:'Expresiones',sub:'Seis caras',s:[].concat(...[[.2,.3],[.5,.3],[.8,.3],[.2,.72],[.5,.72],[.8,.72]].map(([x,y])=>[['c',x,y,.12],['l',x,y-.12,x,y+.12],['e',x,y+.015,.12,.035,0]]))}
 };
-function drawGuideShapes(c,tpl,w,h,labels){
-  const g=GUIDES[tpl];if(!g)return;
+function drawGuideShapes(c,tpl,w,h,labels,shapes){
+  const g=shapes?{s:shapes}:GUIDES[tpl];if(!g)return;
   const S2=Math.min(w,h),ox=(w-S2)/2,oy=(h-S2)/2,X=v=>ox+v*S2,Y=v=>oy+v*S2;
   for(const s of g.s){
     c.beginPath();

@@ -66,6 +66,22 @@ body.clean #ui-back{display:grid}
 .lr.dragging{z-index:3;background:var(--raised);box-shadow:var(--shadow);opacity:.95}
 .lr.drop{box-shadow:inset 0 0 0 2px var(--acc2)}
 .lr .ln svg.i{width:14px;height:14px;display:inline-block;vertical-align:-2px;margin-right:4px;color:var(--acc)}
+.sw .padd{display:grid;place-items:center;font-size:20px;font-weight:700;color:var(--mute);background:rgba(255,255,255,.06)}
+.mp{position:relative}
+.mp>button:first-child{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;padding:8px 4px;border-radius:14px;background:rgba(255,255,255,.06);font-size:13px;color:var(--ink)}
+.mp .ib{position:absolute;right:2px;top:2px;width:30px;height:30px;background:rgba(28,25,33,.7);color:var(--mute)}
+.mp .ib svg.i{width:16px;height:16px}
+#refwin{position:absolute;z-index:6;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;touch-action:none}
+#refwin .rw-h{display:flex;align-items:center;gap:8px;height:38px;padding:0 6px 0 12px;font-size:13px;font-weight:600;cursor:move;touch-action:none}
+#refwin .rw-h span{flex:1}
+#refwin .rw-h button{height:28px;padding:0 9px;border-radius:8px;font-size:13px;color:var(--mute)}
+#rw-col{width:20px;height:20px;border-radius:6px;box-shadow:inset 0 0 0 1px var(--line2)}
+#rw-cv{display:block;width:100%;height:auto;background:#fff;touch-action:none;cursor:crosshair}
+#refwin .rw-r{position:absolute;right:0;bottom:0;width:30px;height:30px;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 55%,rgba(255,255,255,.7) 56%,rgba(255,255,255,.7) 64%,transparent 65%,transparent 75%,rgba(255,255,255,.7) 76%,rgba(255,255,255,.7) 84%,transparent 85%)}
+body.clean #refwin{display:none!important}
+/* Solo un color: la ventana se encoge para dejar ver el dibujo mientras eliges el color */
+#sheet-magic.one .body>.hint,#sheet-magic.one #mg-pre,#sheet-magic.one #mg-target{display:none}
+#sheet-magic.one:not(.picked) .slider,#sheet-magic.one:not(.picked) #mg-one .row:last-child{display:none}
 
 </style>
 </head>
@@ -373,6 +389,10 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
       <div class="lab">Paletas</div>
       <div class="palsel" id="c-pals"></div>
       <div class="sw" id="c-sw"></div>
+      <div class="btnrow" id="c-pedit" style="margin-top:8px"></div>
+      <div class="lab">Armonías del color actual</div>
+      <div class="palsel" id="c-harm"></div>
+      <div class="sw" id="c-harmsw"></div>
       <div class="lab">Recientes</div>
       <div class="sw" id="c-recent"></div>
     </div>
@@ -407,8 +427,20 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 </style>
   <div class="pop" id="pop-parts" hidden style="right:calc(76px + var(--sr));top:calc(62px + var(--st));width:330px">
     <h3>Piezas de personaje</h3>
-    <div class="body"><p class="hint">Toca una pieza: aparece en la capa actual lista para mover, girar y escalar. El trazo usa el color y el grosor de tu tinta.</p><div class="pgrid" id="p-grid"></div></div>
+    <div class="body"><p class="hint">Toca una pieza: aparece en la capa actual lista para mover, girar y escalar. El trazo usa el color y el grosor de tu tinta.</p><div class="pgrid" id="p-grid"></div>
+      <div class="lab">Mis piezas</div><div class="pgrid" id="p-mine"></div>
+      <button class="btn ghost" id="p-save" type="button" style="width:100%;margin-top:10px"><i data-ic="plus"></i>Guardar la capa actual como pieza</button></div>
   </div>
+  <div class="pop" id="pop-sym" hidden style="right:calc(76px + var(--sr));top:calc(62px + var(--st));width:320px">
+    <h3>Simetría<span class="sp"></span><button class="tog" id="sy-on" type="button" aria-label="Activar simetría"></button></h3>
+    <div class="body">
+      <div class="seg" id="sy-mode" style="display:flex"><button type="button" data-v="v" style="flex:1">Vertical</button><button type="button" data-v="h" style="flex:1">Horizontal</button><button type="button" data-v="q" style="flex:1">Cuatro</button><button type="button" data-v="r" style="flex:1">Radial</button></div>
+      <div class="slider" id="sy-n-row"><span>Sectores</span><input type="range" id="sy-n" min="3" max="12"><output id="sy-n-o"></output></div>
+      <div class="slider"><span>Giro del eje</span><input type="range" id="sy-a" min="-90" max="90"><output id="sy-a-o"></output></div>
+      <div class="btnrow"><button class="btn ghost sm" id="sy-move" type="button">Mover el centro</button><button class="btn ghost sm" id="sy-center" type="button">Centrar y enderezar</button></div>
+    </div>
+  </div>
+  <div id="refwin" class="glass" hidden><div class="rw-h"><span>Referencia</span><i id="rw-col" title="Color tomado"></i><button type="button" id="rw-chg">Cambiar</button><button type="button" id="rw-x" aria-label="Cerrar referencia">✕</button></div><canvas id="rw-cv" width="2" height="2"></canvas><div class="rw-r" title="Cambiar tamaño"></div></div>
 
   <div class="pop" id="pop-guides" hidden style="right:calc(76px + var(--sr));top:calc(62px + var(--st));width:330px">
     <h3>Guías de construcción<span class="sp"></span><button class="tog" id="g-vis" type="button" aria-label="Mostrar guías"></button></h3>
@@ -416,6 +448,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
       <p class="hint">Formas base que no se imprimen. Dibuja encima en la capa Boceto y luego entinta.</p>
       <div class="pgrid" id="gd-grid"></div>
       <div class="slider"><span>Opacidad</span><input type="range" id="g-opa" min="10" max="100"><output id="g-opa-o"></output></div>
+      <button class="btn ghost" id="g-edit" type="button" style="width:100%;margin-top:6px"><i data-ic="move"></i>Mover y escalar las guías</button>
       <button class="btn ghost" id="g-stamp" type="button" style="width:100%;margin-top:6px"><i data-ic="pencil"></i>Copiar guías al Boceto</button>
     </div>
   </div>
@@ -475,6 +508,12 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
     <div class="body">
       <p class="hint">Cambia el color de la capa sin repintar. Si tus sombras están en Multiplicar, basta con cambiar Color base.</p>
       <div class="seg" id="mg-target" style="margin-bottom:10px"><button type="button" data-v="layer">Solo esta capa</button><button type="button" data-v="group">También sombras y brillos recortados</button></div>
+      <div class="seg" id="mg-scope" style="margin-bottom:10px"><button type="button" data-v="all">Todos los colores</button><button type="button" data-v="one">Solo un color</button></div>
+      <div id="mg-one" hidden>
+        <div class="row"><i id="mg-pick" style="width:30px;height:30px;border-radius:8px;box-shadow:inset 0 0 0 1px var(--line2);flex:none"></i><span id="mg-pick-l" class="hint" style="margin:0"></span></div>
+        <div class="slider"><span>Parecido</span><input type="range" id="mg-tol" min="2" max="80" value="30"><output id="mg-tol-o">30</output></div>
+        <div class="row"><span>Cambiarlo a mi color actual</span><button class="tog" id="mg-to" type="button" aria-label="Cambiarlo a mi color actual"></button></div>
+      </div>
       <div class="palsel" id="mg-pre"></div>
       <div class="slider"><span>Tono</span><input type="range" id="mg-h" min="-180" max="180" value="0"><output id="mg-h-o"></output></div>
       <div class="slider"><span>Saturación</span><input type="range" id="mg-s" min="-100" max="100" value="0"><output id="mg-s-o"></output></div>
@@ -1029,8 +1068,8 @@ function drawGuides(){
   const c=V.gX,cv=V.el.guides;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);
   const g=doc.guide.visible&&doc.guide.tpl!=='libre';if(!g&&!S.sym)return;
   setDocTransform(c);const px=1/V.s;
-  if(g){c.save();c.globalAlpha=doc.guide.opacity;c.strokeStyle='#2f9fd6';c.fillStyle='#2f9fd6';c.lineWidth=2*px;c.setLineDash([9*px,7*px]);drawGuideShapes(c,doc.guide.tpl,doc.w,doc.h,true);c.restore()}
-  if(S.sym){c.save();c.strokeStyle='rgba(94,200,242,.9)';c.lineWidth=1.5*px;c.setLineDash([10*px,8*px]);c.beginPath();c.moveTo(doc.w/2,-20*px);c.lineTo(doc.w/2,doc.h+20*px);c.stroke();c.restore()}
+  if(g){c.save();c.globalAlpha=doc.guide.opacity;c.strokeStyle='#2f9fd6';c.fillStyle='#2f9fd6';c.lineWidth=2*px;c.setLineDash([9*px,7*px]);drawGuideShapes(c,doc.guide.tpl,doc.w,doc.h,true,doc.guide.custom);c.restore();if(GEdit.on){c.save();for(const hd of GEdit.handles()){c.beginPath();c.arc(hd.x,hd.y,(hd.hi?6:8)*px,0,Math.PI*2);c.fillStyle=hd.hi?'#fff':'#2f9fd6';c.fill();c.lineWidth=1.5*px;c.strokeStyle='#1c1921';c.stroke()}c.restore()}}
+  if(S.sym)drawSymAxis(c,px);
 }
 /* Lazo, asas de transformar y punta predicha del trazo */
 function drawUi(){
@@ -1075,8 +1114,8 @@ const GUIDES={
   giro:{name:'Hoja de giro',sub:'Frente, 3/4 y perfil',s:[['c',.18,.3,.105],['c',.5,.3,.105],['c',.82,.3,.105],['e',.18,.58,.085,.13,0],['e',.5,.58,.085,.13,0],['e',.82,.58,.085,.13,0],['l',.18,.16,.18,.86],['q',.54,.2,.56,.3,.54,.41],['l',.03,.195,.97,.195],['l',.03,.31,.97,.31],['l',.03,.405,.97,.405],['l',.03,.6,.97,.6],['l',.03,.82,.97,.82],['t',.18,.1,'Frente'],['t',.5,.1,'Tres cuartos'],['t',.82,.1,'Perfil']]},
   expresiones:{name:'Expresiones',sub:'Seis caras',s:[].concat(...[[.2,.3],[.5,.3],[.8,.3],[.2,.72],[.5,.72],[.8,.72]].map(([x,y])=>[['c',x,y,.12],['l',x,y-.12,x,y+.12],['e',x,y+.015,.12,.035,0]]))}
 };
-function drawGuideShapes(c,tpl,w,h,labels){
-  const g=GUIDES[tpl];if(!g)return;
+function drawGuideShapes(c,tpl,w,h,labels,shapes){
+  const g=shapes?{s:shapes}:GUIDES[tpl];if(!g)return;
   const S2=Math.min(w,h),ox=(w-S2)/2,oy=(h-S2)/2,X=v=>ox+v*S2,Y=v=>oy+v*S2;
   for(const s of g.s){
     c.beginPath();
@@ -1090,7 +1129,6 @@ function drawGuideShapes(c,tpl,w,h,labels){
 
 /* ===== Pinceles y motor de trazo ===== */
 /* Simetría: lista de transformaciones (matrices afines) que repiten lo que dibujas */
-function symMats(){return S.sym?[{a:-1,b:0,c:0,d:1,e:doc.w,f:0}]:[]}
 function matRect(M,r){const P=[[r.x,r.y],[r.x+r.w,r.y],[r.x,r.y+r.h],[r.x+r.w,r.y+r.h]].map(([x,y])=>[M.a*x+M.c*y+M.e,M.b*x+M.d*y+M.f]);const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]),x0=Math.min(...xs),y0=Math.min(...ys);return{x:x0,y:y0,w:Math.max(...xs)-x0,h:Math.max(...ys)-y0}}
 const BRUSHES=[
   {id:'tinta',name:'Tinta caricatura',desc:'Línea con puntas afiladas',tip:'round',size:10,opacity:1,spacing:.05,pSize:.92,pOpa:0,min:.06,stream:.22,taper:true},
@@ -1704,13 +1742,16 @@ function stampGuides(){
   let L=findLayer('Boceto');if(!L)L=activeLayer();
   if(isLocked(L))return;
   if(!L.visible){L.visible=true}
-  commitPixels(L,{x:0,y:0,w:doc.w,h:doc.h},()=>{const c=L.ctx;c.save();c.strokeStyle='#6aa9e0';c.fillStyle='#6aa9e0';c.lineWidth=Math.max(2,Math.min(doc.w,doc.h)/600);c.lineCap='round';drawGuideShapes(c,tpl,doc.w,doc.h,false);c.restore()},'guías al boceto');
+  commitPixels(L,{x:0,y:0,w:doc.w,h:doc.h},()=>{const c=L.ctx;c.save();c.strokeStyle='#6aa9e0';c.fillStyle='#6aa9e0';c.lineWidth=Math.max(2,Math.min(doc.w,doc.h)/600);c.lineCap='round';drawGuideShapes(c,tpl,doc.w,doc.h,false,doc.guide.custom);c.restore()},'guías al boceto');
   doc.guide.visible=false;Layers.select(doc.layers.indexOf(L));renderGuides();toast('Guías copiadas a la capa '+L.name);
 }
 
 /* ===== Pintura mágica: tono, saturación y brillo en tiempo real ===== */
 const Magic={
-  on:false,targets:[],raf:0,
+  on:false,targets:[],raf:0,scope:'all',sel:{col:null,tol:30,to:false},
+  /* Solo un color: null si se cambia toda la capa */
+  selArg(){if(this.scope!=='one')return null;const s=this.sel;return{col:s.col,tol:s.tol*2.55,to:s.to?hexToRgb(S.color):null}},
+  pick(x,y){x=Math.floor(x);y=Math.floor(y);for(const t of this.targets){const b=t.b;if(x<b.x||y<b.y||x>=b.x+b.w||y>=b.y+b.h)continue;const i=((y-b.y)*b.w+(x-b.x))*4,d=t.orig.data;if(d[i+3]>20){this.sel.col=[d[i],d[i+1],d[i+2]];renderMagicScope();if(this.refresh)this.refresh();return true}}toast('Ahí no hay color en esta capa',1400);return false},
   open(){
     if(Float.cur)Float.commit();
     if(isLocked(activeLayer()))return false;
@@ -1723,15 +1764,15 @@ const Magic={
   preview(h,s,b){
     if(!this.on)return;cancelAnimationFrame(this.raf);
     this.raf=requestAnimationFrame(()=>{
-      const M=colorMatrix(h,s);const bb=b/100;
-      for(const t of this.targets){applyMatrix(t.orig.data,t.work.data,M,bb);t.L.ctx.putImageData(t.work,t.b.x,t.b.y);markDirty(t.b)}
+      const M=colorMatrix(h,s);const bb=b/100,sel=this.selArg();
+      for(const t of this.targets){applyMatrix(t.orig.data,t.work.data,M,bb,sel);t.L.ctx.putImageData(t.work,t.b.x,t.b.y);markDirty(t.b)}
     });
   },
   apply(){
     if(!this.on)return;cancelAnimationFrame(this.raf);
-    const v=magicValues();const M=colorMatrix(v.h,v.s);
-    const changed=!!(v.h||v.s||v.b);
-    const patches=this.targets.map(t=>{if(changed){applyMatrix(t.orig.data,t.work.data,M,v.b/100);t.L.ctx.putImageData(t.work,t.b.x,t.b.y)}else putRegion(t.L,t.b,t.before);t.L.ver++;markDirty(t.b);return{layer:t.L,x:t.b.x,y:t.b.y,w:t.b.w,h:t.b.h,c:t.before}});
+    const v=magicValues();const M=colorMatrix(v.h,v.s),sel=this.selArg();
+    const changed=sel?!!(sel.col&&(sel.to||v.h||v.s||v.b)):!!(v.h||v.s||v.b);
+    const patches=this.targets.map(t=>{if(changed){applyMatrix(t.orig.data,t.work.data,M,v.b/100,sel);t.L.ctx.putImageData(t.work,t.b.x,t.b.y)}else putRegion(t.L,t.b,t.before);t.L.ver++;markDirty(t.b);return{layer:t.L,x:t.b.x,y:t.b.y,w:t.b.w,h:t.b.h,c:t.before}});
     this.on=false;this.targets=[];
     if(changed)Hist.push({label:'pintura mágica',patches});else patches.forEach(p=>queueFree(p.c));
   },
@@ -1750,12 +1791,18 @@ function colorMatrix(deg,sat){
   for(let i=0;i<3;i++)for(let j=0;j<3;j++)R[i*3+j]=Sm[i*3]*H[j]+Sm[i*3+1]*H[3+j]+Sm[i*3+2]*H[6+j];
   return R;
 }
-function applyMatrix(src,dst,M,b){
+/* sel (opcional): solo cambian los píxeles parecidos al color elegido, con borde suave; «to» los lleva a un color fijo */
+function applyMatrix(src,dst,M,b,sel){
+  const c0=sel&&sel.col,tol=sel?Math.max(1,sel.tol):0,to=sel&&sel.to;
   for(let i=0;i<src.length;i+=4){
     const a=src[i+3];dst[i+3]=a;if(!a){dst[i]=dst[i+1]=dst[i+2]=0;continue}
-    const r=src[i],g=src[i+1],bl=src[i+2];
-    let R=M[0]*r+M[1]*g+M[2]*bl,G=M[3]*r+M[4]*g+M[5]*bl,B=M[6]*r+M[7]*g+M[8]*bl;
+    const r=src[i],g=src[i+1],bl=src[i+2];let w=1;
+    if(sel){if(!c0)w=0;else{const d=Math.max(Math.abs(r-c0[0]),Math.abs(g-c0[1]),Math.abs(bl-c0[2]));w=d<=tol?1:d<tol*1.5?1-(d-tol)/(tol*.5):0}}
+    if(w===0){dst[i]=r;dst[i+1]=g;dst[i+2]=bl;continue}
+    let R,G,B;
+    if(to){R=to[0];G=to[1];B=to[2]}else{R=M[0]*r+M[1]*g+M[2]*bl;G=M[3]*r+M[4]*g+M[5]*bl;B=M[6]*r+M[7]*g+M[8]*bl}
     if(b>0){R+=(255-R)*b;G+=(255-G)*b;B+=(255-B)*b}else if(b<0){R*=1+b;G*=1+b;B*=1+b}
+    if(w<1){R=r+(R-r)*w;G=g+(G-g)*w;B=bl+(B-bl)*w}
     dst[i]=R;dst[i+1]=G;dst[i+2]=B;
   }
 }
@@ -1776,7 +1823,7 @@ const S={
   pen:lsGet('pen','auto'),curve:lsGet('curve',1),minPress:lsGet('minPress',0),cursor:lsGet('cursor',true),qs:lsGet('qs',true),
   predict:lsGet('predict',true),palm:lsGet('palm',true),fingerPick:lsGet('fingerPick',true),
   cal:lsGet('cal',null),calOn:lsGet('calOn',false),vstab:lsGet('vstab',true),palmLearn:lsGet('palmLearn',true),adapt:lsGet('adapt',true),
-  magicTarget:'layer',palette:lsGet('palette',0),behind:false,selOp:'new',lassoPoly:false,memTier:lsGet('memTier','normal'),fillBg:'auto',
+  magicTarget:'layer',palette:lsGet('palette',0),symMode:lsGet('symMode','v'),symN:lsGet('symN',6),symC:lsGet('symC',{x:.5,y:.5}),symA:lsGet('symA',0),harm:lsGet('harm','comp'),behind:false,selOp:'new',lassoPoly:false,memTier:lsGet('memTier','normal'),fillBg:'auto',
   lefty:lsGet('lefty',false),uiScale:lsGet('uiScale',1),keys:lsGet('keys',{}),gest:Object.assign({tap2:'undo',tap3:'redo',dbl:'none',pinchFit:true},lsGet('gest',{}))
 };
 
@@ -1865,8 +1912,10 @@ function fingerPick(info){
   pickUpdate(info);
 }
 function beginAction(info,e){
-  if(Magic.on)return;
+  if(Magic.on){if(Magic.scope==='one'){const q=toDoc(info.x,info.y);Magic.pick(q.x,q.y)}return}
   const p=toDoc(info.x,info.y),tool=S.tool;
+  if(SymEdit.on){P.act={type:info.type,id:info.id,tool:'symc'};SymEdit.move(p);return}
+  if(GEdit.on){const h=GEdit.hit(info.x,info.y);if(h)P.act={type:info.type,id:info.id,tool:'guide',h};return}
   if(ShapeEdit.on){const i=ShapeEdit.hit(info.x,info.y);if(i<0){ShapeEdit.done();return}P.act={type:info.type,id:info.id,tool:'shape',h:i};return}
   P.act={type:info.type,id:info.id,tool,p0:p};
   if(tool==='brush'||tool==='eraser'){
@@ -1910,6 +1959,8 @@ function onMove(e){
   else if(a.tool==='lasso'&&Lasso.pts){const q=toDoc(info.x,info.y),l=Lasso.pts[Lasso.pts.length-1];if(dist(q,l)>1.5/V.s){Lasso.pts.push(q);V.uiDirty=true}}
   else if(a.tool==='transform')xformMove(toDoc(info.x,info.y));
   else if(a.tool==='shape')ShapeEdit.drag(a.h,toDoc(info.x,info.y));
+  else if(a.tool==='guide')GEdit.drag(a.h,toDoc(info.x,info.y));
+  else if(a.tool==='symc')SymEdit.move(toDoc(info.x,info.y));
   else if(a.tool==='fill'){
     if(!a.drag&&Math.hypot(info.x-info.x0,info.y-info.y0)>=12){a.drag=true;a.h0=Hist.pos;fillDragAt(a,toDoc(info.x0,info.y0))}
     if(a.drag&&(!a.lastF||Math.hypot(info.x-a.lastF.x,info.y-a.lastF.y)>6)){a.lastF={x:info.x,y:info.y};fillDragAt(a,toDoc(info.x,info.y))}
@@ -1947,6 +1998,8 @@ function finishAction(a,info,cancelled){
   else if(a.tool==='fill'){if(a.drag){if(Hist.merge(a.h0,'relleno múltiple'))toast('Zonas rellenadas: '+(Hist.stack[Hist.pos-1].patches.length),1400)}else if(Math.hypot(info.x-info.x0,info.y-info.y0)<12){const q=toDoc(info.x0,info.y0);doFill(q.x,q.y)}}
   else if(a.tool==='lasso'){if(!a.poly)lassoEnd()}
   else if(a.tool==='transform')xformUp();
+  else if(a.tool==='symc')SymEdit.end();
+  else if(a.tool==='guide')docChanged();
 }
 function cancelAction(){
   const a=P.act;if(!a)return;clearTimeout(a.qs);P.act=null;
@@ -1978,7 +2031,7 @@ function bindInput(){
     if(mod)return;
     if(k===' '){P.space=true;e.preventDefault();return}
     if(k==='enter'&&Float.cur){Float.commit();setTool(S.prevTool==='transform'?'brush':S.prevTool);return}
-    if(k==='escape'){if(Lasso.polyOn){polyCancel();return}if(Sel.paths.length){Sel.clear();renderOpts();return}if(Float.cur){Float.cancel();return}if(document.body.classList.contains('clean')){toggleClean(false);return}Pop.close();return}
+    if(k==='escape'){if(GEdit.on){GEdit.done();return}if(SymEdit.on){SymEdit.end();return}if(Lasso.polyOn){polyCancel();return}if(Sel.paths.length){Sel.clear();renderOpts();return}if(Float.cur){Float.cancel();return}if(document.body.classList.contains('clean')){toggleClean(false);return}Pop.close();return}
     const act=Object.keys(KEYDEF).find(a=>keyOf(a)===k);
     if(act){e.preventDefault();runAction(act);return}
   });
@@ -1997,6 +2050,7 @@ const RENDER={layers:()=>renderLayers(),color:()=>renderColor(),brush:()=>render
 /* ===== Herramientas ===== */
 function setTool(t,keep){
   if(ShapeEdit.on)ShapeEdit.done();
+  if(GEdit.on)GEdit.done();
   if(t!=='lasso'){if(Lasso.polyOn){Lasso.polyOn=false;Lasso.pts=null}if(t!=='transform')Sel.clear()}
   if(t!=='transform'&&Float.cur)Float.commit();
   if(t==='transform'&&!keep&&!Float.cur){Float.begin(activeLayer());return}
@@ -2006,7 +2060,7 @@ function setTool(t,keep){
   if(Pop.open==='brush')Pop.close();
   renderOpts();syncSliders();updateUndoUI();V.uiDirty=true;placeCursor();
 }
-function toggleSym(){S.sym=!S.sym;$('#b-sym').classList.toggle('on',S.sym);V.guideDirty=true;toast(S.sym?'Simetría activada: lo que dibujas se refleja en el eje central':'Simetría desactivada',1800)}
+function toggleSym(){S.sym=!S.sym;$('#b-sym').classList.toggle('on',S.sym);V.guideDirty=true;if(doc)renderOpts();toast(S.sym?'Simetría activada: lo que dibujas se refleja en el eje central':'Simetría desactivada',1800)}
 const updateLayerHint=()=>renderOpts();
 function layerChip(){const L=activeLayer();return`<button class="ob" type="button" id="o-layer" title="Capa actual">${ic('layers')}${esc(L.name)}</button>`}
 
@@ -2014,7 +2068,9 @@ function renderOpts(){
   const o=$('#opts');if(!doc){o.innerHTML='';return}
   const t=S.tool;let h='';
   Last.shown='';
-  if(ShapeEdit.on){
+  if(GEdit.on){
+    h=`<span class="olbl">Arrastra los puntos para mover y escalar las guías</span><button class="ob" type="button" data-ge="reset">${ic('reset')}Restablecer</button><button class="ob pri" type="button" data-ge="ok">${ic('check')}Listo</button>`;
+  }else if(ShapeEdit.on){
     h=`<span class="olbl">Mueve los puntos para ajustar la forma</span><button class="ob" type="button" data-se="cancel">${ic('x')}Cancelar</button><button class="ob pri" type="button" data-se="ok">${ic('check')}Listo</button>`;Last.shown='edit';
   }else if(t==='brush'||t==='eraser'){
     const B=brushById(curBrushId());let ex='';
@@ -2046,6 +2102,7 @@ function renderOpts(){
   const bc=$('#o-brush canvas',o);if(bc)brushPreview(bc,brushById(curBrushId()),'#f5f1f8');
   const ob=$('#o-brush',o);if(ob)ob.onclick=()=>Pop.toggle('brush',ob);
   const ol=$('#o-layer',o);if(ol)ol.onclick=()=>Pop.show('layers',$('#t-layers'));
+  $$('[data-ge]',o).forEach(b=>b.onclick=()=>{if(b.dataset.ge==='ok')GEdit.done();else{GEdit.reset();toast('Guías restablecidas')}});
   $$('[data-se]',o).forEach(b=>b.onclick=()=>{if(b.dataset.se==='ok')ShapeEdit.done();else ShapeEdit.cancel()});
   const obh=$('#o-behind',o);if(obh)obh.onclick=()=>{S.behind=!S.behind;obh.classList.toggle('on',S.behind);toast(S.behind?'Pintar detrás: el color entra solo donde aún no hay nada':'Pintar normal',1800)};
   const osh=$('#o-shape',o);if(osh)osh.onclick=()=>ShapeEdit.begin();
@@ -2128,8 +2185,10 @@ function renderColor(keepHSV){
   if(document.activeElement!==$('#c-hex'))$('#c-hex').value=S.color.toUpperCase();
   const T=toneSet(S.toneBase);
   $('#c-tones').innerHTML=T.map((t,i)=>`<button type="button" data-t="${t}" class="${t===S.color?'on':''}" style="background:${t}" aria-label="Tono ${i+1}"></button>`).join('');
-  $('#c-pals').innerHTML=PALETTES.map((p,i)=>`<button type="button" data-p="${i}" class="${i===S.palette?'on':''}">${esc(p[0])}</button>`).join('');
-  $('#c-sw').innerHTML=PALETTES[S.palette][1].map(t=>`<button type="button" data-c="${t}" class="${t===S.color?'on':''}" style="background:${t}" aria-label="${t}"></button>`).join('');
+  const pal=curPal();
+  $('#c-pals').innerHTML=allPals().map((p,i)=>`<button type="button" data-p="${i}" class="${i===S.palette?'on':''}">${esc(p[0])}</button>`).join('')+`<button type="button" data-pn>+ Nueva</button><button type="button" data-pi>Desde el dibujo</button>`;
+  $('#c-sw').innerHTML=pal[1].map(t=>`<button type="button" data-c="${t}" class="${t===S.color?'on':''}" style="background:${t}" aria-label="${t}"></button>`).join('')+(pal[2]?`<button type="button" data-padd class="padd" aria-label="Añadir el color actual a la paleta">+</button>`:'');
+  renderColorExtra();
   $('#c-recent').innerHTML=S.recent.length?S.recent.map(t=>`<button type="button" data-c="${t}" style="background:${t}" aria-label="${t}"></button>`).join(''):'<span class="hint" style="grid-column:1/-1">Los colores que uses aparecerán aquí.</span>';
 }
 function bindColor(){
@@ -2142,8 +2201,9 @@ function bindColor(){
     const up=()=>{if(el._d){el._d=0;setColor(S.color,{keepHSV:true})}};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
   });
   $('#c-hex').addEventListener('change',e=>{let v=e.target.value.trim();if(!v.startsWith('#'))v='#'+v;if(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(v))setColor(rgbToHex(...hexToRgb(v)));else{toast('Escribe un código como #7AD9C4');e.target.value=S.color.toUpperCase()}});
-  $('#pop-color').addEventListener('click',e=>{
+  $('#pop-color').addEventListener('click',async e=>{
     const b=e.target.closest('button');if(!b)return;
+    if(await colorExtraClick(b))return;
     if(b.dataset.t)setColor(b.dataset.t,{tone:true});
     else if(b.dataset.c)setColor(b.dataset.c);
     else if(b.dataset.p!=null){S.palette=+b.dataset.p;lsSet('palette',S.palette);renderColor(true)}
@@ -2277,7 +2337,7 @@ function renderGuides(){
 }
 function bindPartsGuides(){
   $('#p-grid').addEventListener('click',e=>{const b=e.target.closest('[data-part]');if(b)placePart(b.dataset.part)});
-  $('#gd-grid').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;doc.guide.tpl=b.dataset.g;doc.guide.visible=b.dataset.g!=='libre';renderGuides();V.guideDirty=true;docChanged()});
+  $('#gd-grid').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;doc.guide.custom=null;doc.guide.tpl=b.dataset.g;doc.guide.visible=b.dataset.g!=='libre';renderGuides();V.guideDirty=true;docChanged()});
   $('#g-vis').onclick=()=>{doc.guide.visible=!doc.guide.visible;if(doc.guide.visible&&doc.guide.tpl==='libre')doc.guide.tpl='chibi';renderGuides();V.guideDirty=true;docChanged()};
   $('#g-opa').oninput=e=>{doc.guide.opacity=e.target.value/100;$('#g-opa-o').textContent=e.target.value+'%';V.guideDirty=true};
   $('#g-opa').onchange=()=>docChanged();
@@ -2353,9 +2413,16 @@ function openMagic(){
   Pop.close();
   if(!Magic.open())return;
   ['h','s','b'].forEach(k=>{$('#mg-'+k).value=0;$('#mg-'+k+'-o').textContent='0'});
+  Magic.scope='all';Magic.sel={col:null,tol:30,to:false};renderMagicScope();
   $$('#mg-target button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.magicTarget));
   $('#mg-pre').innerHTML=MAGIC_PRESETS.map((p,i)=>`<button type="button" data-i="${i}" class="${i?'':'on'}">${p[0]}</button>`).join('');
   $('#sheet-magic').hidden=false;$('#t-magic').classList.add('on');document.body.classList.add('sheet');
+}
+function renderMagicScope(){
+  $$('#mg-scope button').forEach(b=>b.classList.toggle('on',b.dataset.v===Magic.scope));
+  const one=Magic.scope==='one',sh=$('#sheet-magic');$('#mg-one').hidden=!one;sh.classList.toggle('one',one);sh.classList.toggle('picked',one&&!!Magic.sel.col);if(!one)return;
+  const c=Magic.sel.col;$('#mg-pick').style.background=c?rgbToHex(...c):'transparent';$('#mg-pick-l').textContent=c?'Color elegido. Toca otro para cambiarlo.':'Toca en el dibujo el color que quieres cambiar';
+  $('#mg-to').classList.toggle('on',Magic.sel.to);$('#mg-tol').value=Magic.sel.tol;$('#mg-tol-o').textContent=Magic.sel.tol;
 }
 function closeMagic(){$('#sheet-magic').hidden=true;$('#t-magic').classList.remove('on');document.body.classList.remove('sheet')}
 function bindMagic(){
@@ -2363,6 +2430,10 @@ function bindMagic(){
   ['h','s','b'].forEach(k=>$('#mg-'+k).addEventListener('input',()=>{$$('#mg-pre button').forEach(b=>b.classList.remove('on'));upd()}));
   $('#mg-pre').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;const p=MAGIC_PRESETS[+b.dataset.i];$('#mg-h').value=p[1];$('#mg-s').value=p[2];$('#mg-b').value=p[3];$$('#mg-pre button').forEach(x=>x.classList.toggle('on',x===b));upd()});
   segBind($('#mg-target'),v=>{S.magicTarget=v;const val=magicValues();Magic.cancel();if(Magic.open()){$('#sheet-magic').hidden=false;Magic.preview(val.h,val.s,val.b)}else closeMagic()});
+  segBind($('#mg-scope'),v=>{Magic.scope=v;renderMagicScope();upd()});
+  $('#mg-tol').oninput=e=>{Magic.sel.tol=+e.target.value;$('#mg-tol-o').textContent=e.target.value;upd()};
+  $('#mg-to').onclick=()=>{Magic.sel.to=!Magic.sel.to;renderMagicScope();upd()};
+  Magic.refresh=upd;
   $('#mg-ok').onclick=()=>{Magic.apply();closeMagic();toast('Color aplicado')};
   $('#mg-cancel').onclick=()=>{Magic.cancel();closeMagic()};
   $('#t-magic').onclick=()=>{if(Magic.on){Magic.cancel();closeMagic()}else openMagic()};
@@ -2542,13 +2613,13 @@ async function openProject(id){
 }
 function enterStudio(){
   $('#gallery').hidden=true;$('#studio').hidden=false;Pop.close();
-  attachDoc();viewResize();fitView();fullRecompose();
+  attachDoc();viewResize();fitView();fullRecompose();RefWin.load();
   $('#t-name').textContent=doc.name;$('#b-sym').classList.toggle('on',S.sym);
   setTool(S.tool==='transform'||S.tool==='picker'?'brush':S.tool);updateSwatches();updateUndoUI();setSave('');
 }
 async function showGallery(){
   if(doc){if(ShapeEdit.on)ShapeEdit.done();if(Float.cur)Float.commit();if(Magic.on){Magic.cancel();closeMagic()}await Store.saveNow()}
-  Pop.close();$('#studio').hidden=true;$('#gallery').hidden=false;await renderGallery();
+  Pop.close();$('#studio').hidden=true;$('#gallery').hidden=false;RefWin.place();await renderGallery();
 }
 function tplPreview(cv,k){const c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);c.strokeStyle='#2f9fd6';c.fillStyle='#2f9fd6';c.lineWidth=2;c.setLineDash([5,4]);drawGuideShapes(c,k,cv.width,cv.height,false)}
 function newProjectDialog(){
@@ -2578,7 +2649,7 @@ function newProjectDialog(){
 
 /* ===== Conexión de la interfaz ===== */
 function bindUI(){
-  bindColor();bindLayers();bindLayerDrag();bindBrushes();bindPartsGuides();bindMenu();bindMagic();bindGallery();bindCtl();
+  bindColor();bindLayers();bindLayerDrag();bindBrushes();bindPartsGuides();bindMenu();bindMagic();bindGallery();bindCtl();bindExtra();
   document.addEventListener('pointerdown',e=>{if(!Pop.open)return;const el=$('#pop-'+Pop.open);if(el.contains(e.target)||(Pop.btn&&Pop.btn.contains(e.target))||V.el.stage.contains(e.target))return;if(e.target.closest('#modal'))return;Pop.close()},true);
   $$('#tools [data-tool]').forEach(b=>b.onclick=()=>{const t=b.dataset.tool;if(t===S.tool&&(t==='brush'||t==='eraser')){Pop.toggle('brush',$('#o-brush')||b);return}setTool(t)});
   $('#b-parts').onclick=e=>Pop.toggle('parts',e.currentTarget);
@@ -2666,6 +2737,8 @@ async function galleryBackup(){
     const p={meta:{...m},layers:[],journal:[]};delete p.meta.thumb;p.thumb=await ref(m.thumb);
     for(const l of d.layers){const q={...l};delete q.blob;q.px=await ref(l.blob);p.layers.push(q)}
     for(const j of await DB.range('journal',jkey(m.id,0),jkey(m.id,999999999999))){const q={...j};q.px=await ref(j.px);p.journal.push(q)}
+    const vr=await DB.kget('var:'+m.id,null);
+    if(vr&&Array.isArray(vr.list)){p.vars={cur:vr.cur,list:[]};for(const it of vr.list){const o={name:it.name,layers:null};if(it.layers){o.layers={};for(const id in it.layers){const e=it.layers[id];o.layers[id]={box:e.box,px:await ref(e.px)}}}p.vars.list.push(o)}}
     head.projects.push(p);
   }
   const enc=new TextEncoder(),hb=enc.encode(JSON.stringify(head));
@@ -2686,6 +2759,7 @@ async function galleryRestore(file){
     const layers=[];for(const l of p.layers){const q={...l};delete q.px;q.blob=await get(l.px);layers.push(q)}
     await DB.put('data',{id,layers});
     for(const j of p.journal||[])await DB.put('journal',{...j,k:jkey(id,j.seq),doc:id,px:await get(j.px)});
+    if(p.vars&&Array.isArray(p.vars.list)){const v={cur:p.vars.cur|0,list:[]};for(const it of p.vars.list){const o={name:String(it.name||'Variante'),layers:null};if(it.layers){o.layers={};for(const lid in it.layers){const e=it.layers[lid];o.layers[lid]={box:e.box,px:await get(e.px)}}}v.list.push(o)}await DB.kset('var:'+id,v)}
     await DB.put('meta',{...m,id,name,thumb:await get(p.thumb)});
     added++;
   }
@@ -3377,7 +3451,6 @@ function autoBase(){
   return zones;
 }
 
-function symChip(){return''}
 
 /* ===== Selección y capas: lazo por puntos, sumar y restar, distorsionar, copiar y pegar, reordenar y candado ===== */
 const lockedMsg=L=>{toast('La capa «'+L.name+'» está bloqueada. Quita el candado en Capas para cambiarla.',2600);return true};
@@ -3469,7 +3542,354 @@ addEventListener('keydown',e=>{
   if(k==='c'){e.preventDefault();Clip.copy()}else if(k==='v'){e.preventDefault();Clip.paste()}
 });
 
-function saveUserPart(){toast('Disponible en un momento')}
+
+/* ===== Color: paletas propias, armonías, variantes de color del personaje y reemplazo de un solo color ===== */
+const UP=lsGet('upals',[]);
+const allPals=()=>PALETTES.concat(UP.map(p=>[p.name,p.colors,true]));
+const saveUP=()=>lsSet('upals',UP);
+const curPal=()=>{const A=allPals();if(!(S.palette>=0&&S.palette<A.length))S.palette=0;return A[S.palette]};
+const curUP=()=>S.palette>=PALETTES.length?UP[S.palette-PALETTES.length]:null;
+function palNew(name,colors){UP.push({name:String(name).slice(0,24),colors:[...new Set(colors.map(c=>c.toLowerCase()))].slice(0,32)});saveUP();S.palette=PALETTES.length+UP.length-1;lsSet('palette',S.palette);return UP[UP.length-1]}
+/* Colores principales de una imagen: agrupación de los píxeles de una versión pequeña (k-medias) */
+function extractColors(src,k=12){
+  const n=72,c=mkCanvas(n,n),x=c.getContext('2d');x.drawImage(src,0,0,n,n);const d=x.getImageData(0,0,n,n).data,P=[];
+  for(let i=0;i<d.length;i+=4)if(d[i+3]>140)P.push([d[i],d[i+1],d[i+2]]);
+  if(P.length<k)return[...new Set(P.map(p=>rgbToHex(...p)))];
+  let C=[];for(let i=0;i<k;i++)C.push(P[Math.floor((i+.5)*P.length/k)].slice());
+  const cnt=new Array(k).fill(0);
+  for(let it=0;it<10;it++){
+    const sum=C.map(()=>[0,0,0,0]);
+    for(const p of P){let b=0,bd=1e9;for(let j=0;j<k;j++){const q=C[j],dd=(p[0]-q[0])**2+(p[1]-q[1])**2+(p[2]-q[2])**2;if(dd<bd){bd=dd;b=j}}const s=sum[b];s[0]+=p[0];s[1]+=p[1];s[2]+=p[2];s[3]++}
+    for(let j=0;j<k;j++){cnt[j]=sum[j][3];if(sum[j][3])C[j]=[sum[j][0]/sum[j][3],sum[j][1]/sum[j][3],sum[j][2]/sum[j][3]]}
+  }
+  const out=[];C.map((q,j)=>({q,n:cnt[j]})).filter(o=>o.n>0).sort((a,b)=>b.n-a.n).forEach(o=>{if(out.every(p=>Math.abs(p[0]-o.q[0])+Math.abs(p[1]-o.q[1])+Math.abs(p[2]-o.q[2])>36))out.push(o.q)});
+  return out.map(q=>rgbToHex(...q));
+}
+function palFromDrawing(){
+  const L=doc.layers.find(l=>/^referencia/i.test(l.name)&&l.bounds);
+  let src=W.comp,name='Del dibujo';
+  if(L){const b=contentBox(L);if(b){src=mkCanvas(b.w,b.h);src.getContext('2d').drawImage(L.canvas,b.x,b.y,b.w,b.h,0,0,b.w,b.h);name='De la referencia'}}
+  else if(V.pending){composeRect(V.pending);V.pending=null}
+  const cols=extractColors(src);if(src!==W.comp)queueFree(src);
+  if(cols.length<2){toast('No hay suficientes colores para armar una paleta');return null}
+  let nm=name,i=2;while(UP.some(p=>p.name===nm))nm=name+' '+(i++);
+  return palNew(nm,cols);
+}
+/* Armonías alrededor del color actual */
+const HARM={comp:['Complementario',[0,180]],ana:['Análogos',[-30,0,30]],tri:['Tríada',[0,120,240]],split:['Dividido',[0,150,210]],tet:['Tétrada',[0,90,180,270]]};
+function harmSet(hex,type){
+  const[r,g,b]=hexToRgb(hex),[h,s,l]=rgbToHsl(r,g,b),rot=(HARM[type]||HARM.comp)[1],out=[];
+  const mk=(hh,ss,ll)=>rgbToHex(...hslToRgb(((hh%360)+360)%360,clamp(ss,0,1),clamp(ll,0,1)));
+  for(const a of rot)out.push(mk(h+a,s,l));
+  for(const a of rot)out.push(mk(h+a,s*.85,l+(1-l)*.4));
+  return[...new Set(out)].slice(0,8);
+}
+function renderColorExtra(){
+  const up=curUP();
+  $('#c-pedit').innerHTML=up?`<button class="btn ghost sm" type="button" data-pr>Renombrar</button><button class="btn ghost sm" type="button" data-pq>Quitar este color</button><button class="btn ghost sm" type="button" data-pd style="color:var(--danger)">Eliminar paleta</button>`:'';
+  $('#c-harm').innerHTML=Object.entries(HARM).map(([k,v])=>`<button type="button" data-h="${k}" class="${k===S.harm?'on':''}">${v[0]}</button>`).join('');
+  $('#c-harmsw').innerHTML=harmSet(S.toneBase,S.harm).map(t=>`<button type="button" data-c="${t}" class="${t===S.color?'on':''}" style="background:${t}" aria-label="${t}"></button>`).join('');
+}
+async function colorExtraClick(b){
+  const d=b.dataset,up=curUP();
+  if(d.h){S.harm=d.h;lsSet('harm',S.harm);renderColor(true);return true}
+  if('pn'in d){const n=await dialog({title:'Nombre de la paleta',input:'Mi paleta',ok:'Crear'});if(n){palNew(n,S.recent.length?S.recent.slice(0,8):[S.color]);renderColor(true);toast('Paleta creada con tus colores recientes. Usa + para añadir más.',2800)}return true}
+  if('pi'in d){const p=palFromDrawing();if(p){renderColor(true);toast('Paleta «'+p.name+'» creada con '+p.colors.length+' colores')}return true}
+  if(!up)return false;
+  if('padd'in d){if(!up.colors.includes(S.color)){if(up.colors.length>=32){toast('La paleta admite hasta 32 colores');return true}up.colors.push(S.color);saveUP()}renderColor(true);return true}
+  if('pq'in d){const i=up.colors.indexOf(S.color);if(i<0)toast('Elige primero en la paleta el color que quieres quitar');else{up.colors.splice(i,1);saveUP();renderColor(true)}return true}
+  if('pr'in d){const n=await dialog({title:'Nombre de la paleta',input:up.name,ok:'Guardar'});if(n){up.name=n.slice(0,24);saveUP();renderColor(true)}return true}
+  if('pd'in d){const ok=await dialog({title:'Eliminar la paleta «'+up.name+'»',text:'Las paletas de la app no se tocan.',ok:'Eliminar',danger:true});if(ok){UP.splice(S.palette-PALETTES.length,1);saveUP();S.palette=0;lsSet('palette',0);renderColor(true)}return true}
+  return false;
+}
+
+/* ===== Variantes de color: varias «pinturas» del mismo personaje. La línea (capa de referencia) se comparte ===== */
+const Vars={
+  d:null,id:null,
+  async load(){if(this.id!==doc.id||!this.d){this.d=await DB.kget('var:'+doc.id,null)||{cur:0,list:[{name:'Original',layers:null}]};this.id=doc.id}return this.d},
+  save(){return DB.kset('var:'+this.id,this.d)},
+  layers(){return doc.layers.filter(l=>!l.ref)},
+  async capture(){const o={};for(const L of this.layers()){const b=contentBox(L);o[L.id]=b?{box:b,px:await Enc.raw(L.canvas,b)}:{box:null,px:null}}return o},
+  async add(name){
+    const d=await this.load(),snap=await this.capture();
+    d.list[d.cur].layers=snap;d.list.push({name:String(name).slice(0,30),layers:snap});d.cur=d.list.length-1;await this.save();return d.cur;
+  },
+  async go(i){
+    const d=await this.load();if(i===d.cur||!d.list[i])return false;
+    if(Float.cur)Float.commit();if(Magic.on){Magic.cancel();closeMagic()}
+    d.list[d.cur].layers=await this.capture();
+    const tgt=d.list[i].layers||{};
+    for(const L of this.layers()){const e=tgt[L.id];if(!e)continue;L.ctx.clearRect(0,0,doc.w,doc.h);L.bounds=null;if(e.px){await drawStored(e.px,L.ctx,e.box.x,e.box.y);L.bounds={...e.box}}L.ver++}
+    d.cur=i;await this.save();
+    Hist.reset();Journal.needFull=true;fullRecompose();docChanged();if(Pop.open==='layers')renderLayers();
+    return true;
+  },
+  async remove(i){const d=await this.load();if(i===d.cur||d.list.length<2||!d.list[i])return false;d.list.splice(i,1);if(d.cur>i)d.cur--;await this.save();return true},
+  async rename(i,n){const d=await this.load();if(d.list[i]){d.list[i].name=String(n).slice(0,30);await this.save()}}
+};
+async function openVars(){
+  const body=async()=>{const d=await Vars.load();return`<p>Cada variante guarda sus propios colores; la capa de línea se comparte entre todas. Crea una variante, cámbiale el color con la pintura mágica y alterna entre ellas cuando quieras.</p>
+    ${d.list.map((v,i)=>`<div class="srow"><span><b>${esc(v.name)}</b><small>${i===d.cur?'Activa ahora':'Guardada'}</small></span>${i===d.cur?'':`<button class="btn ghost sm" type="button" data-vg="${i}">Activar</button>`}<button class="ib sm" type="button" data-vr="${i}" aria-label="Renombrar">${ic('pencil')}</button>${i===d.cur||d.list.length<2?'':`<button class="ib sm" type="button" data-vd="${i}" aria-label="Eliminar">${ic('trash')}</button>`}</div>`).join('')}
+    <button class="btn acc" type="button" id="vr-new" style="margin-top:12px">${ic('plus')}Nueva variante con los colores actuales</button>`};
+  const sh=sheet('Variantes de color',await body()),redraw=async()=>{$('.dbody',sh.el).innerHTML=await body()};
+  sh.el.addEventListener('click',async e=>{
+    const b=e.target.closest('button');if(!b)return;const d=await Vars.load();
+    if(b.id==='vr-new'){const n=await dialog({title:'Nombre de la variante',input:'Variante '+(d.list.length+1),ok:'Crear'});if(n){await Vars.add(n);toast('Variante «'+n+'» creada y activa. Cambia sus colores con la pintura mágica.',3200)}openVars()}
+    else if(b.dataset.vg){const i=+b.dataset.vg;if(await Vars.go(i))toast('Variante «'+d.list[i].name+'» activa');await redraw()}
+    else if(b.dataset.vd){await Vars.remove(+b.dataset.vd);await redraw()}
+    else if(b.dataset.vr){const i=+b.dataset.vr,n=await dialog({title:'Nombre de la variante',input:d.list[i].name,ok:'Guardar'});if(n)await Vars.rename(i,n);openVars()}
+  });
+}
+MENU_ACT.vars=openVars;
+
+/* ===== Piezas propias, guías ajustables, simetría ampliada, referencia flotante y exportación con capas ===== */
+
+/* --- Piezas propias: cualquier selección o capa se guarda como pieza reutilizable --- */
+const UParts={
+  list:null,
+  async load(){if(!this.list)this.list=await DB.kget('parts',[])||[];return this.list},
+  async add(src,name){
+    const l=await this.load();if(l.length>=40){toast('Puedes guardar hasta 40 piezas propias');return null}
+    const k=Math.min(1,1024/Math.max(src.width,src.height)),c=mkCanvas(Math.round(src.width*k),Math.round(src.height*k)),x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(src,0,0,c.width,c.height);
+    const p={id:'p'+uid(),name:String(name).slice(0,30),w:c.width,h:c.height,px:await Enc.raw(c,{x:0,y:0,w:c.width,h:c.height})};
+    l.push(p);await DB.kset('parts',l);return p;
+  },
+  async del(id){const l=await this.load(),i=l.findIndex(p=>p.id===id);if(i<0)return false;l.splice(i,1);await DB.kset('parts',l);return true},
+  async canvas(p){const c=mkCanvas(p.w,p.h);await drawStored(p.px,c.getContext('2d'),0,0);return c}
+};
+async function saveUserPart(){
+  let src=null;
+  if(Float.cur){const b=rClip(Float.box(),doc.w,doc.h);if(b){src=mkCanvas(b.w,b.h);const x=src.getContext('2d');x.translate(-b.x,-b.y);drawFloat(x,Float.cur)}}
+  else{const L=activeLayer(),b=contentBox(L);if(b){src=mkCanvas(b.w,b.h);src.getContext('2d').drawImage(L.canvas,b.x,b.y,b.w,b.h,0,0,b.w,b.h)}}
+  if(!src){toast('No hay nada en esta capa para guardar como pieza');return null}
+  const keep=Float.cur;const n=await dialog({title:'Nombre de la pieza',input:'Mi pieza',ok:'Guardar'});
+  if(!n)return null;
+  const p=await UParts.add(src,n);if(p)toast('Pieza guardada en «Mis piezas»');if(keep&&Float.cur===keep)renderOpts();return p;
+}
+async function placeUserPart(id){
+  const l=await UParts.load(),p=l.find(x=>x.id===id);if(!p)return false;
+  const L=activeLayer();if(isLocked(L))return false;
+  const cv=await UParts.canvas(p),vis=Math.min(V.w-180,V.h-180)/V.s,target=clamp(vis*.35,40,Math.min(doc.w,doc.h)*.7),k=Math.min(1,target/Math.max(p.w,p.h)),c=toDoc(V.w/2,V.h/2);
+  const px=clamp(c.x,0,doc.w),py=clamp(c.y,0,doc.h);
+  Float.place(L,cv,k===1?Math.round(px-p.w/2)+p.w/2:px,k===1?Math.round(py-p.h/2)+p.h/2:py,k,p.name.toLowerCase());Pop.close();return true;
+}
+async function renderMyParts(){
+  const el=$('#p-mine');if(!el)return;const l=await UParts.load();
+  el.innerHTML=l.length?l.map(p=>`<div class="mp"><button type="button" data-up="${p.id}"><canvas width="168" height="112" data-pc="${p.id}"></canvas>${esc(p.name)}</button><button class="ib sm" type="button" data-updel="${p.id}" aria-label="Eliminar ${esc(p.name)}">${ic('trash')}</button></div>`).join(''):'<p class="hint" style="grid-column:1/-1">Guarda aquí ojos, bocas, accesorios o cualquier cosa que quieras reutilizar.</p>';
+  for(const p of l){const cv=$(`canvas[data-pc="${p.id}"]`,el);if(!cv)continue;try{const src=await UParts.canvas(p),c=cv.getContext('2d'),k=Math.min(150/p.w,96/p.h);c.drawImage(src,(168-p.w*k)/2,(112-p.h*k)/2,p.w*k,p.h*k);freeCanvas(src)}catch(e){}}
+}
+RENDER.parts=()=>{renderParts();renderMyParts()};
+
+/* --- Guías ajustables: cada forma de la plantilla se mueve y se escala --- */
+const guideS2=()=>Math.min(doc.w,doc.h);
+const GEdit={
+  on:false,
+  begin(){
+    if(doc.guide.tpl==='libre'){toast('Elige primero una plantilla de guías');return false}
+    if(!doc.guide.custom)doc.guide.custom=JSON.parse(JSON.stringify(GUIDES[doc.guide.tpl].s));
+    doc.guide.visible=true;this.on=true;Pop.close();renderOpts();V.guideDirty=true;toast('Arrastra los puntos para mover y escalar cada forma',2600);return true;
+  },
+  handles(){
+    const S2=guideS2(),ox=(doc.w-S2)/2,oy=(doc.h-S2)/2,X=v=>ox+v*S2,Y=v=>oy+v*S2,H=[];
+    (doc.guide.custom||[]).forEach((s,si)=>{
+      if(s[0]==='c'){H.push({si,hi:0,x:X(s[1]),y:Y(s[2])},{si,hi:1,x:X(s[1]+s[3]),y:Y(s[2])})}
+      else if(s[0]==='e'){const co=Math.cos(s[5]),sn=Math.sin(s[5]);H.push({si,hi:0,x:X(s[1]),y:Y(s[2])},{si,hi:1,x:X(s[1]+s[3]*co),y:Y(s[2]+s[3]*sn)},{si,hi:2,x:X(s[1]-s[4]*sn),y:Y(s[2]+s[4]*co)})}
+      else if(s[0]==='l'){H.push({si,hi:0,x:X(s[1]),y:Y(s[2])},{si,hi:1,x:X(s[3]),y:Y(s[4])})}
+      else if(s[0]==='q'){H.push({si,hi:0,x:X(s[1]),y:Y(s[2])},{si,hi:1,x:X(s[3]),y:Y(s[4])},{si,hi:2,x:X(s[5]),y:Y(s[6])})}
+      else if(s[0]==='t'){H.push({si,hi:0,x:X(s[1]),y:Y(s[2])})}
+    });
+    return H;
+  },
+  hit(x,y){let best=null,bd=28;for(const h of this.handles()){const sc=toScr(h.x,h.y),d=Math.hypot(sc.x-x,sc.y-y);if(d<bd||(d===bd&&best&&h.hi===0)){bd=d;best=h}}return best},
+  drag(h,q){
+    const S2=guideS2(),ox=(doc.w-S2)/2,oy=(doc.h-S2)/2,nx=(q.x-ox)/S2,ny=(q.y-oy)/S2,s=doc.guide.custom[h.si];if(!s)return;
+    if(s[0]==='c'){if(h.hi===0){s[1]=nx;s[2]=ny}else s[3]=Math.max(.01,Math.hypot(nx-s[1],ny-s[2]))}
+    else if(s[0]==='e'){if(h.hi===0){s[1]=nx;s[2]=ny}else if(h.hi===1){s[3]=Math.max(.01,Math.hypot(nx-s[1],ny-s[2]));s[5]=Math.atan2(ny-s[2],nx-s[1]);if(Math.abs(s[5])<.05)s[5]=0}else s[4]=Math.max(.01,Math.hypot(nx-s[1],ny-s[2]))}
+    else if(s[0]==='l'){if(h.hi===0){s[1]=nx;s[2]=ny}else{s[3]=nx;s[4]=ny}}
+    else if(s[0]==='q'){s[1+h.hi*2]=nx;s[2+h.hi*2]=ny}
+    else if(s[0]==='t'){s[1]=nx;s[2]=ny}
+    V.guideDirty=true;
+  },
+  done(){if(!this.on)return;this.on=false;V.guideDirty=true;docChanged();renderOpts()},
+  reset(){doc.guide.custom=null;V.guideDirty=true;docChanged();if(this.on)doc.guide.custom=JSON.parse(JSON.stringify(GUIDES[doc.guide.tpl].s))}
+};
+
+/* --- Simetría: vertical, horizontal, cuatro lados o radial, con el eje donde tú lo pongas --- */
+const SYMN={v:'Vertical',h:'Horizontal',q:'Cuatro lados',r:'Radial'};
+function symCenter(){return{x:S.symC.x*doc.w,y:S.symC.y*doc.h}}
+function symMats(){
+  if(!S.sym||!doc)return[];
+  const c=symCenter(),A=S.symA||0,exact=A===0;
+  const refl=t=>{const c2=Math.cos(2*t),s2=Math.sin(2*t);return{a:c2,b:s2,c:s2,d:-c2,e:c.x-c2*c.x-s2*c.y,f:c.y-s2*c.x+c2*c.y}};
+  const rot=t=>{const co=Math.cos(t),si=Math.sin(t);return{a:co,b:si,c:-si,d:co,e:c.x-co*c.x+si*c.y,f:c.y-si*c.x-co*c.y}};
+  const RV=exact?{a:-1,b:0,c:0,d:1,e:2*c.x,f:0}:refl(Math.PI/2+A),RH=exact?{a:1,b:0,c:0,d:-1,e:0,f:2*c.y}:refl(A),R180={a:-1,b:0,c:0,d:-1,e:2*c.x,f:2*c.y};
+  if(S.symMode==='h')return[RH];
+  if(S.symMode==='q')return[RV,RH,R180];
+  if(S.symMode==='r'){const n=clamp(S.symN|0,2,16),o=[];for(let k=1;k<n;k++)o.push(rot(2*Math.PI*k/n));return o}
+  return[RV];
+}
+function drawSymAxis(c,px){
+  const o=symCenter(),A=S.symA||0,R=Math.hypot(doc.w,doc.h),line=t=>{c.moveTo(o.x-Math.cos(t)*R,o.y-Math.sin(t)*R);c.lineTo(o.x+Math.cos(t)*R,o.y+Math.sin(t)*R)};
+  c.save();c.beginPath();c.rect(-20*px,-20*px,doc.w+40*px,doc.h+40*px);c.clip();
+  c.strokeStyle='rgba(94,200,242,.9)';c.lineWidth=1.5*px;c.setLineDash([10*px,8*px]);c.beginPath();
+  if(S.symMode==='h')line(A);else if(S.symMode==='q'){line(A);line(Math.PI/2+A)}
+  else if(S.symMode==='r'){const n=clamp(S.symN|0,2,16);for(let k=0;k<n;k++){const t=A-Math.PI/2+2*Math.PI*k/n;c.moveTo(o.x,o.y);c.lineTo(o.x+Math.cos(t)*R,o.y+Math.sin(t)*R)}}
+  else line(Math.PI/2+A);
+  c.stroke();
+  if(SymEdit.on||S.symC.x!==.5||S.symC.y!==.5||S.symMode==='r'){c.setLineDash([]);c.beginPath();c.arc(o.x,o.y,6*px,0,Math.PI*2);c.fillStyle='#5ec8f2';c.fill()}
+  c.restore();
+}
+const SymEdit={on:false,move(p){S.symC={x:clamp(p.x/doc.w,0,1),y:clamp(p.y/doc.h,0,1)};V.guideDirty=true},end(){this.on=false;lsSet('symC',S.symC);V.guideDirty=true;toast('Eje de simetría colocado',1400)}};
+function symChip(){return S.sym?`<button class="ob" type="button" id="o-sym">${ic('sym')}${SYMN[S.symMode]}${S.symMode==='r'?' ×'+S.symN:''}${ic('down')}</button>`:''}
+function renderSym(){
+  $('#sy-on').classList.toggle('on',S.sym);
+  $$('#sy-mode button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.symMode));
+  $('#sy-n-row').hidden=S.symMode!=='r';$('#sy-n').value=S.symN;$('#sy-n-o').textContent=S.symN;
+  const deg=Math.round((S.symA||0)*180/Math.PI);$('#sy-a').value=deg;$('#sy-a-o').textContent=deg+'°';
+}
+RENDER.sym=renderSym;
+function setSym(k,v){S[k]=v;lsSet(k,v);V.guideDirty=true;renderSym();renderOpts()}
+function bindSym(){
+  $('#sy-on').onclick=()=>{toggleSym();renderSym();renderOpts()};
+  segBind($('#sy-mode'),v=>{if(!S.sym)toggleSym();setSym('symMode',v)});
+  $('#sy-n').oninput=e=>{S.symN=+e.target.value;lsSet('symN',S.symN);$('#sy-n-o').textContent=e.target.value;V.guideDirty=true};
+  $('#sy-n').onchange=()=>renderOpts();
+  $('#sy-a').oninput=e=>{S.symA=+e.target.value*Math.PI/180;lsSet('symA',S.symA);$('#sy-a-o').textContent=e.target.value+'°';V.guideDirty=true};
+  $('#sy-move').onclick=()=>{if(!S.sym)toggleSym();SymEdit.on=true;Pop.close();V.guideDirty=true;toast('Arrastra sobre el lienzo para colocar el centro de la simetría',2600)};
+  $('#sy-center').onclick=()=>{S.symC={x:.5,y:.5};lsSet('symC',S.symC);S.symA=0;lsSet('symA',0);V.guideDirty=true;renderSym()};
+}
+
+/* --- Referencia flotante: una imagen en una ventana movible, con cuentagotas directo --- */
+const RefWin={
+  el:null,cv:null,img:null,st:{x:90,y:130,w:260,show:true},docId:null,
+  init(){
+    const el=this.el=$('#refwin');this.cv=$('#rw-cv');
+    const drag=(h,fn)=>{let d=null;h.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;e.preventDefault();try{h.setPointerCapture(e.pointerId)}catch(_){}d={x:e.clientX,y:e.clientY,s:{...this.st}}});h.addEventListener('pointermove',e=>{if(d){fn(d,e);this.place()}});const up=()=>{if(d){d=null;this.persist()}};h.addEventListener('pointerup',up);h.addEventListener('pointercancel',up)};
+    drag($('.rw-h',el),(d,e)=>{this.st.x=clamp(d.s.x+e.clientX-d.x,0,innerWidth-80);this.st.y=clamp(d.s.y+e.clientY-d.y,0,innerHeight-60)});
+    drag($('.rw-r',el),(d,e)=>{this.st.w=clamp(d.s.w+e.clientX-d.x,140,Math.min(innerWidth-20,900))});
+    $('#rw-x').onclick=()=>{this.st.show=false;this.place();this.persist()};
+    $('#rw-chg').onclick=()=>$('#f-refw').click();
+    let pk=null;const pick=e=>{const r=this.cv.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)*this.cv.width/r.width),y=Math.floor((e.clientY-r.top)*this.cv.height/r.height);if(x<0||y<0||x>=this.cv.width||y>=this.cv.height)return;const d=this.cv.getContext('2d').getImageData(x,y,1,1).data;if(d[3]<8)return;pk=rgbToHex(d[0],d[1],d[2]);$('#rw-col').style.background=pk};
+    this.cv.addEventListener('pointerdown',e=>{e.preventDefault();try{this.cv.setPointerCapture(e.pointerId)}catch(_){}pk=null;pick(e)});
+    this.cv.addEventListener('pointermove',e=>{if(e.buttons||e.pressure>0)pick(e)});
+    this.cv.addEventListener('pointerup',()=>{if(pk){setColor(pk);toast('Color tomado de la referencia',1200);pk=null}});
+  },
+  place(){const el=this.el,on=!!this.img&&this.st.show&&!!doc&&!$('#studio').hidden;el.hidden=!on;if(!on)return;el.style.left=this.st.x+'px';el.style.top=this.st.y+'px';el.style.width=this.st.w+'px'},
+  async setImage(file){
+    try{
+      const url=URL.createObjectURL(file),im=await loadImg(url);URL.revokeObjectURL(url);
+      const k=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)),c=this.cv;c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));
+      const x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+      this.img=true;this.st.show=true;this.docId=doc.id;this.place();await this.persist(true);return true;
+    }catch(e){toast('No se pudo abrir esa imagen');return false}
+  },
+  async persist(withImage){
+    if(!doc||this.docId!==doc.id||!this.img)return;
+    try{let v=await DB.kget('ref:'+doc.id,null)||{};v.st={...this.st};if(withImage||!v.img)v.img=await packBlob(await Enc.encode(this.cv,{type:'image/png'}));await DB.kset('ref:'+doc.id,v)}catch(e){console.warn(e)}
+  },
+  async load(){
+    this.img=null;this.docId=doc?doc.id:null;this.place();if(!doc)return;
+    try{const v=await DB.kget('ref:'+doc.id,null);if(!v||!v.img||this.docId!==doc.id)return;const b=unpackBlob(v.img),c=this.cv;
+      const bm=await createImageBitmap(b);c.width=bm.width;c.height=bm.height;c.getContext('2d').drawImage(bm,0,0);if(bm.close)bm.close();
+      Object.assign(this.st,v.st||{});this.img=true;this.place()}catch(e){console.warn(e)}
+  },
+  toggle(){if(!this.img){$('#f-refw').click();return}this.st.show=!this.st.show;this.place();this.persist()}
+};
+MENU_ACT.refwin=()=>RefWin.toggle();
+
+/* --- Exportar: tamaño, recorte, PSD con capas y ZIP con una imagen por capa --- */
+const PSD_BLEND={'source-over':'norm','multiply':'mul ','screen':'scrn','overlay':'over','soft-light':'sLit','color-dodge':'div ','lighter':'lddg','color':'colr'};
+function packBitsRow(src,o,n,out,p){
+  let i=0;
+  while(i<n){
+    let j=i+1;const v=src[o+i];while(j<n&&j-i<128&&src[o+j]===v)j++;
+    if(j-i>=3){out[p++]=257-(j-i);out[p++]=v;i=j}
+    else{let k=i;while(k<n&&k-i<128){if(k+2<n&&src[o+k]===src[o+k+1]&&src[o+k]===src[o+k+2])break;k++}out[p++]=k-i-1;for(let q=i;q<k;q++)out[p++]=src[o+q];i=k}
+  }
+  return p;
+}
+/* Un canal (0 rojo, 1 verde, 2 azul, 3 alfa) de datos RGBA comprimido por filas: {counts, data} */
+function psdChannel(rgba,w,h,ch){
+  const row=new Uint8Array(w),out=new Uint8Array(h*(w+Math.ceil(w/128)+2)),counts=new Uint8Array(h*2);let p=0;
+  for(let y=0;y<h;y++){const b=y*w*4+ch;for(let x=0;x<w;x++)row[x]=rgba[b+x*4];const p0=p;p=packBitsRow(row,0,w,out,p);const n=p-p0;counts[y*2]=n>>8;counts[y*2+1]=n&255}
+  return{counts,data:out.subarray(0,p)};
+}
+function psdBlob(){
+  const parts=[],u8=v=>new Uint8Array([v&255]),u16=v=>new Uint8Array([(v>>8)&255,v&255]),u32=v=>new Uint8Array([(v>>>24)&255,(v>>>16)&255,(v>>>8)&255,v&255]),str=s=>new Uint8Array([...s].map(c=>c.charCodeAt(0)&255));
+  const cat=a=>{let n=0;for(const x of a)n+=x.length;const o=new Uint8Array(n);let p=0;for(const x of a){o.set(x,p);p+=x.length}return o};
+  const w=doc.w,h=doc.h,recs=[],chans=[];
+  for(const L of doc.layers){
+    const b=contentBox(L),r=[];let cd=[];
+    if(b){const d=L.ctx.getImageData(b.x,b.y,b.w,b.h).data;cd=[3,0,1,2].map(ch=>psdChannel(d,b.w,b.h,ch))}
+    r.push(u32(b?b.y:0),u32(b?b.x:0),u32(b?b.y+b.h:0),u32(b?b.x+b.w:0),u16(4));
+    [-1,0,1,2].forEach((id,i)=>{r.push(u16(id&0xffff),u32(b?2+cd[i].counts.length+cd[i].data.length:2))});
+    r.push(str('8BIM'),str(PSD_BLEND[L.blend]||'norm'),u8(Math.round(L.opacity*255)),u8(L.clip?1:0),u8(L.visible?0:2),u8(0));
+    const nm=[...L.name].map(c=>c.charCodeAt(0)<256?c:'?').join('').slice(0,255),pas=cat([u8(nm.length),str(nm)]),pad=(4-pas.length%4)%4;
+    const uni=[...L.name].slice(0,255),ub=new Uint8Array(4+uni.length*2+((uni.length*2)%4?2:0));ub.set(u32(uni.length),0);uni.forEach((c,i)=>{const cc=c.charCodeAt(0);ub[4+i*2]=cc>>8;ub[5+i*2]=cc&255});
+    const extra=cat([u32(0),u32(0),pas,new Uint8Array(pad),str('8BIM'),str('luni'),u32(ub.length),ub]);
+    r.push(u32(extra.length),extra);recs.push(cat(r));
+    if(b)for(const c of cd)chans.push(u16(1),c.counts,c.data);else for(let i=0;i<4;i++)chans.push(u16(0));
+  }
+  let info=cat([u16((-doc.layers.length)&0xffff),...recs,...chans]);if(info.length%2)info=cat([info,new Uint8Array(1)]);
+  const flat=flatten(doc.paperVisible),fd=flat.getContext('2d').getImageData(0,0,w,h).data;freeCanvas(flat);
+  const cc=[0,1,2,3].map(ch=>psdChannel(fd,w,h,ch));
+  parts.push(str('8BPS'),u16(1),new Uint8Array(6),u16(4),u32(h),u32(w),u16(8),u16(3),u32(0),u32(0),u32(4+info.length+4),u32(info.length),info,u32(0),u16(1),...cc.map(c=>c.counts),...cc.map(c=>c.data));
+  return new Blob(parts,{type:'image/vnd.adobe.photoshop'});
+}
+let CRCT=null;
+function crc32(u){if(!CRCT){CRCT=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xedb88320^(c>>>1):c>>>1;CRCT[n]=c>>>0}}let c=0xffffffff;for(let i=0;i<u.length;i++)c=CRCT[(c^u[i])&255]^(c>>>8);return(c^0xffffffff)>>>0}
+/* ZIP sin compresión (las imágenes PNG ya van comprimidas) */
+function zipBlob(files){
+  const enc=new TextEncoder(),parts=[],cen=[];let off=0;
+  const le=(v,n)=>{const o=new Uint8Array(n);for(let i=0;i<n;i++)o[i]=(v>>>(8*i))&255;return o};
+  const dt=new Date(),time=(dt.getHours()<<11)|(dt.getMinutes()<<5)|(dt.getSeconds()>>1),date=((dt.getFullYear()-1980)<<9)|((dt.getMonth()+1)<<5)|dt.getDate();
+  for(const f of files){
+    const nm=enc.encode(f.name),crc=crc32(f.data),head=[le(0x04034b50,4),le(20,2),le(0x0800,2),le(0,2),le(time,2),le(date,2),le(crc,4),le(f.data.length,4),le(f.data.length,4),le(nm.length,2),le(0,2),nm];
+    parts.push(...head,f.data);
+    cen.push(le(0x02014b50,4),le(20,2),le(20,2),le(0x0800,2),le(0,2),le(time,2),le(date,2),le(crc,4),le(f.data.length,4),le(f.data.length,4),le(nm.length,2),le(0,2),le(0,2),le(0,2),le(0,2),le(0,4),le(off,4),nm);
+    off+=head.reduce((s,x)=>s+x.length,0)+f.data.length;
+  }
+  const cs=cen.reduce((s,x)=>s+x.length,0);
+  return new Blob([...parts,...cen,le(0x06054b50,4),le(0,2),le(0,2),le(files.length,2),le(files.length,2),le(cs,4),le(off,4),le(0,2)],{type:'application/zip'});
+}
+async function exportBuild(o){
+  if(Float.cur)Float.commit();if(ShapeEdit.on)ShapeEdit.done();
+  const base=safeName(doc.name);
+  if(o.fmt==='psd')return{blob:psdBlob(),name:base+'.psd'};
+  if(o.fmt==='zip'){
+    const files=[];let i=1;
+    for(const L of doc.layers){const b=await Enc.encode(L.canvas);files.push({name:String(i++).padStart(2,'0')+' '+safeName(L.name)+'.png',data:new Uint8Array(await b.arrayBuffer())})}
+    const fl=flatten(doc.paperVisible),fb=await Enc.encode(fl);freeCanvas(fl);files.push({name:'Combinado.png',data:new Uint8Array(await fb.arrayBuffer())});
+    return{blob:zipBlob(files),name:base+' capas.zip'};
+  }
+  const paper=o.fmt!=='pngt';let c=flatten(paper),r={x:0,y:0,w:doc.w,h:doc.h};
+  if(o.crop){let b=null;for(const L of doc.layers)if(L.visible)b=rUnion(b,contentBox(L));if(b)r=rClip(rGrow(b,o.margin==null?8:o.margin),doc.w,doc.h)}
+  let k=o.scale||1;k=Math.min(k,8192/Math.max(r.w,r.h),Math.sqrt(48e6/(r.w*r.h)));
+  const ow=Math.max(1,Math.round(r.w*k)),oh=Math.max(1,Math.round(r.h*k));
+  if(k!==1||r.w!==doc.w||r.h!==doc.h){const c2=mkCanvas(ow,oh),x=c2.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(c,r.x,r.y,r.w,r.h,0,0,ow,oh);freeCanvas(c);c=c2}
+  const jpg=o.fmt==='jpg',blob=await Enc.encode(c,jpg?{type:'image/jpeg',q:.92,tw:c.width,th:c.height,bg:doc.paperVisible?doc.paper:'#ffffff'}:{});
+  const out={blob,name:base+(o.fmt==='pngt'?' sin papel':'')+(k!==1?' '+Math.round(k*100)+'%':'')+(jpg?'.jpg':'.png'),w:c.width,h:c.height};freeCanvas(c);return out;
+}
+function openExport(){
+  const st={fmt:'png',scale:1,crop:false};
+  const sh=sheet('Exportar',`<div class="lab">Formato</div><div class="chips" id="ex-fmt">${[['png','PNG'],['pngt','PNG sin papel'],['jpg','JPG'],['psd','PSD con capas'],['zip','ZIP: una imagen por capa']].map(([k,n],i)=>`<button type="button" data-v="${k}" class="${i?'':'on'}">${n}</button>`).join('')}</div>
+  <div id="ex-img"><div class="lab">Tamaño</div><div class="chips" id="ex-scale">${[[.5,'50 %'],[1,'100 %'],[2,'200 %']].map(([k,n])=>`<button type="button" data-v="${k}" class="${k===1?'on':''}">${n}</button>`).join('')}</div>
+  <div class="row" style="margin-top:8px"><span>Recortar al contenido del dibujo</span><button class="tog" type="button" id="ex-crop" aria-label="Recortar al contenido"></button></div></div>
+  <p class="hint" id="ex-note" style="margin-top:12px"></p>`,{foot:'<button class="btn acc" type="button" id="ex-go">Exportar</button>'});
+  const note=()=>{$('#ex-img',sh.el).hidden=st.fmt==='psd'||st.fmt==='zip';$('#ex-note',sh.el).textContent=st.fmt==='psd'?'El archivo PSD conserva las capas, sus nombres, opacidad, modos de fusión y recortes. Se abre en Photoshop, Procreate, Clip Studio y otras apps.':st.fmt==='zip'?'Un archivo ZIP con una imagen PNG por capa, todas del tamaño del lienzo, más la imagen combinada.':'Tamaño final: '+Math.round(doc.w*st.scale)+' × '+Math.round(doc.h*st.scale)+' px'+(st.crop?' como máximo, recortado al dibujo.':'.')};
+  const pick=(id,key,num)=>$('#'+id,sh.el).addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;st[key]=num?+b.dataset.v:b.dataset.v;$$('#'+id+' button',sh.el).forEach(x=>x.classList.toggle('on',x===b));note()});
+  pick('ex-fmt','fmt');pick('ex-scale','scale',true);note();
+  $('#ex-crop',sh.el).onclick=e=>{st.crop=!st.crop;e.currentTarget.classList.toggle('on',st.crop);note()};
+  $('#ex-go',sh.el).onclick=async()=>{sh.close();toast('Preparando el archivo…',1500);try{const r=await exportBuild(st);if(await saveFile(r.blob,r.name))toast('Archivo listo')}catch(e){console.warn(e);toast('No se pudo exportar')}};
+}
+MENU_ACT.export=openExport;
+function bindExtra(){
+  bindSym();RefWin.init();
+  $('#p-save').onclick=async()=>{await saveUserPart();if(Pop.open==='parts')renderMyParts()};
+  $('#p-mine').addEventListener('click',async e=>{const d=e.target.closest('[data-updel]');if(d){await UParts.del(d.dataset.updel);renderMyParts();return}const b=e.target.closest('[data-up]');if(b)placeUserPart(b.dataset.up)});
+  $('#g-edit').onclick=()=>GEdit.begin();
+  $('#f-refw').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)RefWin.setImage(f)};
+}
 
 /* ===== Arranque ===== */
 function onResize(){
@@ -3479,7 +3899,7 @@ function onResize(){
   syncSliders();
 }
 async function boot(){
-  if(/[?&]prueba\b/.test(location.search))window.__c={get doc(){return doc},S,P,Hist,V,W,FC,Float,Store,Enc,Diag,Magic,Layers,Lasso,Stroke,BRUSHES,PARTS,GUIDES,MAGIC_PRESETS,composeRect,fullRecompose,markDirty,strokeBegin,strokeMove,strokeEnd,strokeFlush,strokeAbort,strokeCatchUp,quickShape,fitEllipse,arcFit,resampleLen,doFill,contentBox,setTool,setColor,placePart,stampGuides,fitView,fitScale,toDoc,toScr,flatten,openProject,showGallery,enterStudio,makeDoc,Pop,renderLayers,renderGuides,renderMenu,DB,bstate,lassoEnd,xformDown,xformMove,xformUp,metaOp,snapMeta,toneSet,colorMatrix,pickAt,growBounds,openMagic,closeMagic,magicValues,Sel,Clip,isLocked,toggleDistort,drawQuad,homography,polyCancel,renderOpts,effBrush,saveBrushAs,deleteBrush,Last,lastValid,smoothLast,smoothPts,ShapeEdit,shapePts,shapeHandles,fitClosed,fitOpen,autoBase,fillDragAt,runAction,toggleClean,toggleGray,applyUiPrefs,openCtl,keyOf,KEYDEF,renderHist,maxLayers,canAlloc,FillBg,GapMark,findGaps,fillPaint,symMats,pressureOf,Palm,Perf,calFromSamples,openCalibration,tailEligible,Journal,Safe,Snaps,Rec,ErrLog,Upd,SelfTest,galleryBackup,galleryRestore,restoreFromFile,spaceReport,openSafe,projectBackup,importProject,packBlob,unpackBlob,drawStored,saveFile,drawGuides,drawUi,placeCursor,newLayer,refLayer,activeLayer,toggleSym};
+  if(/[?&]prueba\b/.test(location.search))window.__c={get doc(){return doc},S,P,Hist,V,W,FC,Float,Store,Enc,Diag,Magic,Layers,Lasso,Stroke,BRUSHES,PARTS,GUIDES,MAGIC_PRESETS,composeRect,fullRecompose,markDirty,strokeBegin,strokeMove,strokeEnd,strokeFlush,strokeAbort,strokeCatchUp,quickShape,fitEllipse,arcFit,resampleLen,doFill,contentBox,setTool,setColor,placePart,stampGuides,fitView,fitScale,toDoc,toScr,flatten,openProject,showGallery,enterStudio,makeDoc,Pop,renderLayers,renderGuides,renderMenu,DB,bstate,lassoEnd,xformDown,xformMove,xformUp,metaOp,snapMeta,toneSet,colorMatrix,pickAt,growBounds,openMagic,closeMagic,magicValues,UParts,saveUserPart,placeUserPart,GEdit,SymEdit,RefWin,psdBlob,zipBlob,exportBuild,openExport,crc32,allPals,palNew,palFromDrawing,extractColors,harmSet,Vars,openVars,renderColor,UP,applyMatrix,Sel,Clip,isLocked,toggleDistort,drawQuad,homography,polyCancel,renderOpts,effBrush,saveBrushAs,deleteBrush,Last,lastValid,smoothLast,smoothPts,ShapeEdit,shapePts,shapeHandles,fitClosed,fitOpen,autoBase,fillDragAt,runAction,toggleClean,toggleGray,applyUiPrefs,openCtl,keyOf,KEYDEF,renderHist,maxLayers,canAlloc,FillBg,GapMark,findGaps,fillPaint,symMats,pressureOf,Palm,Perf,calFromSamples,openCalibration,tailEligible,Journal,Safe,Snaps,Rec,ErrLog,Upd,SelfTest,galleryBackup,galleryRestore,restoreFromFile,spaceReport,openSafe,projectBackup,importProject,packBlob,unpackBlob,drawStored,saveFile,drawGuides,drawUi,placeCursor,newLayer,refLayer,activeLayer,toggleSym};
   fillIcons();
   viewInit();Enc.init();
   bindInput();bindUI();viewResize();

@@ -271,4 +271,3 @@ function autoBase(){
   return zones;
 }
 
-function symChip(){return''}

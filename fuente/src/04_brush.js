@@ -1,6 +1,5 @@
 /* ===== Pinceles y motor de trazo ===== */
 /* Simetría: lista de transformaciones (matrices afines) que repiten lo que dibujas */
-function symMats(){return S.sym?[{a:-1,b:0,c:0,d:1,e:doc.w,f:0}]:[]}
 function matRect(M,r){const P=[[r.x,r.y],[r.x+r.w,r.y],[r.x,r.y+r.h],[r.x+r.w,r.y+r.h]].map(([x,y])=>[M.a*x+M.c*y+M.e,M.b*x+M.d*y+M.f]);const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]),x0=Math.min(...xs),y0=Math.min(...ys);return{x:x0,y:y0,w:Math.max(...xs)-x0,h:Math.max(...ys)-y0}}
 const BRUSHES=[
   {id:'tinta',name:'Tinta caricatura',desc:'Línea con puntas afiladas',tip:'round',size:10,opacity:1,spacing:.05,pSize:.92,pOpa:0,min:.06,stream:.22,taper:true},

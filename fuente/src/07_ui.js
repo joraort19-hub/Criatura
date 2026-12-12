@@ -10,6 +10,7 @@ const RENDER={layers:()=>renderLayers(),color:()=>renderColor(),brush:()=>render
 /* ===== Herramientas ===== */
 function setTool(t,keep){
   if(ShapeEdit.on)ShapeEdit.done();
+  if(GEdit.on)GEdit.done();
   if(t!=='lasso'){if(Lasso.polyOn){Lasso.polyOn=false;Lasso.pts=null}if(t!=='transform')Sel.clear()}
   if(t!=='transform'&&Float.cur)Float.commit();
   if(t==='transform'&&!keep&&!Float.cur){Float.begin(activeLayer());return}
@@ -19,7 +20,7 @@ function setTool(t,keep){
   if(Pop.open==='brush')Pop.close();
   renderOpts();syncSliders();updateUndoUI();V.uiDirty=true;placeCursor();
 }
-function toggleSym(){S.sym=!S.sym;$('#b-sym').classList.toggle('on',S.sym);V.guideDirty=true;toast(S.sym?'Simetría activada: lo que dibujas se refleja en el eje central':'Simetría desactivada',1800)}
+function toggleSym(){S.sym=!S.sym;$('#b-sym').classList.toggle('on',S.sym);V.guideDirty=true;if(doc)renderOpts();toast(S.sym?'Simetría activada: lo que dibujas se refleja en el eje central':'Simetría desactivada',1800)}
 const updateLayerHint=()=>renderOpts();
 function layerChip(){const L=activeLayer();return`<button class="ob" type="button" id="o-layer" title="Capa actual">${ic('layers')}${esc(L.name)}</button>`}
 
@@ -27,7 +28,9 @@ function renderOpts(){
   const o=$('#opts');if(!doc){o.innerHTML='';return}
   const t=S.tool;let h='';
   Last.shown='';
-  if(ShapeEdit.on){
+  if(GEdit.on){
+    h=`<span class="olbl">Arrastra los puntos para mover y escalar las guías</span><button class="ob" type="button" data-ge="reset">${ic('reset')}Restablecer</button><button class="ob pri" type="button" data-ge="ok">${ic('check')}Listo</button>`;
+  }else if(ShapeEdit.on){
     h=`<span class="olbl">Mueve los puntos para ajustar la forma</span><button class="ob" type="button" data-se="cancel">${ic('x')}Cancelar</button><button class="ob pri" type="button" data-se="ok">${ic('check')}Listo</button>`;Last.shown='edit';
   }else if(t==='brush'||t==='eraser'){
     const B=brushById(curBrushId());let ex='';
@@ -59,6 +62,7 @@ function renderOpts(){
   const bc=$('#o-brush canvas',o);if(bc)brushPreview(bc,brushById(curBrushId()),'#f5f1f8');
   const ob=$('#o-brush',o);if(ob)ob.onclick=()=>Pop.toggle('brush',ob);
   const ol=$('#o-layer',o);if(ol)ol.onclick=()=>Pop.show('layers',$('#t-layers'));
+  $$('[data-ge]',o).forEach(b=>b.onclick=()=>{if(b.dataset.ge==='ok')GEdit.done();else{GEdit.reset();toast('Guías restablecidas')}});
   $$('[data-se]',o).forEach(b=>b.onclick=()=>{if(b.dataset.se==='ok')ShapeEdit.done();else ShapeEdit.cancel()});
   const obh=$('#o-behind',o);if(obh)obh.onclick=()=>{S.behind=!S.behind;obh.classList.toggle('on',S.behind);toast(S.behind?'Pintar detrás: el color entra solo donde aún no hay nada':'Pintar normal',1800)};
   const osh=$('#o-shape',o);if(osh)osh.onclick=()=>ShapeEdit.begin();
@@ -141,8 +145,10 @@ function renderColor(keepHSV){
   if(document.activeElement!==$('#c-hex'))$('#c-hex').value=S.color.toUpperCase();
   const T=toneSet(S.toneBase);
   $('#c-tones').innerHTML=T.map((t,i)=>`<button type="button" data-t="${t}" class="${t===S.color?'on':''}" style="background:${t}" aria-label="Tono ${i+1}"></button>`).join('');
-  $('#c-pals').innerHTML=PALETTES.map((p,i)=>`<button type="button" data-p="${i}" class="${i===S.palette?'on':''}">${esc(p[0])}</button>`).join('');
-  $('#c-sw').innerHTML=PALETTES[S.palette][1].map(t=>`<button type="button" data-c="${t}" class="${t===S.color?'on':''}" style="background:${t}" aria-label="${t}"></button>`).join('');
+  const pal=curPal();
+  $('#c-pals').innerHTML=allPals().map((p,i)=>`<button type="button" data-p="${i}" class="${i===S.palette?'on':''}">${esc(p[0])}</button>`).join('')+`<button type="button" data-pn>+ Nueva</button><button type="button" data-pi>Desde el dibujo</button>`;
+  $('#c-sw').innerHTML=pal[1].map(t=>`<button type="button" data-c="${t}" class="${t===S.color?'on':''}" style="background:${t}" aria-label="${t}"></button>`).join('')+(pal[2]?`<button type="button" data-padd class="padd" aria-label="Añadir el color actual a la paleta">+</button>`:'');
+  renderColorExtra();
   $('#c-recent').innerHTML=S.recent.length?S.recent.map(t=>`<button type="button" data-c="${t}" style="background:${t}" aria-label="${t}"></button>`).join(''):'<span class="hint" style="grid-column:1/-1">Los colores que uses aparecerán aquí.</span>';
 }
 function bindColor(){
@@ -155,8 +161,9 @@ function bindColor(){
     const up=()=>{if(el._d){el._d=0;setColor(S.color,{keepHSV:true})}};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
   });
   $('#c-hex').addEventListener('change',e=>{let v=e.target.value.trim();if(!v.startsWith('#'))v='#'+v;if(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(v))setColor(rgbToHex(...hexToRgb(v)));else{toast('Escribe un código como #7AD9C4');e.target.value=S.color.toUpperCase()}});
-  $('#pop-color').addEventListener('click',e=>{
+  $('#pop-color').addEventListener('click',async e=>{
     const b=e.target.closest('button');if(!b)return;
+    if(await colorExtraClick(b))return;
     if(b.dataset.t)setColor(b.dataset.t,{tone:true});
     else if(b.dataset.c)setColor(b.dataset.c);
     else if(b.dataset.p!=null){S.palette=+b.dataset.p;lsSet('palette',S.palette);renderColor(true)}
@@ -290,7 +297,7 @@ function renderGuides(){
 }
 function bindPartsGuides(){
   $('#p-grid').addEventListener('click',e=>{const b=e.target.closest('[data-part]');if(b)placePart(b.dataset.part)});
-  $('#gd-grid').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;doc.guide.tpl=b.dataset.g;doc.guide.visible=b.dataset.g!=='libre';renderGuides();V.guideDirty=true;docChanged()});
+  $('#gd-grid').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;doc.guide.custom=null;doc.guide.tpl=b.dataset.g;doc.guide.visible=b.dataset.g!=='libre';renderGuides();V.guideDirty=true;docChanged()});
   $('#g-vis').onclick=()=>{doc.guide.visible=!doc.guide.visible;if(doc.guide.visible&&doc.guide.tpl==='libre')doc.guide.tpl='chibi';renderGuides();V.guideDirty=true;docChanged()};
   $('#g-opa').oninput=e=>{doc.guide.opacity=e.target.value/100;$('#g-opa-o').textContent=e.target.value+'%';V.guideDirty=true};
   $('#g-opa').onchange=()=>docChanged();
@@ -366,9 +373,16 @@ function openMagic(){
   Pop.close();
   if(!Magic.open())return;
   ['h','s','b'].forEach(k=>{$('#mg-'+k).value=0;$('#mg-'+k+'-o').textContent='0'});
+  Magic.scope='all';Magic.sel={col:null,tol:30,to:false};renderMagicScope();
   $$('#mg-target button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.magicTarget));
   $('#mg-pre').innerHTML=MAGIC_PRESETS.map((p,i)=>`<button type="button" data-i="${i}" class="${i?'':'on'}">${p[0]}</button>`).join('');
   $('#sheet-magic').hidden=false;$('#t-magic').classList.add('on');document.body.classList.add('sheet');
+}
+function renderMagicScope(){
+  $$('#mg-scope button').forEach(b=>b.classList.toggle('on',b.dataset.v===Magic.scope));
+  const one=Magic.scope==='one',sh=$('#sheet-magic');$('#mg-one').hidden=!one;sh.classList.toggle('one',one);sh.classList.toggle('picked',one&&!!Magic.sel.col);if(!one)return;
+  const c=Magic.sel.col;$('#mg-pick').style.background=c?rgbToHex(...c):'transparent';$('#mg-pick-l').textContent=c?'Color elegido. Toca otro para cambiarlo.':'Toca en el dibujo el color que quieres cambiar';
+  $('#mg-to').classList.toggle('on',Magic.sel.to);$('#mg-tol').value=Magic.sel.tol;$('#mg-tol-o').textContent=Magic.sel.tol;
 }
 function closeMagic(){$('#sheet-magic').hidden=true;$('#t-magic').classList.remove('on');document.body.classList.remove('sheet')}
 function bindMagic(){
@@ -376,6 +390,10 @@ function bindMagic(){
   ['h','s','b'].forEach(k=>$('#mg-'+k).addEventListener('input',()=>{$$('#mg-pre button').forEach(b=>b.classList.remove('on'));upd()}));
   $('#mg-pre').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;const p=MAGIC_PRESETS[+b.dataset.i];$('#mg-h').value=p[1];$('#mg-s').value=p[2];$('#mg-b').value=p[3];$$('#mg-pre button').forEach(x=>x.classList.toggle('on',x===b));upd()});
   segBind($('#mg-target'),v=>{S.magicTarget=v;const val=magicValues();Magic.cancel();if(Magic.open()){$('#sheet-magic').hidden=false;Magic.preview(val.h,val.s,val.b)}else closeMagic()});
+  segBind($('#mg-scope'),v=>{Magic.scope=v;renderMagicScope();upd()});
+  $('#mg-tol').oninput=e=>{Magic.sel.tol=+e.target.value;$('#mg-tol-o').textContent=e.target.value;upd()};
+  $('#mg-to').onclick=()=>{Magic.sel.to=!Magic.sel.to;renderMagicScope();upd()};
+  Magic.refresh=upd;
   $('#mg-ok').onclick=()=>{Magic.apply();closeMagic();toast('Color aplicado')};
   $('#mg-cancel').onclick=()=>{Magic.cancel();closeMagic()};
   $('#t-magic').onclick=()=>{if(Magic.on){Magic.cancel();closeMagic()}else openMagic()};
@@ -555,13 +573,13 @@ async function openProject(id){
 }
 function enterStudio(){
   $('#gallery').hidden=true;$('#studio').hidden=false;Pop.close();
-  attachDoc();viewResize();fitView();fullRecompose();
+  attachDoc();viewResize();fitView();fullRecompose();RefWin.load();
   $('#t-name').textContent=doc.name;$('#b-sym').classList.toggle('on',S.sym);
   setTool(S.tool==='transform'||S.tool==='picker'?'brush':S.tool);updateSwatches();updateUndoUI();setSave('');
 }
 async function showGallery(){
   if(doc){if(ShapeEdit.on)ShapeEdit.done();if(Float.cur)Float.commit();if(Magic.on){Magic.cancel();closeMagic()}await Store.saveNow()}
-  Pop.close();$('#studio').hidden=true;$('#gallery').hidden=false;await renderGallery();
+  Pop.close();$('#studio').hidden=true;$('#gallery').hidden=false;RefWin.place();await renderGallery();
 }
 function tplPreview(cv,k){const c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);c.strokeStyle='#2f9fd6';c.fillStyle='#2f9fd6';c.lineWidth=2;c.setLineDash([5,4]);drawGuideShapes(c,k,cv.width,cv.height,false)}
 function newProjectDialog(){
@@ -591,7 +609,7 @@ function newProjectDialog(){
 
 /* ===== Conexión de la interfaz ===== */
 function bindUI(){
-  bindColor();bindLayers();bindLayerDrag();bindBrushes();bindPartsGuides();bindMenu();bindMagic();bindGallery();bindCtl();
+  bindColor();bindLayers();bindLayerDrag();bindBrushes();bindPartsGuides();bindMenu();bindMagic();bindGallery();bindCtl();bindExtra();
   document.addEventListener('pointerdown',e=>{if(!Pop.open)return;const el=$('#pop-'+Pop.open);if(el.contains(e.target)||(Pop.btn&&Pop.btn.contains(e.target))||V.el.stage.contains(e.target))return;if(e.target.closest('#modal'))return;Pop.close()},true);
   $$('#tools [data-tool]').forEach(b=>b.onclick=()=>{const t=b.dataset.tool;if(t===S.tool&&(t==='brush'||t==='eraser')){Pop.toggle('brush',$('#o-brush')||b);return}setTool(t)});
   $('#b-parts').onclick=e=>Pop.toggle('parts',e.currentTarget);

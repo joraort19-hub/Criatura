@@ -514,7 +514,179 @@ def g_seleccion(a, tag=''):
     a.pg.click('#t-layers'); a.wait(200); icon = a.E("()=>!!document.querySelector('.lr.act .ln svg')&&document.querySelector('.lr.act .lt').textContent.includes('Bloqueada')"); a.pg.keyboard.press('Escape')
     rec(G, '40. Al intentar dibujar en una capa con candado no pasa nada y la app lo avisa; la capa muestra el candado', r['b'] is None and 'bloqueada' in r['t'] and icon, (r, icon))
 
-GROUPS = [('seguridad', g_seguridad), ('mantenimiento', g_mantenimiento), ('lapiz2', g_lapiz2), ('memoria', g_memoria), ('controles', g_controles), ('dibujo', g_dibujo), ('seleccion', g_seleccion)]
+# ---------------------------------------------------------------- Tanda 6b
+def g_color(a, tag=''):
+    G = 'Color y pintura mágica' + tag
+    def abrir_color():
+        a.E("()=>{if(T.c.Pop.open!=='color')T.c.Pop.show('color',document.querySelector('#t-color'))}"); a.wait(200)
+    print('\n' + G)
+    r = a.E("""async()=>{await T.reset(1024,1024);const c=T.c;c.UP.length=0;localStorage.removeItem('criatura.upals');const n0=c.allPals().length;c.S.recent=['#112233','#445566'];
+      const p=c.palNew('Mi paleta',c.S.recent);const o={n:c.allPals().length-n0,sel:c.S.palette===n0,cols:p.colors,ls:JSON.parse(localStorage.getItem('criatura.upals')).length};
+      T.fillRect(0,0,0,1024,512,'#e0527a');T.fillRect(0,0,512,1024,512,'#3a86ff');c.fullRecompose();const q=c.palFromDrawing();
+      const near=(h,t)=>{const a=parseInt(h.slice(1),16),b=parseInt(t.slice(1),16);return Math.abs((a>>16)-(b>>16))+Math.abs(((a>>8)&255)-((b>>8)&255))+Math.abs((a&255)-(b&255))<24};
+      o.dib={n:q.colors.length,rosa:q.colors.some(h=>near(h,'#e0527a')),azul:q.colors.some(h=>near(h,'#3a86ff')),name:q.name};return o}""")
+    rec(G, '41. Se crea una paleta propia con los colores recientes y queda guardada', r['n'] == 1 and r['sel'] and r['cols'] == ['#112233', '#445566'] and r['ls'] == 1, r)
+    rec(G, '41. «Desde el dibujo» arma una paleta con los colores principales de la imagen', r['dib']['n'] >= 2 and r['dib']['rosa'] and r['dib']['azul'], r['dib'])
+    a.E("()=>{const c=T.c;c.S.palette=c.allPals().length-2;c.setColor('#abcdef')}")
+    abrir_color()
+    a.pg.click('#c-sw [data-padd]'); a.wait(80); n1 = a.E("()=>T.c.UP[0].colors.length")
+    a.pg.click('#c-pedit [data-pq]'); a.wait(80); n2 = a.E("()=>T.c.UP[0].colors.length")
+    a.pg.click('#c-pals [data-pn]'); a.wait(150); a.pg.fill('#dlg-in', 'Otra'); a.pg.click('#dlg-ok'); a.wait(150)
+    n3 = a.E("()=>T.c.UP.map(p=>p.name)")
+    a.E("()=>{if(T.c.Pop.open!=='color')T.c.Pop.show('color',document.querySelector('#t-color'))}"); a.wait(200); a.pg.click('#c-pedit [data-pd]'); a.wait(150); a.pg.click('#dlg-ok'); a.wait(150)
+    n4 = a.E("()=>({n:T.c.UP.map(p=>p.name),fijas:T.c.allPals().length-T.c.UP.length})")
+    rec(G, '41. En el panel de color se añaden y quitan colores de la paleta, se crean paletas y se eliminan', n1 == 3 and n2 == 2 and 'Otra' in n3 and 'Otra' not in n4['n'] and n4['fijas'] == 9, (n1, n2, n3, n4))
+    r = a.E("""()=>{const c=T.c,hue=h=>{const n=parseInt(h.slice(1),16),r=(n>>16)/255,g=((n>>8)&255)/255,b=(n&255)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;let x=0;if(d){if(mx===r)x=((g-b)/d)%6;else if(mx===g)x=(b-r)/d+2;else x=(r-g)/d+4;x*=60;if(x<0)x+=360}return x};
+      const base='#e0527a',h0=hue(base),df=(a,b)=>Math.abs(((a-b+540)%360)-180);const cp=c.harmSet(base,'comp'),tr=c.harmSet(base,'tri'),an=c.harmSet(base,'ana'),te=c.harmSet(base,'tet');
+      return{comp:df(hue(cp[1]),h0+180)<3&&cp[0]===base,tri:df(hue(tr[1]),h0+120)<3&&df(hue(tr[2]),h0+240)<3,ana:df(hue(an[0]),h0-30)<3&&df(hue(an[2]),h0+30)<3,tet:te.length===8}}""")
+    rec(G, '42. Las armonías calculan el complementario, los análogos, la tríada y la tétrada del color', r['comp'] and r['tri'] and r['ana'] and r['tet'], r)
+    a.E("()=>{T.c.setColor('#e0527a')}"); abrir_color(); a.pg.click('#c-harm [data-h="tri"]'); a.wait(80)
+    sw = a.E("()=>[...document.querySelectorAll('#c-harmsw button')].map(b=>b.dataset.c)")
+    a.pg.click('#c-harmsw button >> nth=1'); a.wait(80)
+    col = a.E("()=>({c:T.c.S.color,h:JSON.parse(localStorage.getItem('criatura.harm'))})"); a.pg.keyboard.press('Escape')
+    rec(G, '42. En el panel de color se elige el tipo de armonía y tocar un tono lo usa', len(sw) == 6 and col['c'] == sw[1] and col['h'] == 'tri', (sw, col))
+    r = a.E("""async()=>{await T.reset(1024,1024);const c=T.c;T.fillRect(0,200,200,400,400,'#ff0000');T.stroke(T.line(100,100,900,100),{brush:'tinta',layer:4});await c.Store.saveNow();
+      const i=await c.Vars.add('Azul');T.L(0).ctx.fillStyle='#0000ff';T.L(0).ctx.fillRect(200,200,400,400);T.L(0).ver++;c.fullRecompose();T.stroke(T.line(100,900,900,900),{brush:'tinta',layer:4});
+      await c.Vars.go(0);const o={i,rojo:T.px(0,400,400),linea:T.maxAlpha(4,500,900,6),hist:c.Hist.pos};await c.Vars.go(1);o.azul=T.px(0,400,400);
+      await c.Store.saveNow();const id=c.doc.id;await c.showGallery();await c.openProject(id);await T.settle(1);const d=await c.Vars.load();o.guardadas=d.list.map(v=>v.name);o.cur=d.cur;o.abre=T.px(0,400,400);
+      const bk=await c.galleryBackup();await c.DB.del('meta',id);await c.DB.del('data',id);await c.DB.del('kv','var:'+id);await c.galleryRestore(new File([bk.blob],'r'));const v=await c.DB.kget('var:'+id,null);o.resp=v&&v.list.length;return o}""")
+    rec(G, '44. Cada variante de color guarda sus propios colores y se alterna entre ellas sin perder ninguna', r['i'] == 1 and r['rojo'] == [255, 0, 0, 255] and r['azul'] == [0, 0, 255, 255], r)
+    rec(G, '44. La línea se comparte entre variantes; las variantes se guardan con el personaje y entran en el respaldo', r['linea'] > 100 and r['guardadas'] == ['Original', 'Azul'] and r['cur'] == 1 and r['abre'] == [0, 0, 255, 255] and r['resp'] == 2, r)
+    a.pg.click('#t-menu'); a.wait(150); a.pg.click('[data-act="vars"]'); a.wait(400)
+    t = a.E("()=>document.querySelector('#modal').innerText"); a.pg.click('#modal [data-vg="0"]'); a.wait(500)
+    r = a.E("()=>({px:T.px(0,400,400),t:document.querySelector('#modal').innerText})"); a.E("()=>document.querySelector('#modal [data-close]').click()")
+    rec(G, '44. La ventana de variantes lista cada una y «Activar» cambia los colores del personaje', 'Azul' in t and 'Original' in t and r['px'] == [255, 0, 0, 255], (t[:60], r['px']))
+    r = a.E("""async()=>{await T.reset(1024,1024);const c=T.c;T.fillRect(0,100,100,300,300,'#ff0000');T.fillRect(0,500,100,300,300,'#0000ff');T.fillRect(0,100,500,300,300,'#f01010');const h0=T.hashLayer(T.L(0));c.doc.active=0;c.S.magicTarget='layer';
+      c.openMagic();c.Magic.scope='one';const sin=()=>{c.Magic.apply.length;return 0};document.querySelector('#mg-h').value=120;c.Magic.preview(120,0,0);await T.settle(3);const antes=T.hashLayer(T.L(0))===h0;
+      c.Magic.pick(250,250);await T.settle(3);const o={antes,rojo:T.px(0,250,250),parecido:T.px(0,250,650),azul:T.px(0,650,250)};
+      c.S.color='#22cc88';c.Magic.sel.to=true;c.Magic.sel.tol=4;c.Magic.refresh();await T.settle(3);o.fijo=T.px(0,250,250);o.fueraTol=T.px(0,250,650);
+      c.Magic.apply();c.closeMagic();o.pos=c.Hist.pos;o.final=[T.px(0,250,250),T.px(0,650,250)];c.Hist.undo();o.undo=T.hashLayer(T.L(0))===h0;return o}""")
+    rec(G, '45. «Solo un color» cambia el color que tocas (y los muy parecidos) y deja intactos los demás', r['antes'] and r['rojo'][1] > 90 and r['rojo'][0] < 40 and r['parecido'][1] > 90 and r['parecido'][0] < 40 and r['azul'] == [0, 0, 255, 255], r)
+    rec(G, '45. Se puede llevar ese color exactamente al color actual, con el parecido que elijas, y deshacer', r['fijo'] == [34, 204, 136, 255] and r['fueraTol'] == [240, 16, 16, 255] and r['pos'] == 1 and r['final'] == [[34, 204, 136, 255], [0, 0, 255, 255]] and r['undo'], r)
+    a.E("async()=>{await T.reset(1024,1024);T.fillRect(0,100,100,300,300,'#ff0000');T.fillRect(0,500,100,300,300,'#0000ff');T.c.doc.active=0;T.c.fitView();await T.settle(1)}")
+    a.pg.click('#t-magic'); a.wait(200); a.pg.click('#mg-scope [data-v="one"]'); a.wait(80)
+    libre = a.E("()=>{const r=document.querySelector('#sheet-magic').getBoundingClientRect(),d=document.querySelector('#doc').getBoundingClientRect();return(r.top-d.top)/(d.bottom-d.top)}")
+    rec(G, '45. Mientras eliges el color, la ventana se encoge y deja ver la mayor parte del dibujo', libre > .6, f'{libre:.2f} del lienzo visible')
+    x, y = a.scr(650, 250); a.pg.mouse.click(x, y); a.wait(120)
+    a.E("()=>{const i=document.querySelector('#mg-h');i.value=-120;i.dispatchEvent(new Event('input',{bubbles:true}))}"); a.wait(250)
+    r = a.E("()=>({sw:document.querySelector('#mg-pick').style.background,azul:T.px(0,650,250),rojo:T.px(0,250,250),vis:!document.querySelector('#mg-one').hidden})")
+    a.pg.click('#mg-cancel')
+    rec(G, '45. En la ventana de pintura mágica se toca el color en el dibujo y solo ese cambia', r['vis'] and r['sw'] != 'transparent' and r['rojo'] == [255, 0, 0, 255] and r['azul'][2] < 100, r)
+
+def g_extra(a, tag=''):
+    G = 'Piezas, guías, simetría, referencia y exportación' + tag
+    print('\n' + G)
+    r = a.E("""async()=>{await T.reset(1024,1024);const c=T.c;await c.DB.kset('parts',[]);c.UParts.list=null;T.fillEllipse(0,300,300,80,50,'#ff8fab');c.doc.active=0;
+      const b=c.contentBox(T.L(0)),src=document.createElement('canvas');src.width=b.w;src.height=b.h;src.getContext('2d').drawImage(T.L(0).canvas,b.x,b.y,b.w,b.h,0,0,b.w,b.h);
+      const p=await c.UParts.add(src,'Mejilla');c.UParts.list=null;const l=await c.UParts.load();c.doc.active=4;const ok=await c.placeUserPart(p.id);const fl=!!c.Float.cur;c.Float.commit();const bx=T.box(4);
+      const o={n:l.length,name:l[0].name,w:l[0].w,ok,fl,bx,col:bx?T.px(4,bx.x+bx.w/2,bx.y+bx.h/2):null};return o}""")
+    rec(G, '46. Una parte del dibujo se guarda como pieza propia y se coloca en otra capa lista para mover', r['n'] == 1 and r['name'] == 'Mejilla' and r['w'] == 160 and r['ok'] and r['fl'] and r['bx'] and r['bx']['w'] == 160 and r['bx']['h'] == 100 and r['col'][0] == 255, r)
+    a.pg.click('#b-parts'); a.wait(400)
+    ui = a.E("()=>({mine:document.querySelectorAll('#p-mine [data-up]').length,save:!!document.querySelector('#p-save')})")
+    a.pg.click('#p-mine [data-updel]'); a.wait(300); n = a.E("async()=>{T.c.UParts.list=null;return(await T.c.UParts.load()).length}"); a.pg.keyboard.press('Escape')
+    rec(G, '46. «Mis piezas» aparece en el panel de piezas y se pueden eliminar', ui['mine'] == 1 and ui['save'] and n == 0, (ui, n))
+    r = a.E("""async()=>{await T.reset(1024,1024,'chibi');const c=T.c;const ok=c.GEdit.begin();const H=c.GEdit.handles();const h0=H.find(h=>h.si===0&&h.hi===0),h1=H.find(h=>h.si===0&&h.hi===1);
+      c.GEdit.drag(h0,{x:h0.x+200,y:h0.y+100});const H2=c.GEdit.handles(),h1b=H2.find(h=>h.si===0&&h.hi===1);c.GEdit.drag(h1b,{x:h1b.x+60,y:h1b.y});
+      const s=c.doc.guide.custom[0],orig=c.GUIDES.chibi.s[0];c.GEdit.done();await c.Store.saveNow();const id=c.doc.id;
+      c.stampGuides();const cx=s[1]*1024,cy=s[2]*1024,rr=s[3]*1024;const tinta=T.maxAlpha(3,cx+rr,cy,4),vieja=T.maxAlpha(3,orig[1]*1024+orig[3]*1024,orig[2]*1024,2);
+      await c.showGallery();await c.openProject(id);await T.settle(1);const guard=c.doc.guide.custom&&Math.abs(c.doc.guide.custom[0][1]-s[1])<1e-9;
+      c.GEdit.reset();return{ok,movido:Math.abs(s[1]-orig[1]-200/1024)<1e-6&&Math.abs(s[2]-orig[2]-100/1024)<1e-6,radio:Math.abs(s[3]-orig[3]-60/1024)<1e-6,tinta,vieja,guard,reset:c.doc.guide.custom===null,intacta:c.GUIDES.chibi.s[0][1]===orig[1]}}""")
+    rec(G, '47. Cada forma de las guías se mueve y se escala con sus puntos, sin alterar la plantilla original', r['ok'] and r['movido'] and r['radio'] and r['intacta'], r)
+    rec(G, '47. Las guías ajustadas se guardan con el personaje, se copian así al Boceto y se pueden restablecer', r['tinta'] > 60 and r['vieja'] == 0 and r['guard'] and r['reset'], r)
+    a.E("async()=>{await T.reset(1024,1024,'chibi');T.c.fitView();await T.settle(1)}")
+    a.pg.click('#b-guides'); a.wait(200); a.pg.click('#g-edit'); a.wait(200)
+    bar = a.E("()=>({listo:!!document.querySelector('#opts [data-ge=ok]'),ink:T.guideInk().n})")
+    h = a.E("()=>{const h=T.c.GEdit.handles().find(h=>h.si===3&&h.hi===0);const s=T.c.toScr(h.x,h.y);return[s.x,s.y,h.x,h.y]}")
+    a.pg.mouse.move(h[0], h[1]); a.pg.mouse.down(); a.pg.mouse.move(h[0] + 40, h[1] + 30, steps=4); a.pg.mouse.up(); a.wait(80)
+    mv = a.E("()=>{const h=T.c.GEdit.handles().find(h=>h.si===3&&h.hi===0);return[h.x,h.y]}"); a.pg.click('#opts [data-ge="ok"]'); a.wait(80)
+    rec(G, '47. En pantalla se arrastra un punto de la guía y «Listo» termina la edición', bar['listo'] and bar['ink'] > 50 and mv[0] > h[2] + 10 and mv[1] > h[3] + 10 and not a.E("()=>T.c.GEdit.on"), (bar, h, mv))
+    r = a.E("""async()=>{const c=T.c,o={};const run=async(mode,extra)=>{await T.reset(1024,1024);c.S.sym=true;c.S.symMode=mode;c.S.symN=6;c.S.symC={x:.5,y:.5};c.S.symA=0;if(extra)extra();T.stroke([[300,200,.8],[340,240,.8]],{brush:'rotulador',layer:4});return(x,y)=>T.maxAlpha(4,x,y,6)};
+      let a=await run('v');o.v=[a(320,220),a(704,220),a(320,804)];
+      a=await run('h');o.h=[a(320,220),a(320,804),a(704,220)];
+      a=await run('q');o.q=[a(320,220),a(704,220),a(320,804),a(704,804)];
+      a=await run('r');const rot=k=>{const t=2*Math.PI*k/6,dx=320-512,dy=220-512;return[512+dx*Math.cos(t)-dy*Math.sin(t),512+dx*Math.sin(t)+dy*Math.cos(t)]};o.r=[0,1,2,3,4,5].map(k=>a(...rot(k)));
+      a=await run('v',()=>{c.S.symC={x:.4,y:.5}});o.centro=[a(320,220),a(2*409.6-320,220),a(704,220)];
+      await T.reset(1024,1024);c.S.sym=true;c.S.symMode='h';c.doc.active=0;c.S.lasso='fill';c.Lasso.pts=[{x:300,y:100},{x:500,y:100},{x:500,y:250}];c.lassoEnd();o.lazo=[T.alpha(0,450,150),T.alpha(0,450,1024-150)];
+      T.outline(4,100,600,200,200,8);T.outline(4,100,224,200,200,8);Object.assign(c.S.fill,{sample:'ref',gap:2,expand:1});c.doFill(200,700);o.rell=[T.alpha(0,200,700),T.alpha(0,200,324)];
+      c.S.sym=true;c.S.symMode='v';c.S.symA=0;c.S.symC={x:.5,y:.5};const M=c.symMats()[0];o.exacta=M.a===-1&&M.b===0&&M.d===1&&M.e===1024;c.S.sym=false;return o}""")
+    rec(G, '48. Simetría horizontal y de cuatro lados: el trazo se repite donde corresponde', r['v'][1] > 100 and r['v'][2] == 0 and r['h'][1] > 100 and r['h'][2] == 0 and min(r['q']) > 100, r)
+    rec(G, '48. Simetría radial de 6 sectores y eje movido de lugar', min(r['r']) > 100 and r['centro'][1] > 100 and r['centro'][2] == 0 and r['exacta'], r)
+    rec(G, '48. El lazo y el relleno también siguen la simetría elegida', r['lazo'] == [255, 255] and r['rell'] == [255, 255], r)
+    a.E("async()=>{await T.reset(1024,1024);const c=T.c;c.S.symMode='v';c.S.symC={x:.5,y:.5};c.S.symA=0;c.setTool('brush');c.fitView();await T.settle(1)}")
+    a.pg.click('#b-sym'); a.wait(120); chip = a.E("()=>!!document.querySelector('#o-sym')")
+    a.pg.click('#o-sym'); a.wait(150); a.pg.click('#sy-mode [data-v="r"]'); a.wait(80); a.pg.fill('#sy-n', '8'); a.pg.dispatch_event('#sy-n', 'input'); a.pg.dispatch_event('#sy-n', 'change'); a.wait(80)
+    st = a.E("()=>({m:T.c.S.symMode,n:T.c.S.symN,mats:T.c.symMats().length,chip:document.querySelector('#o-sym').innerText,ink:T.guideInk().n})")
+    a.pg.click('#o-sym'); a.wait(120); a.pg.click('#sy-move'); a.wait(100)
+    x, y = a.scr(300, 400); a.pg.mouse.move(x, y); a.pg.mouse.down(); x2, y2 = a.scr(350, 450); a.pg.mouse.move(x2, y2, steps=3); a.pg.mouse.up(); a.wait(100)
+    cc = a.E("()=>({c:T.c.S.symC,on:T.c.SymEdit.on,h:T.c.Hist.pos})")
+    a.pg.click('#b-sym'); a.E("()=>{const c=T.c;c.S.symMode='v';c.S.symC={x:.5,y:.5};c.S.symA=0;['symMode','symC','symA','symN'].forEach(k=>localStorage.removeItem('criatura.'+k))}")
+    rec(G, '48. El panel de simetría cambia el tipo y los sectores, y «Mover el centro» coloca el eje arrastrando', chip and st['m'] == 'r' and st['n'] == 8 and st['mats'] == 7 and '×8' in st['chip'] and st['ink'] > 0 and abs(cc['c']['x'] - 350 / 1024) < .004 and abs(cc['c']['y'] - 450 / 1024) < .004 and not cc['on'] and cc['h'] == 0, (st, cc))
+    r = a.E("""async()=>{await T.reset(1024,1024);const c=T.c;await c.Store.saveNow();const cv=document.createElement('canvas');cv.width=400;cv.height=300;const x=cv.getContext('2d');x.fillStyle='#22aa66';x.fillRect(0,0,200,300);x.fillStyle='#aa2266';x.fillRect(200,0,200,300);
+      const blob=await new Promise(r=>cv.toBlob(r,'image/png'));const ok=await c.RefWin.setImage(new File([blob],'ref.png',{type:'image/png'}));await T.settle(2);
+      const el=document.querySelector('#refwin'),r0=el.getBoundingClientRect();return{ok,vis:!el.hidden,w:r0.width,cw:document.querySelector('#rw-cv').width}}""")
+    bb = a.E("()=>{const r=document.querySelector('#rw-cv').getBoundingClientRect();return[r.left,r.top,r.width,r.height]}")
+    a.pg.mouse.click(bb[0] + bb[2] * .75, bb[1] + bb[3] * .5); a.wait(100); c1 = a.E("()=>T.c.S.color")
+    a.pg.mouse.click(bb[0] + bb[2] * .25, bb[1] + bb[3] * .5); a.wait(100); c2 = a.E("()=>T.c.S.color")
+    hb = a.E("()=>{const r=document.querySelector('#refwin .rw-h').getBoundingClientRect();return[r.left+40,r.top+r.height/2]}")
+    a.pg.mouse.move(hb[0], hb[1]); a.pg.mouse.down(); a.pg.mouse.move(hb[0] + 120, hb[1] + 60, steps=3); a.pg.mouse.up(); a.wait(300)
+    p2 = a.E("()=>{const r=document.querySelector('#refwin').getBoundingClientRect();return[r.left,r.top]}")
+    rec(G, '49. La referencia flotante muestra la imagen y tocarla toma el color de ese punto', r['ok'] and r['vis'] and r['cw'] == 400 and c1 == '#aa2266' and c2 == '#22aa66', (r, c1, c2))
+    r2 = a.E("""async()=>{const c=T.c,id=c.doc.id;await c.showGallery();const oculta=document.querySelector('#refwin').hidden;await c.openProject(id);await T.sleep(400);const el=document.querySelector('#refwin'),rr=el.getBoundingClientRect();
+      const o={oculta,vuelve:!el.hidden,x:rr.left,y:rr.top,px:Array.from(document.querySelector('#rw-cv').getContext('2d').getImageData(300,150,1,1).data)};document.querySelector('#rw-x').click();o.cerrada=el.hidden;c.RefWin.toggle();o.reabre=!el.hidden;return o}""")
+    rec(G, '49. La ventana se mueve, se oculta en la galería y vuelve con su imagen y su lugar al reabrir el personaje', abs(p2[0] - 210) < 3 and r2['oculta'] and r2['vuelve'] and abs(r2['x'] - p2[0]) < 2 and r2['px'][:3] == [170, 34, 102] and r2['cerrada'] and r2['reabre'], (p2, r2))
+    a.E("()=>{document.querySelector('#rw-x').click()}")
+    r = a.E("""async()=>{await T.reset(1024,768);const c=T.c;T.fillRect(0,200,100,400,300,'#ff0000');T.fillRect(1,300,200,400,300,'#8080ff');T.stroke(T.line(150,500,800,500),{brush:'tinta',layer:4});c.doc.layers[3].visible=false;c.doc.layers[2].name='Brillos ñ';c.fullRecompose();
+      const b64=async b=>{const u=new Uint8Array(await b.arrayBuffer());let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)};
+      const dims=async b=>{const bm=await createImageBitmap(b);return[bm.width,bm.height]};
+      const o={};let e=await c.exportBuild({fmt:'png',scale:.5});o.mitad=[e.w,e.h,e.name,await dims(e.blob)];
+      e=await c.exportBuild({fmt:'png',scale:2});o.doble=[e.w,e.h];
+      e=await c.exportBuild({fmt:'pngt',scale:1,crop:true,margin:0});o.rec=[e.w,e.h];const bm=await createImageBitmap(e.blob),cv=document.createElement('canvas');cv.width=bm.width;cv.height=bm.height;cv.getContext('2d').drawImage(bm,0,0);o.esq=cv.getContext('2d').getImageData(bm.width-2,1,1,1).data[3];
+      e=await c.exportBuild({fmt:'jpg',scale:1});o.jpg=[e.blob.type,e.name];
+      e=await c.exportBuild({fmt:'psd'});o.psd=await b64(e.blob);o.psdName=e.name;
+      e=await c.exportBuild({fmt:'zip'});o.zip=await b64(e.blob);
+      let ub=null;for(const l of c.doc.layers)if(l.visible){const b=c.contentBox(l);if(b){if(!ub)ub={...b};else{const x=Math.min(ub.x,b.x),y=Math.min(ub.y,b.y);ub={x,y,w:Math.max(ub.x+ub.w,b.x+b.w)-x,h:Math.max(ub.y+ub.h,b.y+b.h)-y}}}}o.union=[ub.w,ub.h];
+      o.capas=c.doc.layers.map(l=>({n:l.name,b:c.contentBox(l),op:l.opacity,bl:l.blend,cl:l.clip,v:l.visible}));o.px=Array.from(T.L(0).ctx.getImageData(400,250,1,1).data);
+      const fl=c.flatten(true);o.comp=Array.from(fl.getContext('2d').getImageData(350,250,1,1).data);return o}""")
+    rec(G, '50. Exportar al 50 % y al 200 % entrega la imagen con ese tamaño', r['mitad'][:2] == [512, 384] and r['mitad'][3] == [512, 384] and '50%' in r['mitad'][2] and r['doble'] == [2048, 1536], (r['mitad'], r['doble']))
+    rec(G, '50. «Recortar al contenido» entrega solo la zona dibujada, y sin papel queda transparente', r['rec'] == r['union'] and r['rec'][0] < 1024 and r['rec'][1] < 768 and r['esq'] == 0, (r['rec'], r['union'], r['esq']))
+    rec(G, '50. También se exporta en JPG', r['jpg'][0] == 'image/jpeg' and r['jpg'][1].endswith('.jpg'), r['jpg'])
+    import base64, io, zipfile
+    try:
+        from psd_tools import PSDImage
+        psd = PSDImage.open(io.BytesIO(base64.b64decode(r['psd'])))
+        Ls = list(psd)
+        names = [l.name for l in Ls]
+        ok_names = names == [c['n'] for c in r['capas']]
+        modes = [str(l.blend_mode).split('.')[-1].lower() for l in Ls]
+        ok_meta = psd.width == 1024 and psd.height == 768 and modes == ['normal', 'multiply', 'screen', 'normal', 'normal'] and [l.opacity for l in Ls] == [round(c['op'] * 255) for c in r['capas']] and [bool(l.clipping) for l in Ls] == [c['cl'] for c in r['capas']] and [l.visible for l in Ls] == [c['v'] for c in r['capas']]
+        b0 = r['capas'][0]['b']; bb0 = Ls[0].bbox
+        ok_box = tuple(bb0) == (b0['x'], b0['y'], b0['x'] + b0['w'], b0['y'] + b0['h']) and Ls[2].bbox == (0, 0, 0, 0)
+        arr = Ls[0].numpy(); px = [int(round(v * 255)) for v in arr[250 - b0['y'], 400 - b0['x']]]
+        comp = psd.numpy(); cpx = [int(round(v * 255)) for v in comp[250, 350]]
+        ln = Ls[4].numpy(); lb = r['capas'][4]['b']; mid = [int(round(v * 255)) for v in ln[500 - lb['y'], 500 - lb['x']]]
+        rec(G, '50. El PSD se abre con un lector de Photoshop y conserva las 5 capas con sus nombres (también con ñ)', ok_names and r['psdName'].endswith('.psd'), names)
+        rec(G, '50. El PSD conserva el modo de fusión, la opacidad, el recorte y la visibilidad de cada capa', ok_meta, (modes, [l.opacity for l in Ls]))
+        rec(G, '50. En el PSD los píxeles de cada capa y de la imagen combinada son exactos', ok_box and px == r['px'] and cpx == r['comp'] and mid[3] == 255, (tuple(bb0), px, cpx, mid))
+    except Exception as e:
+        rec(G, '50. El PSD se abre con un lector de Photoshop', False, repr(e)[:200])
+    try:
+        z = zipfile.ZipFile(io.BytesIO(base64.b64decode(r['zip'])))
+        bad = z.testzip(); nm = z.namelist()
+        png_ok = all(z.read(n)[:8] == b'\x89PNG\r\n\x1a\n' for n in nm)
+        rec(G, '50. El ZIP trae una imagen PNG por capa más la combinada, sin errores de archivo', bad is None and len(nm) == 6 and nm[0] == '01 Color base.png' and nm[-1] == 'Combinado.png' and png_ok and any('ñ' in n for n in nm), nm)
+    except Exception as e:
+        rec(G, '50. El ZIP trae una imagen PNG por capa más la combinada', False, repr(e)[:200])
+    a.E("async()=>{await T.reset(1024,1024);T.fillRect(0,200,100,400,300,'#ff0000')}")
+    a.pg.click('#t-menu'); a.wait(150); a.pg.click('[data-act="export"]'); a.wait(200)
+    a.pg.click('#ex-fmt [data-v="psd"]'); a.wait(60); hid = a.E("()=>document.querySelector('#ex-img').hidden")
+    if a.eng != 'webkit':
+        with a.pg.expect_download() as dl:
+            a.pg.click('#ex-go')
+        rec(G, '50. La ventana «Exportar» entrega el archivo en el formato elegido', hid and dl.value.suggested_filename.endswith('.psd'), dl.value.suggested_filename)
+    else:
+        a.E("()=>document.querySelector('#modal [data-close]').click()")
+
+GROUPS = [('seguridad', g_seguridad), ('mantenimiento', g_mantenimiento), ('lapiz2', g_lapiz2), ('memoria', g_memoria), ('controles', g_controles), ('dibujo', g_dibujo), ('seleccion', g_seleccion), ('color', g_color), ('extra', g_extra)]
 
 def main():
     t0 = time.time(); args = sys.argv[1:]

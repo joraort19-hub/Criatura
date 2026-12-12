@@ -88,4 +88,3 @@ addEventListener('keydown',e=>{
   if(k==='c'){e.preventDefault();Clip.copy()}else if(k==='v'){e.preventDefault();Clip.paste()}
 });
 
-function saveUserPart(){toast('Disponible en un momento')}

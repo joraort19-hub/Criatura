@@ -308,13 +308,16 @@ function stampGuides(){
   let L=findLayer('Boceto');if(!L)L=activeLayer();
   if(isLocked(L))return;
   if(!L.visible){L.visible=true}
-  commitPixels(L,{x:0,y:0,w:doc.w,h:doc.h},()=>{const c=L.ctx;c.save();c.strokeStyle='#6aa9e0';c.fillStyle='#6aa9e0';c.lineWidth=Math.max(2,Math.min(doc.w,doc.h)/600);c.lineCap='round';drawGuideShapes(c,tpl,doc.w,doc.h,false);c.restore()},'guías al boceto');
+  commitPixels(L,{x:0,y:0,w:doc.w,h:doc.h},()=>{const c=L.ctx;c.save();c.strokeStyle='#6aa9e0';c.fillStyle='#6aa9e0';c.lineWidth=Math.max(2,Math.min(doc.w,doc.h)/600);c.lineCap='round';drawGuideShapes(c,tpl,doc.w,doc.h,false,doc.guide.custom);c.restore()},'guías al boceto');
   doc.guide.visible=false;Layers.select(doc.layers.indexOf(L));renderGuides();toast('Guías copiadas a la capa '+L.name);
 }
 
 /* ===== Pintura mágica: tono, saturación y brillo en tiempo real ===== */
 const Magic={
-  on:false,targets:[],raf:0,
+  on:false,targets:[],raf:0,scope:'all',sel:{col:null,tol:30,to:false},
+  /* Solo un color: null si se cambia toda la capa */
+  selArg(){if(this.scope!=='one')return null;const s=this.sel;return{col:s.col,tol:s.tol*2.55,to:s.to?hexToRgb(S.color):null}},
+  pick(x,y){x=Math.floor(x);y=Math.floor(y);for(const t of this.targets){const b=t.b;if(x<b.x||y<b.y||x>=b.x+b.w||y>=b.y+b.h)continue;const i=((y-b.y)*b.w+(x-b.x))*4,d=t.orig.data;if(d[i+3]>20){this.sel.col=[d[i],d[i+1],d[i+2]];renderMagicScope();if(this.refresh)this.refresh();return true}}toast('Ahí no hay color en esta capa',1400);return false},
   open(){
     if(Float.cur)Float.commit();
     if(isLocked(activeLayer()))return false;
@@ -327,15 +330,15 @@ const Magic={
   preview(h,s,b){
     if(!this.on)return;cancelAnimationFrame(this.raf);
     this.raf=requestAnimationFrame(()=>{
-      const M=colorMatrix(h,s);const bb=b/100;
-      for(const t of this.targets){applyMatrix(t.orig.data,t.work.data,M,bb);t.L.ctx.putImageData(t.work,t.b.x,t.b.y);markDirty(t.b)}
+      const M=colorMatrix(h,s);const bb=b/100,sel=this.selArg();
+      for(const t of this.targets){applyMatrix(t.orig.data,t.work.data,M,bb,sel);t.L.ctx.putImageData(t.work,t.b.x,t.b.y);markDirty(t.b)}
     });
   },
   apply(){
     if(!this.on)return;cancelAnimationFrame(this.raf);
-    const v=magicValues();const M=colorMatrix(v.h,v.s);
-    const changed=!!(v.h||v.s||v.b);
-    const patches=this.targets.map(t=>{if(changed){applyMatrix(t.orig.data,t.work.data,M,v.b/100);t.L.ctx.putImageData(t.work,t.b.x,t.b.y)}else putRegion(t.L,t.b,t.before);t.L.ver++;markDirty(t.b);return{layer:t.L,x:t.b.x,y:t.b.y,w:t.b.w,h:t.b.h,c:t.before}});
+    const v=magicValues();const M=colorMatrix(v.h,v.s),sel=this.selArg();
+    const changed=sel?!!(sel.col&&(sel.to||v.h||v.s||v.b)):!!(v.h||v.s||v.b);
+    const patches=this.targets.map(t=>{if(changed){applyMatrix(t.orig.data,t.work.data,M,v.b/100,sel);t.L.ctx.putImageData(t.work,t.b.x,t.b.y)}else putRegion(t.L,t.b,t.before);t.L.ver++;markDirty(t.b);return{layer:t.L,x:t.b.x,y:t.b.y,w:t.b.w,h:t.b.h,c:t.before}});
     this.on=false;this.targets=[];
     if(changed)Hist.push({label:'pintura mágica',patches});else patches.forEach(p=>queueFree(p.c));
   },
@@ -354,12 +357,18 @@ function colorMatrix(deg,sat){
   for(let i=0;i<3;i++)for(let j=0;j<3;j++)R[i*3+j]=Sm[i*3]*H[j]+Sm[i*3+1]*H[3+j]+Sm[i*3+2]*H[6+j];
   return R;
 }
-function applyMatrix(src,dst,M,b){
+/* sel (opcional): solo cambian los píxeles parecidos al color elegido, con borde suave; «to» los lleva a un color fijo */
+function applyMatrix(src,dst,M,b,sel){
+  const c0=sel&&sel.col,tol=sel?Math.max(1,sel.tol):0,to=sel&&sel.to;
   for(let i=0;i<src.length;i+=4){
     const a=src[i+3];dst[i+3]=a;if(!a){dst[i]=dst[i+1]=dst[i+2]=0;continue}
-    const r=src[i],g=src[i+1],bl=src[i+2];
-    let R=M[0]*r+M[1]*g+M[2]*bl,G=M[3]*r+M[4]*g+M[5]*bl,B=M[6]*r+M[7]*g+M[8]*bl;
+    const r=src[i],g=src[i+1],bl=src[i+2];let w=1;
+    if(sel){if(!c0)w=0;else{const d=Math.max(Math.abs(r-c0[0]),Math.abs(g-c0[1]),Math.abs(bl-c0[2]));w=d<=tol?1:d<tol*1.5?1-(d-tol)/(tol*.5):0}}
+    if(w===0){dst[i]=r;dst[i+1]=g;dst[i+2]=bl;continue}
+    let R,G,B;
+    if(to){R=to[0];G=to[1];B=to[2]}else{R=M[0]*r+M[1]*g+M[2]*bl;G=M[3]*r+M[4]*g+M[5]*bl;B=M[6]*r+M[7]*g+M[8]*bl}
     if(b>0){R+=(255-R)*b;G+=(255-G)*b;B+=(255-B)*b}else if(b<0){R*=1+b;G*=1+b;B*=1+b}
+    if(w<1){R=r+(R-r)*w;G=g+(G-g)*w;B=bl+(B-bl)*w}
     dst[i]=R;dst[i+1]=G;dst[i+2]=B;
   }
 }
