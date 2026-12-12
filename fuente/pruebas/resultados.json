@@ -1,0 +1,122 @@
+[
+{
+"g": "Transformar",
+"n": "Al empezar, la selección abarca exactamente el contenido",
+"ok": true,
+"d": "{'w': 100, 'h': 60, 'cx': 450, 'cy': 430}"
+},
+{
+"g": "Transformar",
+"n": "Arrastrar mueve el contenido",
+"ok": true,
+"d": "{'n': 255, 'v': 0}"
+},
+{
+"g": "Transformar",
+"n": "Una esquina escala proporcional (doble)",
+"ok": true,
+"d": "{'x': 350, 'y': 370, 'w': 200, 'h': 120}"
+},
+{
+"g": "Transformar",
+"n": "Un lado estira solo en un eje",
+"ok": true,
+"d": "{'x': 350, 'y': 400, 'w': 200, 'h': 60}"
+},
+{
+"g": "Transformar",
+"n": "Girar cerca de 90° se ajusta a 90° exactos",
+"ok": true,
+"d": "{'rot': 1.5707963267948966, 'box': {'x': 420, 'y': 380, 'w': 60, 'h': 100}}"
+},
+{
+"g": "Transformar",
+"n": "Voltear horizontal invierte el contenido",
+"ok": true,
+"d": "{'der': [255, 0, 0, 255], 'abajo': [51, 102, 255, 255]}"
+},
+{
+"g": "Transformar",
+"n": "Voltear vertical invierte el contenido",
+"ok": true,
+"d": "{'der': [51, 102, 255, 255], 'abajo': [255, 0, 0, 255]}"
+},
+{
+"g": "Transformar",
+"n": "Girar 90° intercambia ancho y alto",
+"ok": true,
+"d": "{'x': 420, 'y': 380, 'w': 60, 'h': 100}"
+},
+{
+"g": "Transformar",
+"n": "Restablecer devuelve tamaño, giro y posición",
+"ok": true,
+"d": "{'sx': 1, 'rot': 0, 'cx': 450}"
+},
+{
+"g": "Transformar",
+"n": "Cancelar deja la capa idéntica",
+"ok": true,
+"d": "True"
+},
+{
+"g": "Transformar",
+"n": "Deshacer una transformación restaura exacto",
+"ok": true,
+"d": "{'u': True, 'r': True}"
+},
+{
+"g": "Transformar",
+"n": "Rehacer una transformación la recupera exacta",
+"ok": true,
+"d": "{'u': True, 'r': True}"
+},
+{
+"g": "Transformar",
+"n": "En una capa vacía avisa y no cambia de herramienta",
+"ok": true,
+"d": "{'tool': 'brush', 't': 'La capa está vacía: no hay nada que transformar', 'f': False}"
+},
+{
+"g": "Transformar",
+"n": "En una capa oculta no transforma",
+"ok": true,
+"d": "{'ok': False, 't': 'La capa está oculta'}"
+},
+{
+"g": "Transformar",
+"n": "Las asas de la selección se ven en pantalla",
+"ok": true,
+"d": "2606"
+},
+{
+"g": "Transformar",
+"n": "Cambiar de herramienta aplica la transformación",
+"ok": true,
+"d": "{'f': False, 'h': 1, 'tool': 'brush'}"
+},
+{
+"g": "Transformar",
+"n": "Deshacer mientras transformas cancela la transformación",
+"ok": true,
+"d": "{'f': False, 'igual': True}"
+},
+{
+"g": "Transformar",
+"n": "Arrastrar con el ratón y Aplicar mueve el contenido",
+"ok": true,
+"d": "{'b': {'x': 520, 'y': 400, 'w': 100, 'h': 60}, 'tool': 'brush'}"
+},
+{
+"g": "Transformar",
+"n": "Una pieza colocada se aplica con un toque",
+"ok": true,
+"d": "{'f': True, 'b': {'x': 378, 'y': 373, 'w': 268, 'h': 142}, 'h': 1}"
+},
+{
+"g": "Transformar",
+"n": "Pieza sobre capa con transparencia bloqueada no se sale",
+"ok": true,
+"d": "{'x': 460, 'y': 460, 'w': 80, 'h': 80}"
+}
+]

@@ -2,14 +2,15 @@
 function onResize(){
   if(!doc||!V.w){viewResize();return}
   const c=toDoc(V.w/2,V.h/2);viewResize();
-  const px=c.x*vm(),co=Math.cos(V.r),si=Math.sin(V.r);V.x=V.w/2-V.s*(px*co-c.y*si);V.y=V.h/2-V.s*(px*si+c.y*co);V.dirty=true;
+  const px=c.x*vm(),co=Math.cos(V.r),si=Math.sin(V.r);V.x=V.w/2-V.s*(px*co-c.y*si);V.y=V.h/2-V.s*(px*si+c.y*co);V.viewDirty=true;
   syncSliders();
 }
 async function boot(){
-  if(/[?&]prueba\b/.test(location.search))window.__c={get doc(){return doc},S,Hist,V,Float,Store,composeRect,draw,strokeBegin,strokeMove,strokeEnd,strokeFlush};
+  if(/[?&]prueba\b/.test(location.search))window.__c={get doc(){return doc},S,P,Hist,V,W,FC,Float,Store,Enc,Diag,Magic,Layers,Lasso,Stroke,BRUSHES,PARTS,GUIDES,MAGIC_PRESETS,composeRect,fullRecompose,markDirty,strokeBegin,strokeMove,strokeEnd,strokeFlush,strokeAbort,strokeCatchUp,quickShape,fitEllipse,arcFit,resampleLen,doFill,contentBox,setTool,setColor,placePart,stampGuides,fitView,fitScale,toDoc,toScr,flatten,openProject,showGallery,enterStudio,makeDoc,Pop,renderLayers,renderGuides,renderMenu,DB,bstate,lassoEnd,xformDown,xformMove,xformUp,metaOp,snapMeta,toneSet,colorMatrix,pickAt,growBounds,openMagic,closeMagic,magicValues,projectBackup,importProject,packBlob,unpackBlob,drawStored,saveFile,drawGuides,drawUi,placeCursor,newLayer,refLayer,activeLayer,toggleSym};
   fillIcons();
-  V.el=$('#view');V.ctx=V.el.getContext('2d');
+  viewInit();Enc.init();
   bindInput();bindUI();viewResize();
+  if(lsGet('diag',false))Diag.toggle(true);
   addEventListener('resize',onResize);
   requestAnimationFrame(frame);
   let metas=[];

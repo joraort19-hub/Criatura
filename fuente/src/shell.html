@@ -107,7 +107,20 @@
 
 <style>
 #studio{position:fixed;inset:0;overflow:hidden;background:var(--desk);touch-action:none}
-#view{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#stage{position:absolute;inset:0;overflow:hidden;touch-action:none;background:var(--desk);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#paper{position:absolute;left:0;top:0;transform-origin:0 0;box-shadow:0 10px 34px rgba(8,6,12,.45);pointer-events:none;background:#eee}
+#paper.clear{background:repeating-conic-gradient(#dcd8e0 0 25%,#f2f0f4 0 50%) 0 0/16px 16px}
+#doc{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;pointer-events:none;max-width:none}
+#doc.px{image-rendering:pixelated}
+#ov-guides,#ov-ui{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#cursor{position:absolute;left:0;top:0;border-radius:50%;box-shadow:0 0 0 1px rgba(255,255,255,.92),0 0 0 2px rgba(0,0,0,.45);pointer-events:none;display:none;will-change:transform}
+#loupe{position:absolute;left:-46px;top:-118px;width:92px;height:92px;border-radius:50%;border:16px solid #000;box-shadow:0 0 0 2px #fff,inset 0 0 0 2px #fff,0 8px 20px rgba(0,0,0,.45);pointer-events:none;display:none}
+#hud{position:absolute;left:50%;top:calc(122px + var(--st));transform:translateX(-50%);z-index:6;padding:8px 14px;border-radius:12px;background:rgba(28,25,33,.86);color:var(--ink);font-weight:700;font-size:15px;font-variant-numeric:tabular-nums;white-space:pre;opacity:0;transition:opacity .2s;pointer-events:none}
+#hud.on{opacity:1}
+#diag{position:absolute;left:calc(78px + var(--sl));bottom:calc(16px + var(--sb));z-index:6;width:250px;padding:12px 14px;border-radius:16px;font-size:13px;line-height:1.5;pointer-events:none}
+#diag b{display:block;font:700 14px var(--round);margin-bottom:4px}
+#diag div{display:flex;justify-content:space-between;gap:10px}
+#diag div span:first-child{color:var(--mute)}
 .glass{background:var(--glass);-webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5);box-shadow:var(--shadow),inset 0 0 0 1px var(--line)}
 #top{position:absolute;left:0;right:0;top:0;height:calc(54px + var(--st));padding:var(--st) max(10px,var(--sr)) 0 max(10px,var(--sl));display:flex;align-items:center;gap:4px;z-index:5;background:rgba(28,25,33,.78);-webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5);border-bottom:1px solid var(--line)}
 .ib{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:var(--ink);transition:background .15s,color .15s,transform .12s;position:relative}
@@ -124,7 +137,15 @@
 @media (max-width:700px){#t-save{display:none}#t-name{max-width:24vw}}
 </style>
 <section id="studio" hidden>
-  <canvas id="view" aria-label="Lienzo de dibujo"></canvas>
+  <div id="stage" aria-label="Lienzo de dibujo">
+    <div id="paper"></div>
+    <canvas id="ov-guides"></canvas>
+    <canvas id="ov-ui"></canvas>
+    <div id="cursor"></div>
+    <div id="loupe"></div>
+  </div>
+  <div id="hud"></div>
+  <div id="diag" class="glass" hidden></div>
 
   <header id="top">
     <button class="ib" id="t-gallery" type="button" aria-label="Galería" title="Galería"><i data-ic="grid"></i></button>
@@ -356,7 +377,13 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
       <div class="seg" id="m-pen" style="width:100%"><button type="button" data-v="auto" style="flex:1">Automático</button><button type="button" data-v="on" style="flex:1">Siempre</button><button type="button" data-v="off" style="flex:1">Nunca</button></div>
       <div class="row" style="margin-top:6px"><span>Curva de presión</span></div>
       <div class="seg" id="m-curve" style="width:100%"><button type="button" data-v="0.65" style="flex:1">Suave</button><button type="button" data-v="1" style="flex:1">Normal</button><button type="button" data-v="1.6" style="flex:1">Firme</button></div>
-      <div class="row" style="margin-top:6px"><span>Mostrar contorno del pincel</span><button class="tog" id="m-cursor" type="button" aria-label="Mostrar contorno del pincel"></button></div>
+      <div class="slider" style="margin-top:6px"><span>Fuerza mínima</span><input type="range" id="m-minp" min="0" max="30"><output id="m-minp-o"></output></div>
+      <div class="row"><span>Predicción del trazo (la tinta llega a la punta)</span><button class="tog" id="m-predict" type="button" aria-label="Predicción del trazo"></button></div>
+      <div class="row"><span>Ignorar la mano apoyada</span><button class="tog" id="m-palm" type="button" aria-label="Ignorar la mano apoyada"></button></div>
+      <div class="row"><span>Cuentagotas al mantener un dedo</span><button class="tog" id="m-fpick" type="button" aria-label="Cuentagotas al mantener un dedo"></button></div>
+      <div class="row"><span>Mostrar contorno del pincel</span><button class="tog" id="m-cursor" type="button" aria-label="Mostrar contorno del pincel"></button></div>
+      <div class="row"><span>Diagnóstico del lápiz</span><button class="tog" id="m-diag" type="button" aria-label="Diagnóstico del lápiz"></button></div>
+      <p class="ver" id="m-ver">Criatura Studio · versión 2.0</p>
     </div>
   </div>
 
@@ -389,7 +416,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
   <div id="coach" class="glass" hidden>
     <h4>Tu estudio está listo</h4>
     <ul>
-      <li><i data-ic="pencil"></i><span>Dibuja con el Apple Pencil; con un dedo mueves el lienzo y con dos lo acercas o giras.</span></li>
+      <li><i data-ic="pencil"></i><span>Dibuja con el Apple Pencil; con un dedo mueves el lienzo y con dos lo acercas o giras. Mantén un dedo quieto para tomar un color.</span></li>
       <li><i data-ic="undo"></i><span>Toca con dos dedos para deshacer y con tres para rehacer.</span></li>
       <li><i data-ic="bucket"></i><span>Entinta en la capa Línea y rellena en Color base: el relleno respeta la línea aunque tenga pequeños huecos.</span></li>
       <li><i data-ic="brush"></i><span>Pinta en Sombras con cualquier tono violeta claro: se recorta al color y oscurece solo.</span></li>

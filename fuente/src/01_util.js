@@ -14,6 +14,7 @@ function lsSet(k,v){try{localStorage.setItem('criatura.'+k,JSON.stringify(v))}ca
 function rUnion(a,b){if(!a)return b?{...b}:null;if(!b)return{...a};const x=Math.min(a.x,b.x),y=Math.min(a.y,b.y);return{x,y,w:Math.max(a.x+a.w,b.x+b.w)-x,h:Math.max(a.y+a.h,b.y+b.h)-y}}
 function rClip(r,W,H){if(!r)return null;const x0=Math.max(0,Math.floor(r.x)),y0=Math.max(0,Math.floor(r.y)),x1=Math.min(W,Math.ceil(r.x+r.w)),y1=Math.min(H,Math.ceil(r.y+r.h));return(x1<=x0||y1<=y0)?null:{x:x0,y:y0,w:x1-x0,h:y1-y0}}
 function rGrow(r,d){return r?{x:r.x-d,y:r.y-d,w:r.w+2*d,h:r.h+2*d}:null}
+function rHit(a,b){return a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h}
 
 /* ===== Color ===== */
 function hexToRgb(h){h=String(h).replace('#','');if(h.length===3)h=h.split('').map(c=>c+c).join('');const n=parseInt(h,16)||0;return[(n>>16)&255,(n>>8)&255,n&255]}
@@ -113,8 +114,17 @@ const DB={
   all(s){return this.run(s,'readonly',o=>o.getAll())},
   del(s,k){return this.run(s,'readwrite',o=>o.delete(k))}
 };
+/* Las imágenes se guardan como ArrayBuffer: Safari en navegación privada (y otros WebKit) no admite Blob en IndexedDB */
+async function packBlob(b){return b?{buf:await b.arrayBuffer(),type:b.type||'image/png'}:null}
+function unpackBlob(v){return!v?null:v instanceof Blob?v:v.buf?new Blob([v.buf],{type:v.type||'image/png'}):null}
+/* Dibuja una capa guardada: píxeles exactos (deflate) o imagen PNG de versiones anteriores */
+async function drawStored(v,ctx,x=0,y=0){
+  if(!v)return false;
+  if(v.kind==='rgba'){const px=new Uint8ClampedArray(await new Response(new Blob([v.buf]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());if(px.length!==v.w*v.h*4)throw new Error('datos de capa dañados');ctx.putImageData(new ImageData(px,v.w,v.h),x,y);return true}
+  const b=unpackBlob(v);if(!b)return false;await blobToCanvasDraw(b,ctx,x,y);return true;
+}
 function canvasToBlob(c,type='image/png',q){return new Promise((res,rej)=>{try{c.toBlob(b=>b?res(b):rej(new Error('toBlob')),type,q)}catch(e){rej(e)}})}
-async function blobToCanvasDraw(blob,ctx){if(window.createImageBitmap){const bm=await createImageBitmap(blob);ctx.drawImage(bm,0,0);bm.close&&bm.close();return}const url=URL.createObjectURL(blob);try{const im=await loadImg(url);ctx.drawImage(im,0,0)}finally{URL.revokeObjectURL(url)}}
+async function blobToCanvasDraw(blob,ctx,x=0,y=0){if(window.createImageBitmap){const bm=await createImageBitmap(blob);ctx.drawImage(bm,x,y);bm.close&&bm.close();return}const url=URL.createObjectURL(blob);try{const im=await loadImg(url);ctx.drawImage(im,x,y)}finally{URL.revokeObjectURL(url)}}
 function loadImg(src){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>rej(new Error('img'));im.src=src})}
 function blobToDataURL(b){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsDataURL(b)})}
 async function dataURLToBlob(u){const r=await fetch(u);return r.blob()}

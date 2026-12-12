@@ -1,13 +1,20 @@
-/* ===== Vista: zoom, desplazamiento, giro y dibujo en pantalla ===== */
-const V={x:0,y:0,s:1,r:0,mirror:false,el:null,ctx:null,w:0,h:0,dpr:1,dirty:true,pending:null,hover:null,loupe:null,checker:null};
-const DESK='#2a2531';
+/* ===== Vista: el lienzo del documento se muestra con transformación CSS (la GPU hace zoom, giro y desplazamiento).
+   Solo se recompone la zona que cambia; las guías, el lazo y las asas van en capas aparte; el cursor es un elemento. ===== */
+const V={x:0,y:0,s:1,r:0,mirror:false,w:0,h:0,dpr:1,pending:null,viewDirty:true,guideDirty:true,uiDirty:true,hover:null,loupe:null,el:{},gX:null,uX:null,hudT:0,fps:0,fc:0,ft:0,composeMs:0,uiDrawn:false};
+function viewInit(){
+  V.el={stage:$('#stage'),paper:$('#paper'),guides:$('#ov-guides'),ui:$('#ov-ui'),cursor:$('#cursor'),loupe:$('#loupe'),hud:$('#hud')};
+  V.gX=V.el.guides.getContext('2d');V.uX=V.el.ui.getContext('2d');
+}
 function viewResize(){
   V.dpr=Math.min(window.devicePixelRatio||1,2);
-  const w=window.innerWidth,h=window.innerHeight;
+  const w=V.el.stage.clientWidth||window.innerWidth,h=V.el.stage.clientHeight||window.innerHeight;
   const first=!V.w;V.w=w;V.h=h;
-  V.el.width=Math.round(w*V.dpr);V.el.height=Math.round(h*V.dpr);
-  if(first&&doc)fitView();V.dirty=true;
+  for(const c of [V.el.guides,V.el.ui]){c.width=Math.round(w*V.dpr);c.height=Math.round(h*V.dpr)}
+  if(first&&doc)fitView();
+  V.viewDirty=V.guideDirty=V.uiDirty=true;V.uiDrawn=true;
 }
+function attachDoc(){const st=V.el.stage;if(W.comp.parentNode!==st)st.insertBefore(W.comp,V.el.guides);W.comp.style.width=doc.w+'px';W.comp.style.height=doc.h+'px';V.viewDirty=true}
+function fitScale(){const top=118,bot=28,side=Math.min(96,V.w*.1);return Math.min(Math.max(80,V.w-side*2)/doc.w,Math.max(80,V.h-top-bot)/doc.h)}
 function fitView(){
   if(!doc)return;
   const top=118,bot=28,side=Math.min(96,V.w*.1);
@@ -16,63 +23,70 @@ function fitView(){
   const cx=side+aw/2,cy=top+ah/2;
   V.x=cx-doc.w*V.s/2;V.y=cy-doc.h*V.s/2;
   if(V.mirror)V.x=cx+doc.w*V.s/2;
-  V.dirty=true;
+  V.viewDirty=true;
 }
 const vm=()=>V.mirror?-1:1;
 function toDoc(sx,sy){const c=Math.cos(V.r),s=Math.sin(V.r),dx=sx-V.x,dy=sy-V.y;return{x:(dx*c+dy*s)/V.s*vm(),y:(-dx*s+dy*c)/V.s}}
 function toScr(px,py){px*=vm();const c=Math.cos(V.r),s=Math.sin(V.r);return{x:V.x+V.s*(px*c-py*s),y:V.y+V.s*(px*s+py*c)}}
 function setDocTransform(c){const d=V.dpr,co=Math.cos(V.r),si=Math.sin(V.r),m=vm();c.setTransform(d*V.s*co*m,d*V.s*si*m,-d*V.s*si,d*V.s*co,d*V.x,d*V.y)}
+function applyView(){
+  const co=Math.cos(V.r),si=Math.sin(V.r),m=vm(),s=V.s;
+  W.comp.style.transform=`matrix(${s*co*m},${s*si*m},${-s*si},${s*co},${V.x},${V.y})`;
+  W.comp.classList.toggle('px',s*V.dpr>=3);
+  const p=V.el.paper;p.style.width=doc.w*s+'px';p.style.height=doc.h*s+'px';
+  p.style.transform=`translate(${V.x}px,${V.y}px) rotate(${V.r}rad)${m<0?' scaleX(-1)':''}`;
+  p.style.background=doc.paperVisible?doc.paper:'';p.classList.toggle('clear',!doc.paperVisible);
+}
 
-function frame(){
+/* Un solo bucle por cuadro: compone lo pendiente y actualiza lo que haya cambiado */
+function frame(t){
   requestAnimationFrame(frame);
-  if(!doc||$('#studio').hidden)return;
-  if(V.pending){composeRect(V.pending);V.pending=null;V.dirty=true}
-  if(!V.dirty)return;V.dirty=false;draw();
-}
-function checkerPattern(c){
-  if(!V.checker){const t=mkCanvas(16,16),x=t.getContext('2d');x.fillStyle='#f2f0f4';x.fillRect(0,0,16,16);x.fillStyle='#dcd8e0';x.fillRect(0,0,8,8);x.fillRect(8,8,8,8);V.checker=t}
-  const p=c.createPattern(V.checker,'repeat');try{p.setTransform(new DOMMatrix().scale(1/V.s))}catch(e){}return p;
-}
-function draw(){
-  const c=V.ctx,d=V.dpr;
-  c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';
-  c.fillStyle=DESK;c.fillRect(0,0,V.el.width,V.el.height);
-  setDocTransform(c);
-  c.save();c.shadowColor='rgba(8,6,12,.45)';c.shadowBlur=34*d;c.shadowOffsetY=10*d;c.fillStyle=doc.paperVisible?doc.paper:'#eee';c.fillRect(0,0,doc.w,doc.h);c.restore();
-  if(!doc.paperVisible){c.fillStyle=checkerPattern(c);c.fillRect(0,0,doc.w,doc.h)}
-  c.imageSmoothingEnabled=V.s<2;c.imageSmoothingQuality='medium';
-  c.drawImage(W.comp,0,0);
-  drawOverlay(c);
+  if(!doc||$('#studio').hidden){flushFree();return}
+  V.fc++;if(t-V.ft>=1000){V.fps=Math.round(V.fc*1000/(t-V.ft));V.fc=0;V.ft=t}
+  if(Stroke.live)strokeCatchUp(t);
+  if(V.pending){const t0=performance.now();composeRect(V.pending);V.pending=null;V.composeMs=performance.now()-t0}
+  if(V.viewDirty){V.viewDirty=false;applyView();V.guideDirty=V.uiDirty=true;placeCursor()}
+  if(V.guideDirty){V.guideDirty=false;drawGuides()}
+  if(V.uiDirty){V.uiDirty=false;drawUi()}
+  flushFree();
+  if(Diag.on)Diag.tick(t);
 }
 
-/* ===== Capas de ayuda en pantalla ===== */
-function drawOverlay(c){
-  const px=1/V.s;
-  // Guías de construcción
-  if(doc.guide.visible&&doc.guide.tpl!=='libre'){
-    c.save();c.globalAlpha=doc.guide.opacity;c.strokeStyle='#2f9fd6';c.fillStyle='#2f9fd6';c.lineWidth=2*px;c.setLineDash([9*px,7*px]);
-    drawGuideShapes(c,doc.guide.tpl,doc.w,doc.h,true);
-    c.restore();
-  }
-  // Eje de simetría
-  if(S.sym){c.save();c.strokeStyle='rgba(94,200,242,.85)';c.lineWidth=1.5*px;c.setLineDash([10*px,8*px]);c.beginPath();c.moveTo(doc.w/2,-20*px);c.lineTo(doc.w/2,doc.h+20*px);c.stroke();c.restore()}
-  // Lazo
-  if(Lasso.pts&&Lasso.pts.length>1){
+/* Guías de construcción y eje de simetría (solo se redibujan al cambiar la vista o las guías) */
+function drawGuides(){
+  const c=V.gX,cv=V.el.guides;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);
+  const g=doc.guide.visible&&doc.guide.tpl!=='libre';if(!g&&!S.sym)return;
+  setDocTransform(c);const px=1/V.s;
+  if(g){c.save();c.globalAlpha=doc.guide.opacity;c.strokeStyle='#2f9fd6';c.fillStyle='#2f9fd6';c.lineWidth=2*px;c.setLineDash([9*px,7*px]);drawGuideShapes(c,doc.guide.tpl,doc.w,doc.h,true);c.restore()}
+  if(S.sym){c.save();c.strokeStyle='rgba(94,200,242,.9)';c.lineWidth=1.5*px;c.setLineDash([10*px,8*px]);c.beginPath();c.moveTo(doc.w/2,-20*px);c.lineTo(doc.w/2,doc.h+20*px);c.stroke();c.restore()}
+}
+/* Lazo, asas de transformar y punta predicha del trazo */
+function drawUi(){
+  const c=V.uX,cv=V.el.ui;
+  const lasso=Lasso.pts&&Lasso.pts.length>1,tail=Stroke.live&&Stroke.live.tail;
+  if(!lasso&&!Float.cur&&!tail){if(V.uiDrawn){c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);V.uiDrawn=false}return}
+  c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);V.uiDrawn=true;
+  setDocTransform(c);const px=1/V.s;
+  if(lasso){
     const p=Lasso.pts;c.save();c.beginPath();c.moveTo(p[0].x,p[0].y);for(let i=1;i<p.length;i++)c.lineTo(p[i].x,p[i].y);
     if(S.lasso==='fill'&&!Lasso.select){c.closePath();c.globalAlpha=.35;c.fillStyle=S.color;c.fill();c.globalAlpha=1}
-    c.lineWidth=1.6*px;c.strokeStyle='#fff';c.setLineDash([]);c.stroke();c.strokeStyle='#1c1921';c.setLineDash([6*px,6*px]);c.lineDashOffset=-(performance.now()/40)*px;c.stroke();
+    c.lineWidth=1.6*px;c.strokeStyle='#fff';c.stroke();c.strokeStyle='#1c1921';c.setLineDash([6*px,6*px]);c.stroke();
     if(S.sym){c.scale(-1,1);c.translate(-doc.w,0);c.globalAlpha=.6;c.stroke()}
-    c.restore();V.dirty=true;
+    c.restore();
   }
-  // Selección flotante
   if(Float.cur)drawHandles(c);
-  // En coordenadas de pantalla
-  const d=V.dpr;c.setTransform(d,0,0,d,0,0);
-  if(V.hover&&S.cursor&&!Stroke.live&&(S.tool==='brush'||S.tool==='eraser')){
-    const r=Math.max(2,curBrushState().size/2*V.s);c.save();c.lineWidth=1;c.strokeStyle='rgba(255,255,255,.9)';c.beginPath();c.arc(V.hover.x,V.hover.y,r,0,Math.PI*2);c.stroke();c.strokeStyle='rgba(0,0,0,.6)';c.beginPath();c.arc(V.hover.x,V.hover.y,r+1,0,Math.PI*2);c.stroke();c.restore();
-  }
-  if(V.loupe){const{x,y,col}=V.loupe;c.save();c.lineWidth=14;c.strokeStyle=col;c.beginPath();c.arc(x,y-70,34,0,Math.PI*2);c.stroke();c.lineWidth=2;c.strokeStyle='rgba(255,255,255,.95)';c.beginPath();c.arc(x,y-70,42,0,Math.PI*2);c.stroke();c.beginPath();c.arc(x,y-70,26,0,Math.PI*2);c.stroke();c.restore()}
+  if(tail)drawTail(c,Stroke.live);
 }
+/* Cursor del pincel (contorno al acercar el lápiz o con el ratón) */
+function placeCursor(){
+  const el=V.el.cursor,h=V.hover;
+  const show=h&&S.cursor&&doc&&!Stroke.live&&!Magic.on&&(S.tool==='brush'||S.tool==='eraser');
+  if(!show){if(el.style.display!=='none')el.style.display='none';return}
+  const d=Math.max(4,curBrushState().size*V.s);
+  el.style.display='block';el.style.width=el.style.height=d+'px';el.style.transform=`translate(${h.x-d/2}px,${h.y-d/2}px)`;
+}
+function placeLoupe(){const el=V.el.loupe,l=V.loupe;if(!l){el.style.display='none';return}el.style.display='block';el.style.borderColor=l.col;el.style.transform=`translate(${l.x}px,${l.y}px)`}
+function showHud(t){const el=V.el.hud;el.textContent=t;el.classList.add('on');clearTimeout(V.hudT);V.hudT=setTimeout(()=>el.classList.remove('on'),700)}
 
 /* ===== Plantillas de construcción (coordenadas 0..1 de un cuadrado centrado) ===== */
 const GUIDES={

@@ -24,36 +24,49 @@ function flood(bar,w,h,sx,sy){
   }
   return{m:out,count,box:x1<0?null:{x:x0,y:y0,w:x1-x0+1,h:y1-y0+1}};
 }
+/* Caché de bordes: rellenar varias zonas seguidas no vuelve a leer ni a dilatar la línea */
+const FC={key:null,bar:null,dil:null,dilKey:null,src:null,srcKey:null};
+function fillBarrier(mode,L,ref,seed){
+  const w=doc.w,h=doc.h,N=w*h;
+  if(mode==='ref'){
+    const k=ref.id+':'+ref.ver;
+    if(FC.key!==k){const d=new Uint32Array(ref.ctx.getImageData(0,0,w,h).data.buffer),bar=new Uint8Array(N);for(let i=0;i<N;i++)bar[i]=(d[i]>>>24)>100?1:0;FC.key=k;FC.bar=bar;FC.dil=null;FC.dilKey=null}
+    return FC.bar;
+  }
+  const k=mode==='layer'?'L'+L.id+':'+L.ver:'C'+W.cver;
+  if(FC.srcKey!==k){FC.src=(mode==='layer'?L.ctx:W.c).getImageData(0,0,w,h).data;FC.srcKey=k}
+  const src=FC.src,j0=seed*4,r0=src[j0],g0=src[j0+1],b0=src[j0+2],a0=src[j0+3],tol=S.fill.tol*2.55,bar=new Uint8Array(N);
+  for(let i=0,j=0;i<N;i++,j+=4){const dd=Math.max(Math.abs(src[j]-r0),Math.abs(src[j+1]-g0),Math.abs(src[j+2]-b0),Math.abs(src[j+3]-a0));bar[i]=dd>tol?1:0}
+  return bar;
+}
+function dilatedFor(bar,gap){
+  if(!gap)return bar;
+  if(bar===FC.bar){const k=FC.key+':'+gap;if(FC.dilKey!==k){FC.dil=dilate(bar,doc.w,doc.h,gap);FC.dilKey=k}return FC.dil}
+  return dilate(bar,doc.w,doc.h,gap);
+}
 function doFill(px,py){
   const L=activeLayer();if(!L.visible){toast('La capa está oculta');return}
   const w=doc.w,h=doc.h;px=Math.floor(px);py=Math.floor(py);if(px<0||py<0||px>=w||py>=h)return;
   let mode=S.fill.sample,ref=null;
   if(mode==='ref'){ref=refLayer();if(!ref){mode='all';toast('No hay capa de referencia: se usa todo el dibujo')}}
-  const N=w*h,bar=new Uint8Array(N),seed=py*w+px;
-  if(mode==='ref'){
-    const d=new Uint32Array(ref.ctx.getImageData(0,0,w,h).data.buffer);
-    for(let i=0;i<N;i++)bar[i]=(d[i]>>>24)>100?1:0;
-  }else{
-    const src=(mode==='layer'?L.ctx:W.c).getImageData(0,0,w,h).data;
-    const k=seed*4,r0=src[k],g0=src[k+1],b0=src[k+2],a0=src[k+3],tol=S.fill.tol*2.55;
-    for(let i=0,j=0;i<N;i++,j+=4){const dd=Math.max(Math.abs(src[j]-r0),Math.abs(src[j+1]-g0),Math.abs(src[j+2]-b0),Math.abs(src[j+3]-a0));bar[i]=dd>tol?1:0}
-  }
+  const N=w*h,seed=py*w+px,bar=fillBarrier(mode,L,ref,seed);
   if(bar[seed]){toast(mode==='ref'?'Toca dentro de una zona, no sobre la línea':'Ese punto ya es del color de borde');return}
   const gap=S.fill.gap|0;
-  let use=gap?dilate(bar,w,h,gap):bar;
+  let use=dilatedFor(bar,gap);
   if(use[seed])use=bar; // tocaste muy cerca de la línea: rellena sin cerrar huecos
   const f=flood(use,w,h,px,py);if(!f.box)return;
   const m=f.m,grow=(use===bar?0:gap)+(S.fill.expand|0);
   if(grow>0){
-    const g=dilate(m,w,h,grow),lim=use===bar?dilate(bar,w,h,1):use;
-    for(let i=0;i<N;i++)if(g[i]&&!m[i]&&(lim[i]||bar[i]))m[i]=1;
+    const box=rClip(rGrow(f.box,grow+1),w,h),g=dilate(m,w,h,grow),lim=use===bar?dilate(bar,w,h,1):use;
+    for(let y=box.y;y<box.y+box.h;y++){const o=y*w;for(let x=box.x;x<box.x+box.w;x++){const i=o+x;if(g[i]&&!m[i]&&(lim[i]||bar[i]))m[i]=1}}
   }
   let box=rClip(rGrow(f.box,grow+1),w,h);
   const[r,g,b]=hexToRgb(S.color),img=new ImageData(box.w,box.h),D=new Uint32Array(img.data.buffer),col=(255<<24)|(b<<16)|(g<<8)|r;
   for(let y=0;y<box.h;y++){const so=(y+box.y)*w+box.x,dO=y*box.w;for(let x=0;x<box.w;x++)if(m[so+x])D[dO+x]=col}
   const tmp=mkCanvas(box.w,box.h);tmp.getContext('2d').putImageData(img,0,0);
-  commitPixels(L,box,()=>{const c=L.ctx;c.save();c.globalCompositeOperation=L.lockAlpha?'source-atop':'source-over';c.drawImage(tmp,box.x,box.y);if(S.sym){c.translate(doc.w,0);c.scale(-1,1);c.drawImage(tmp,box.x,box.y)}c.restore()},'relleno');
-  if(S.sym)markDirty({x:doc.w-box.x-box.w,y:box.y,w:box.w,h:box.h});
+  let r2=box;if(S.sym)r2=rUnion(box,{x:doc.w-box.x-box.w,y:box.y,w:box.w,h:box.h});
+  commitPixels(L,r2,()=>{const c=L.ctx;c.save();c.globalCompositeOperation=L.lockAlpha?'source-atop':'source-over';c.drawImage(tmp,box.x,box.y);if(S.sym){c.translate(doc.w,0);c.scale(-1,1);c.drawImage(tmp,box.x,box.y)}c.restore()},'relleno');
+  queueFree(tmp);
   if(mode==='ref'&&f.count>N*.9)toast('El relleno cubrió casi todo: cierra la línea o sube «Huecos»',3200);
   if(Pop.open==='layers')renderLayersSoon();
 }
@@ -63,7 +76,7 @@ const Lasso={pts:null,select:false};
 function lassoPath(pts,mirror){const p=new Path2D();pts.forEach((q,i)=>{const x=mirror?doc.w-q.x:q.x;i?p.lineTo(x,q.y):p.moveTo(x,q.y)});p.closePath();return p}
 function lassoBox(pts){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const p of pts){x0=Math.min(x0,p.x);y0=Math.min(y0,p.y);x1=Math.max(x1,p.x);y1=Math.max(y1,p.y)}return{x:x0-2,y:y0-2,w:x1-x0+4,h:y1-y0+4}}
 function lassoEnd(){
-  const pts=Lasso.pts;Lasso.pts=null;V.dirty=true;
+  const pts=Lasso.pts;Lasso.pts=null;V.uiDirty=true;
   if(!pts||pts.length<3)return;
   const box=lassoBox(pts);if(box.w*V.s<6||box.h*V.s<6)return;
   const L=activeLayer();if(!L.visible){toast('La capa está oculta');return}
@@ -80,7 +93,7 @@ const Float={
   begin(L,path,box){
     if(!L.visible){toast('La capa está oculta');return false}
     if(!box){box=contentBox(L);if(!box){toast('La capa está vacía: no hay nada que transformar');return false}}
-    W.bkc.clearRect(0,0,doc.w,doc.h);W.bkc.drawImage(L.canvas,0,0);
+    const bk=ensureBak();bk.clearRect(0,0,doc.w,doc.h);bk.drawImage(L.canvas,0,0);
     const fc=mkCanvas(box.w,box.h),f=fc.getContext('2d');
     if(path){f.save();f.translate(-box.x,-box.y);f.clip(path);f.drawImage(L.canvas,0,0);f.restore();L.ctx.save();L.ctx.globalCompositeOperation='destination-out';L.ctx.fill(path);L.ctx.restore()}
     else{f.drawImage(L.canvas,box.x,box.y,box.w,box.h,0,0,box.w,box.h);L.ctx.clearRect(box.x,box.y,box.w,box.h)}
@@ -90,27 +103,27 @@ const Float={
   place(L,canvas,cx,cy,scale,label){
     if(this.cur)this.commit();
     if(!L.visible){L.visible=true;renderLayers()}
-    W.bkc.clearRect(0,0,doc.w,doc.h);W.bkc.drawImage(L.canvas,0,0);
+    const bk=ensureBak();bk.clearRect(0,0,doc.w,doc.h);bk.drawImage(L.canvas,0,0);
     this.cur={layer:L,canvas,w:canvas.width,h:canvas.height,cx,cy,sx:scale,sy:scale,rot:0,fh:1,fv:1,orig:null,isNew:true,last:null,label};
     this.cur.last=this.box();setTool('transform',true);markDirty(this.cur.last);
   },
   corners(f=this.cur){const c=Math.cos(f.rot),s=Math.sin(f.rot),hw=f.w/2*f.sx,hh=f.h/2*f.sy;return[[-hw,-hh],[hw,-hh],[hw,hh],[-hw,hh]].map(([x,y])=>({x:f.cx+x*c-y*s,y:f.cy+x*s+y*c}))},
   box(){const p=this.corners();let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;p.forEach(q=>{x0=Math.min(x0,q.x);y0=Math.min(y0,q.y);x1=Math.max(x1,q.x);y1=Math.max(y1,q.y)});return{x:x0-3,y:y0-3,w:x1-x0+6,h:y1-y0+6}},
-  changed(){const f=this.cur;const b=this.box();markDirty(rUnion(f.last,b));f.last=b},
+  changed(){const f=this.cur;const b=this.box();markDirty(rUnion(f.last,b));f.last=b;V.uiDirty=true},
   commit(){
     const f=this.cur;if(!f)return;const L=f.layer;
     const u=rClip(rUnion(f.orig,this.box()),doc.w,doc.h);
-    this.cur=null;
-    if(!u){markDirty(f.last);return}
+    this.cur=null;this.drag=null;V.uiDirty=true;
+    if(!u){markDirty(f.last);freeBak();updateUndoUI();return}
     const c=L.ctx;c.save();c.globalCompositeOperation=L.lockAlpha&&f.isNew?'source-atop':'source-over';drawFloat(c,f);c.restore();
-    const before=W.bkc.getImageData(u.x,u.y,u.w,u.h),after=grab(L,u);
-    Hist.push({label:f.label||'transformar',patches:[{layer:L,x:u.x,y:u.y,before,after}]});
-    L.ver++;markDirty(rUnion(u,f.last));renderOpts();if(Pop.open==='layers')renderLayersSoon();
+    const before=snapRegion(W.bak,u);
+    Hist.push({label:f.label||'transformar',patches:[{layer:L,x:u.x,y:u.y,w:u.w,h:u.h,c:before}]});
+    L.ver++;growBounds(L,u);markDirty(rUnion(u,f.last));freeBak();queueFree(f.canvas);renderOpts();if(Pop.open==='layers')renderLayersSoon();
   },
   cancel(){
-    const f=this.cur;if(!f)return;const L=f.layer;this.cur=null;
-    if(f.orig){const o=f.orig;L.ctx.clearRect(o.x,o.y,o.w,o.h);L.ctx.drawImage(W.bak,o.x,o.y,o.w,o.h,o.x,o.y,o.w,o.h)}
-    markDirty(rUnion(f.orig,f.last));renderOpts();
+    const f=this.cur;if(!f)return;const L=f.layer;this.cur=null;this.drag=null;V.uiDirty=true;
+    if(f.orig&&W.bak){const o=f.orig;L.ctx.clearRect(o.x,o.y,o.w,o.h);L.ctx.drawImage(W.bak,o.x,o.y,o.w,o.h,o.x,o.y,o.w,o.h);L.ver++}
+    markDirty(rUnion(f.orig,f.last));freeBak();queueFree(f.canvas);renderOpts();updateUndoUI();
   }
 };
 function drawFloat(c,f){c.save();c.translate(f.cx,f.cy);c.rotate(f.rot);c.scale(f.sx*f.fh,f.sy*f.fv);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(f.canvas,-f.w/2,-f.h/2);c.restore()}
@@ -131,16 +144,18 @@ function drawHandles(c){
 }
 function xformDown(p,scr){
   const f=Float.cur;if(!f)return;
-  const H=handlePoints(),hit=(q,r)=>{const s=toScr(q.x,q.y);return Math.hypot(s.x-scr.x,s.y-scr.y)<r};
+  const H=handlePoints(),dist=q=>{const s=toScr(q.x,q.y);return Math.hypot(s.x-scr.x,s.y-scr.y)};
   const base={p0:p,cx:f.cx,cy:f.cy,sx:f.sx,sy:f.sy,rot:f.rot};
-  if(hit(H.rot,26))Float.drag={...base,mode:'rot',a0:Math.atan2(p.y-f.cy,p.x-f.cx)};
-  else{
-    let ci=H.c.findIndex(q=>hit(q,26)),ei=ci<0?H.e.findIndex(q=>hit(q,22)):-1;
-    if(ci>=0)Float.drag={...base,mode:'scale',d0:Math.max(1,Math.hypot(p.x-f.cx,p.y-f.cy))};
-    else if(ei>=0){const ax=ei%2===0?'y':'x';Float.drag={...base,mode:'axis',ax,pr0:proj(p,f,ax)}}
-    else Float.drag={...base,mode:'move'};
-  }
+  /* Gana el asa más cercana; en selecciones pequeñas, el centro gana a las asas para poder moverlas */
+  let best=null;const take=(d,r,mode,i)=>{if(d<r&&(!best||d<best.d))best={d,mode,i}};
+  take(dist(H.rot),26,'rot');H.c.forEach((q,i)=>take(dist(q),26,'scale',i));H.e.forEach((q,i)=>take(dist(q),22,'axis',i));
+  if(best&&best.mode!=='rot'&&inQuad(p,H.c)&&dist({x:f.cx,y:f.cy})<best.d)best=null;
+  if(!best)Float.drag={...base,mode:'move'};
+  else if(best.mode==='rot')Float.drag={...base,mode:'rot',a0:Math.atan2(p.y-f.cy,p.x-f.cx)};
+  else if(best.mode==='scale')Float.drag={...base,mode:'scale',d0:Math.max(1,Math.hypot(p.x-f.cx,p.y-f.cy))};
+  else{const ax=best.i%2===0?'y':'x';Float.drag={...base,mode:'axis',ax,pr0:proj(p,f,ax)}}
 }
+function inQuad(p,Q){let sg=0;for(let i=0;i<4;i++){const a=Q[i],b=Q[(i+1)%4],c=(b.x-a.x)*(p.y-a.y)-(b.y-a.y)*(p.x-a.x);if(c){const k=Math.sign(c);if(sg&&k!==sg)return false;sg=k}}return true}
 function proj(p,f,ax){const c=Math.cos(f.rot),s=Math.sin(f.rot),dx=p.x-f.cx,dy=p.y-f.cy;return ax==='x'?dx*c+dy*s:-dx*s+dy*c}
 function xformMove(p){
   const f=Float.cur,d=Float.drag;if(!f||!d)return;
@@ -214,7 +229,7 @@ const Magic={
     if(Float.cur)Float.commit();
     const grp=S.magicTarget==='group'?clipGroup(doc.active):[activeLayer()];
     this.targets=[];
-    for(const L of grp){const b=contentBox(L);if(b)this.targets.push({L,b,orig:grab(L,b),work:new ImageData(b.w,b.h)})}
+    for(const L of grp){const b=contentBox(L);if(b)this.targets.push({L,b,orig:L.ctx.getImageData(b.x,b.y,b.w,b.h),work:new ImageData(b.w,b.h),before:snapRegion(L.canvas,b)})}
     if(!this.targets.length){toast('No hay color que cambiar en esta capa');return false}
     this.on=true;return true;
   },
@@ -228,14 +243,15 @@ const Magic={
   apply(){
     if(!this.on)return;cancelAnimationFrame(this.raf);
     const v=magicValues();const M=colorMatrix(v.h,v.s);
-    const patches=this.targets.map(t=>{applyMatrix(t.orig.data,t.work.data,M,v.b/100);t.L.ctx.putImageData(t.work,t.b.x,t.b.y);t.L.ver++;markDirty(t.b);return{layer:t.L,x:t.b.x,y:t.b.y,before:t.orig,after:grab(t.L,t.b)}});
+    const changed=!!(v.h||v.s||v.b);
+    const patches=this.targets.map(t=>{if(changed){applyMatrix(t.orig.data,t.work.data,M,v.b/100);t.L.ctx.putImageData(t.work,t.b.x,t.b.y)}else putRegion(t.L,t.b,t.before);t.L.ver++;markDirty(t.b);return{layer:t.L,x:t.b.x,y:t.b.y,w:t.b.w,h:t.b.h,c:t.before}});
     this.on=false;this.targets=[];
-    if(v.h||v.s||v.b)Hist.push({label:'pintura mágica',patches});
+    if(changed)Hist.push({label:'pintura mágica',patches});else patches.forEach(p=>queueFree(p.c));
   },
   cancel(){
     if(!this.on)return;cancelAnimationFrame(this.raf);
-    for(const t of this.targets){t.L.ctx.putImageData(t.orig,t.b.x,t.b.y);markDirty(t.b)}
-    this.on=false;this.targets=[];$('#sheet-magic').hidden=true;
+    for(const t of this.targets){putRegion(t.L,t.b,t.before);queueFree(t.before);markDirty(t.b)}
+    this.on=false;this.targets=[];$('#sheet-magic').hidden=true;placeCursor();
   }
 };
 function colorMatrix(deg,sat){

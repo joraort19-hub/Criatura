@@ -1,0 +1,38 @@
+{
+ "webkit": {
+  "antes": {
+   "cuadro_mediana_ms": 27,
+   "cuadro_p95_ms": 37,
+   "cuadro_peor_ms": 72,
+   "levantar_lapiz_ms": 242,
+   "guardar_total_ms": 3231,
+   "guardar_bloqueo_max_ms": 0
+  },
+  "ahora": {
+   "cuadro_mediana_ms": 3,
+   "cuadro_p95_ms": 4,
+   "cuadro_peor_ms": 40,
+   "levantar_lapiz_ms": 51,
+   "guardar_total_ms": 266,
+   "guardar_bloqueo_max_ms": 23
+  }
+ },
+ "chromium": {
+  "antes": {
+   "cuadro_mediana_ms": 2.9,
+   "cuadro_p95_ms": 90.8,
+   "cuadro_peor_ms": 515.7,
+   "levantar_lapiz_ms": 86,
+   "guardar_total_ms": 107,
+   "guardar_bloqueo_max_ms": 57
+  },
+  "ahora": {
+   "cuadro_mediana_ms": 0.2,
+   "cuadro_p95_ms": 0.6,
+   "cuadro_peor_ms": 1,
+   "levantar_lapiz_ms": 42,
+   "guardar_total_ms": 110,
+   "guardar_bloqueo_max_ms": 11
+  }
+ }
+}
