@@ -55,7 +55,7 @@ function growBounds(L,r){L.bounds=rClip(rUnion(L.bounds,r),doc.w,doc.h)}
 const activeLayer=()=>doc.layers[doc.active];
 function makeDoc({name,w,h,paper,paperVisible,tpl}){
   doc={id:uid(),name,w,h,paper,paperVisible,layers:[],active:0,guide:{tpl:tpl||'libre',opacity:.6,visible:!!(tpl&&tpl!=='libre')},created:Date.now(),updated:Date.now()};
-  allocWork();
+  allocWork();Journal.reset();
   const add=(n,o)=>doc.layers.push(newLayer(n,o));
   add('Color base');
   add('Sombras',{blend:'multiply',clip:true});
@@ -167,6 +167,7 @@ const Hist={
     while(this.stack.length>this.pos){const x=this.stack.pop();this.bytes-=x.bytes;freeEntry(x)}
     e.bytes=(e.patches||[]).reduce((s,p)=>s+p.w*p.h*4,0)+(e.extra||0);
     this.stack.push(e);this.pos++;this.bytes+=e.bytes;
+    if(e.metaBefore)Journal.needFull=true;(e.patches||[]).forEach(p=>Journal.note(p.layer,p));
     while((this.bytes>this.MAXB||this.stack.length>this.MAX)&&this.stack.length>1){const x=this.stack.shift();this.pos--;this.bytes-=x.bytes;freeEntry(x)}
     updateUndoUI();docChanged();
   },
@@ -186,7 +187,8 @@ const Hist={
     const ps=e.patches||[];
     if(redo){if(e.metaAfter)restoreMeta(e.metaAfter);ps.forEach(swapPatch)}
     else{for(let i=ps.length-1;i>=0;i--)swapPatch(ps[i]);if(e.metaBefore)restoreMeta(e.metaBefore)}
-    if(e.metaBefore){fullRecompose();renderLayers();renderOpts()}else ps.forEach(p=>markDirty(p));
+    if(e.metaBefore){fullRecompose();renderLayers();renderOpts();Journal.needFull=true}else ps.forEach(p=>markDirty(p));
+    ps.forEach(p=>Journal.note(p.layer,p));
     if(Pop.open==='layers')renderLayersSoon();
     updateUndoUI();docChanged();
   }

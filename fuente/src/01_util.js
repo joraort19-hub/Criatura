@@ -1,4 +1,5 @@
 'use strict';
+const APP_VER='3.0';
 /* ===== Utilidades ===== */
 const $=(s,r=document)=>r.querySelector(s);
 const $$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -107,13 +108,31 @@ function dialog({title,text='',input=null,ok='Aceptar',cancel='Cancelar',danger=
 /* ===== IndexedDB ===== */
 const DB={
   db:null,
-  open(){if(this.db)return Promise.resolve(this.db);return new Promise((res,rej)=>{let r;try{r=indexedDB.open('criatura-studio',1)}catch(e){rej(e);return}r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('meta'))d.createObjectStore('meta',{keyPath:'id'});if(!d.objectStoreNames.contains('data'))d.createObjectStore('data',{keyPath:'id'})};r.onsuccess=()=>{this.db=r.result;res(this.db)};r.onerror=()=>rej(r.error);r.onblocked=()=>rej(new Error('bloqueado'))})},
+  open(){if(this.db)return Promise.resolve(this.db);return new Promise((res,rej)=>{let r;try{r=indexedDB.open('criatura-studio',2)}catch(e){rej(e);return}r.onupgradeneeded=()=>{const d=r.result;for(const[n,k]of[['meta','id'],['data','id'],['journal','k'],['snaps','k'],['kv','k']])if(!d.objectStoreNames.contains(n))d.createObjectStore(n,{keyPath:k})};r.onsuccess=()=>{this.db=r.result;this.db.onversionchange=()=>{this.db.close();this.db=null};res(this.db)};r.onerror=()=>rej(r.error);r.onblocked=()=>rej(new Error('bloqueado'))})},
   async run(store,mode,fn){const d=await this.open();return new Promise((res,rej)=>{const t=d.transaction(store,mode);const req=fn(t.objectStore(store));t.oncomplete=()=>res(req?req.result:undefined);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})},
   put(s,v){return this.run(s,'readwrite',o=>o.put(v))},
   get(s,k){return this.run(s,'readonly',o=>o.get(k))},
   all(s){return this.run(s,'readonly',o=>o.getAll())},
-  del(s,k){return this.run(s,'readwrite',o=>o.delete(k))}
+  del(s,k){return this.run(s,'readwrite',o=>o.delete(k))},
+  range(s,lo,hi){return this.run(s,'readonly',o=>o.getAll(IDBKeyRange.bound(lo,hi)))},
+  delRange(s,lo,hi){return this.run(s,'readwrite',o=>o.delete(IDBKeyRange.bound(lo,hi)))},
+  async kget(k,d){try{const v=await this.get('kv',k);return v?v.v:d}catch(e){return d}},
+  kset(k,v){return this.put('kv',{k,v})}
 };
+const MENU_ACT={};
+const fmtBytes=n=>n<1e6?Math.max(1,Math.round(n/1e3))+' KB':(n/1e6).toFixed(n<1e7?1:0)+' MB';
+const packSize=v=>!v?0:v instanceof Blob?v.size:v.buf?v.buf.byteLength:0;
+/* Ventana modal genérica con contenido propio */
+function sheet(title,html,o={}){
+  const m=$('#modal');
+  m.innerHTML=`<div class="dlg${o.wide?' wide':''}" role="dialog" aria-modal="true"><h2></h2><div class="dbody">${html}</div><div class="foot">${o.foot||''}<button class="btn ghost" type="button" data-close>Cerrar</button></div></div>`;
+  $('h2',m).textContent=title;m.hidden=false;
+  const close=()=>{if(m.hidden)return;m.hidden=true;m.innerHTML='';m.onclick=null;if(o.onClose)o.onClose()};
+  m.onpointerdown=e=>{if(e.target===m)close()};
+  m.onclick=e=>{if(e.target.closest('[data-close]'))close()};
+  return{el:$('.dlg',m),close};
+}
+async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){try{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();const ok=document.execCommand('copy');a.remove();return ok}catch(_){return false}}}
 /* Las imágenes se guardan como ArrayBuffer: Safari en navegación privada (y otros WebKit) no admite Blob en IndexedDB */
 async function packBlob(b){return b?{buf:await b.arrayBuffer(),type:b.type||'image/png'}:null}
 function unpackBlob(v){return!v?null:v instanceof Blob?v:v.buf?new Blob([v.buf],{type:v.type||'image/png'}):null}

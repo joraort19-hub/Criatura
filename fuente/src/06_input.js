@@ -42,7 +42,7 @@ function navEnd(){const n=P.nav;P.nav=null;P.navMouse=false;if(n&&n.pinch&&nowMs
 function zoomAt(x,y,k){const q=toDoc(x,y);V.s=clamp(V.s*k,minScale(),64);const px=q.x*vm(),c=Math.cos(V.r),s=Math.sin(V.r);V.x=x-V.s*(px*c-q.y*s);V.y=y-V.s*(px*s+q.y*c);V.viewDirty=true;showHud(zoomText())}
 
 function onDown(e){
-  if(!doc)return;if(e.cancelable)e.preventDefault();
+  if(!doc)return;if(e.cancelable)e.preventDefault();if(Rec.on)Rec.event(e,'d');
   const t=nowMs(),info={id:e.pointerId,type:e.pointerType,x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,t,t0:t,speed:0,swallow:false,hold:0};
   P.ptr.set(e.pointerId,info);
   try{P.el.setPointerCapture(e.pointerId)}catch(_){}
@@ -100,7 +100,7 @@ function beginAction(info,e){
   else if(tool==='picker'){P.act.picking=true;pickUpdate(info)}
 }
 function onMove(e){
-  if(!doc)return;
+  if(!doc)return;if(Rec.on)Rec.event(e,'m');
   const info=P.ptr.get(e.pointerId);
   if(!info){if(e.pointerType!=='touch'){V.hover={x:e.clientX,y:e.clientY};placeCursor();if(Diag.on&&e.pointerType==='pen')Diag.sample(e,0)}return}
   if(info.swallow)return;
@@ -124,6 +124,7 @@ function onMove(e){
   else if(a.tool==='transform')xformMove(toDoc(info.x,info.y));
 }
 function onUp(e){
+  if(Rec.on)Rec.event(e,'u');
   const info=P.ptr.get(e.pointerId);if(!info)return;
   P.ptr.delete(e.pointerId);clearTimeout(info.hold);
   if(info.type==='pen'){P.penDown=[...P.ptr.values()].some(p=>p.type==='pen');P.penT=nowMs()}

@@ -50,6 +50,7 @@ function frame(t){
   if(V.uiDirty){V.uiDirty=false;drawUi()}
   flushFree();
   if(Diag.on)Diag.tick(t);
+  if(Rec.on)Rec.frame(t);
 }
 
 /* Guías de construcción y eje de simetría (solo se redibujan al cambiar la vista o las guías) */

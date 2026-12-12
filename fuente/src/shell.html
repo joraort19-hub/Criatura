@@ -57,6 +57,7 @@
   <header class="g-top">
     <div class="mark"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 20C8 12 6 5 9 3c5 2 9 9 11 15z" fill="#7ad9c4" stroke="#1c1921" stroke-width="2.4" stroke-linejoin="round"/><path d="M34 20c6-8 8-15 5-17-5 2-9 9-11 15z" fill="#7ad9c4" stroke="#1c1921" stroke-width="2.4" stroke-linejoin="round"/><path d="M24 15c11 0 17 8 17 17s-7 13-17 13S7 41 7 32s6-17 17-17z" fill="#7ad9c4" stroke="#1c1921" stroke-width="2.4"/><ellipse cx="18" cy="30" rx="4" ry="5" fill="#fff" stroke="#1c1921" stroke-width="1.6"/><ellipse cx="30" cy="30" rx="4" ry="5" fill="#fff" stroke="#1c1921" stroke-width="1.6"/><ellipse cx="18.8" cy="31.2" rx="2.4" ry="3.2" fill="#1c1921"/><ellipse cx="29.2" cy="31.2" rx="2.4" ry="3.2" fill="#1c1921"/><circle cx="17.6" cy="29.4" r="1" fill="#fff"/><circle cx="28.2" cy="29.4" r="1" fill="#fff"/></svg>Criatura</div>
     <div class="sp"></div>
+    <button class="btn ghost" id="g-safe" type="button"><i data-ic="save"></i>Respaldo y espacio</button>
     <button class="btn ghost" id="g-import" type="button"><i data-ic="upload"></i>Importar proyecto</button>
   </header>
   <div class="g-hero">
@@ -101,6 +102,7 @@
       <path d="M40 200l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#ffd166"/>
     </svg>
   </div>
+  <div id="g-note" hidden></div>
   <div class="g-head"><h2>Tus personajes</h2><span id="g-count"></span></div>
   <div id="g-grid"></div>
 </section>
@@ -362,28 +364,42 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .menu .seg{display:flex}
 .menu hr{border:0;border-top:1px solid var(--line);margin:6px 4px}
 </style>
-  <div class="pop" id="pop-menu" hidden style="right:calc(100px + var(--sr));top:calc(62px + var(--st));width:310px">
+  <div class="pop" id="pop-menu" hidden style="right:calc(100px + var(--sr));top:calc(62px + var(--st));width:330px">
     <h3>Proyecto</h3>
     <div class="body menu">
       <button type="button" data-act="png"><i data-ic="image"></i>Exportar imagen PNG</button>
       <button type="button" data-act="pngt"><i data-ic="image"></i>Exportar PNG sin papel</button>
+      <button type="button" data-act="export"><i data-ic="layers"></i>Exportar con capas y opciones</button>
       <button type="button" data-act="backup"><i data-ic="save"></i>Guardar copia del proyecto</button>
       <hr>
       <button type="button" data-act="ref"><i data-ic="upload"></i>Importar imagen de referencia</button>
+      <button type="button" data-act="refwin"><i data-ic="image"></i>Referencia flotante</button>
       <button type="button" data-act="flip"><i data-ic="fliph"></i>Ver lienzo en espejo</button>
+      <button type="button" data-act="gray"><i data-ic="eye"></i>Ver en grises (valores)</button>
+      <button type="button" data-act="hist"><i data-ic="undo"></i>Historial de pasos</button>
+      <button type="button" data-act="vars"><i data-ic="wand"></i>Variantes de color</button>
       <hr>
       <div class="lab">Apple Pencil</div>
       <div class="row"><span>Dibujar solo con el Pencil</span></div>
       <div class="seg" id="m-pen" style="width:100%"><button type="button" data-v="auto" style="flex:1">Automático</button><button type="button" data-v="on" style="flex:1">Siempre</button><button type="button" data-v="off" style="flex:1">Nunca</button></div>
       <div class="row" style="margin-top:6px"><span>Curva de presión</span></div>
       <div class="seg" id="m-curve" style="width:100%"><button type="button" data-v="0.65" style="flex:1">Suave</button><button type="button" data-v="1" style="flex:1">Normal</button><button type="button" data-v="1.6" style="flex:1">Firme</button></div>
+      <button type="button" data-act="cal"><i data-ic="target"></i>Calibrar la presión con tu mano</button>
       <div class="slider" style="margin-top:6px"><span>Fuerza mínima</span><input type="range" id="m-minp" min="0" max="30"><output id="m-minp-o"></output></div>
       <div class="row"><span>Predicción del trazo (la tinta llega a la punta)</span><button class="tog" id="m-predict" type="button" aria-label="Predicción del trazo"></button></div>
       <div class="row"><span>Ignorar la mano apoyada</span><button class="tog" id="m-palm" type="button" aria-label="Ignorar la mano apoyada"></button></div>
+      <div class="row"><span id="m-plearn-l">Aprender dónde apoyas la mano</span><button class="tog" id="m-plearn" type="button" aria-label="Aprender dónde apoyas la mano"></button></div>
+      <div class="row"><span>Calidad adaptativa si baja la fluidez</span><button class="tog" id="m-adapt" type="button" aria-label="Calidad adaptativa"></button></div>
       <div class="row"><span>Cuentagotas al mantener un dedo</span><button class="tog" id="m-fpick" type="button" aria-label="Cuentagotas al mantener un dedo"></button></div>
       <div class="row"><span>Mostrar contorno del pincel</span><button class="tog" id="m-cursor" type="button" aria-label="Mostrar contorno del pincel"></button></div>
       <div class="row"><span>Diagnóstico del lápiz</span><button class="tog" id="m-diag" type="button" aria-label="Diagnóstico del lápiz"></button></div>
-      <p class="ver" id="m-ver">Criatura Studio · versión 2.0</p>
+      <button type="button" data-act="rec"><i data-ic="target"></i>Grabar 10 segundos del lápiz</button>
+      <hr>
+      <div class="lab">Más ajustes</div>
+      <button type="button" data-act="ctl"><i data-ic="move"></i>Controles, gestos y atajos</button>
+      <button type="button" data-act="safe"><i data-ic="save"></i>Respaldo y espacio</button>
+      <button type="button" data-act="maint"><i data-ic="check"></i>Autoprueba y mantenimiento</button>
+      <p class="ver" id="m-ver">Criatura Studio · versión 3.0</p>
     </div>
   </div>
 
@@ -445,11 +461,14 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 body.sheet #toast{bottom:auto;top:calc(122px + var(--st))}
 #boot{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);color:var(--mute);font:600 16px var(--ui);z-index:40}
 </style>
+<div id="upd" hidden></div>
 <div id="modal" hidden></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="boot">Abriendo Criatura…</div>
 <input type="file" id="f-img" accept="image/*" hidden>
 <input type="file" id="f-proj" accept=".json,.criatura,application/json" hidden>
+<input type="file" id="f-resp" hidden>
+<input type="file" id="f-refw" accept="image/*" hidden>
 
 <script>
 /*SCRIPT*/

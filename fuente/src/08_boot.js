@@ -6,7 +6,7 @@ function onResize(){
   syncSliders();
 }
 async function boot(){
-  if(/[?&]prueba\b/.test(location.search))window.__c={get doc(){return doc},S,P,Hist,V,W,FC,Float,Store,Enc,Diag,Magic,Layers,Lasso,Stroke,BRUSHES,PARTS,GUIDES,MAGIC_PRESETS,composeRect,fullRecompose,markDirty,strokeBegin,strokeMove,strokeEnd,strokeFlush,strokeAbort,strokeCatchUp,quickShape,fitEllipse,arcFit,resampleLen,doFill,contentBox,setTool,setColor,placePart,stampGuides,fitView,fitScale,toDoc,toScr,flatten,openProject,showGallery,enterStudio,makeDoc,Pop,renderLayers,renderGuides,renderMenu,DB,bstate,lassoEnd,xformDown,xformMove,xformUp,metaOp,snapMeta,toneSet,colorMatrix,pickAt,growBounds,openMagic,closeMagic,magicValues,projectBackup,importProject,packBlob,unpackBlob,drawStored,saveFile,drawGuides,drawUi,placeCursor,newLayer,refLayer,activeLayer,toggleSym};
+  if(/[?&]prueba\b/.test(location.search))window.__c={get doc(){return doc},S,P,Hist,V,W,FC,Float,Store,Enc,Diag,Magic,Layers,Lasso,Stroke,BRUSHES,PARTS,GUIDES,MAGIC_PRESETS,composeRect,fullRecompose,markDirty,strokeBegin,strokeMove,strokeEnd,strokeFlush,strokeAbort,strokeCatchUp,quickShape,fitEllipse,arcFit,resampleLen,doFill,contentBox,setTool,setColor,placePart,stampGuides,fitView,fitScale,toDoc,toScr,flatten,openProject,showGallery,enterStudio,makeDoc,Pop,renderLayers,renderGuides,renderMenu,DB,bstate,lassoEnd,xformDown,xformMove,xformUp,metaOp,snapMeta,toneSet,colorMatrix,pickAt,growBounds,openMagic,closeMagic,magicValues,Journal,Safe,Snaps,Rec,ErrLog,Upd,SelfTest,galleryBackup,galleryRestore,restoreFromFile,spaceReport,openSafe,projectBackup,importProject,packBlob,unpackBlob,drawStored,saveFile,drawGuides,drawUi,placeCursor,newLayer,refLayer,activeLayer,toggleSym};
   fillIcons();
   viewInit();Enc.init();
   bindInput();bindUI();viewResize();
@@ -21,7 +21,10 @@ async function boot(){
     enterStudio();
     if(!lsGet('coach',false))$('#coach').hidden=false;
     Store.schedule();
-  }else{$('#gallery').hidden=false;renderGallery()}
+    lsSet('seenVer',APP_VER);
+  }else{$('#gallery').hidden=false;renderGallery();Upd.news(false);Safe.persist()}
+  Upd.check(false);
+  addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-Upd.lastCheck>30*60000)Upd.check(false)});
 }
 if('serviceWorker' in navigator&&document.querySelector('link[rel=manifest]'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 boot().catch(e=>{console.error(e);const b=$('#boot');if(b)b.textContent='No se pudo iniciar Criatura: '+(e&&e.message||e)});

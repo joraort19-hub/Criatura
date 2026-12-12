@@ -281,6 +281,7 @@ function bindMenu(){
     else if(a==='backup'){toast('Preparando copia…',1200);const blob=await projectBackup();const ok=await saveFile(blob,safeName(doc.name)+'.criatura.json');if(ok)toast('Copia del proyecto lista')}
     else if(a==='ref')$('#f-img').click();
     else if(a==='flip'){V.mirror=!V.mirror;fitView();toast(V.mirror?'Vista en espejo: revisa proporciones. El dibujo no cambia.':'Vista normal',2400)}
+    else if(MENU_ACT[a])MENU_ACT[a]();
   });
 }
 async function projectBackup(){
@@ -300,7 +301,7 @@ async function importProject(file){
     allocWork();
     for(const l of j.layers.slice(0,14)){const L=newLayer(String(l.name||'Capa').slice(0,40),{visible:l.visible!==false,opacity:clamp(+l.opacity||1,0,1),blend:BLENDS.some(b=>b[0]===l.blend)?l.blend:'source-over',clip:!!l.clip,lockAlpha:!!l.lockAlpha,ref:!!l.ref});const q=l.rgba;if(q&&typeof q.data==='string'&&q.data.startsWith('data:')&&q.w>0&&q.h>0&&q.x>=0&&q.y>=0&&q.x+q.w<=doc.w&&q.y+q.h<=doc.h){if(await drawStored({kind:'rgba',w:q.w,h:q.h,buf:await(await dataURLToBlob(q.data)).arrayBuffer()},L.ctx,q.x,q.y))L.bounds={x:q.x,y:q.y,w:q.w,h:q.h}}else if(typeof l.png==='string'&&l.png.startsWith('data:image/')){await blobToCanvasDraw(await dataURLToBlob(l.png),L.ctx);L.bounds={x:0,y:0,w:doc.w,h:doc.h}}doc.layers.push(L)}
     if(!doc.layers.length)throw new Error('vacío');
-    doc.active=clamp(j.active|0,0,doc.layers.length-1);Hist.reset();enterStudio();Store.saveNow();toast('Proyecto importado');
+    doc.active=clamp(j.active|0,0,doc.layers.length-1);Journal.reset();Hist.reset();enterStudio();Store.saveNow();toast('Proyecto importado');
   }catch(e){console.warn(e);toast('No se pudo importar: el archivo no es una copia de Criatura válida',3600)}
 }
 async function importRefImage(file){
@@ -391,32 +392,51 @@ const Enc={
 const Store={
   ok:true,t:0,busy:false,again:false,
   delay(){return Enc.ok===false?4000:1800},
-  schedule(){if(!this.ok)return;clearTimeout(this.t);setSave('Sin guardar');this.t=setTimeout(()=>this.save(),this.delay())},
+  schedule(){if(!this.ok)return;clearTimeout(this.t);setSave('Sin guardar');this.t=setTimeout(()=>this.tick(),Journal.canZone()?450:this.delay())},
+  /* Primero lo rápido: guardar solo las zonas que cambiaron. El guardado completo llega al acumularse zonas, al cambiar capas o tras un rato sin dibujar */
+  async tick(){
+    if(!doc||!this.ok)return;
+    if(Stroke.live||Magic.on||P.act||Float.cur){this.schedule();return}
+    if(Journal.canZone()){
+      const d=doc;
+      if(await Journal.flush()&&d===doc){
+        if(Journal.pend.size){this.schedule();return} // se dibujó mientras se guardaba: otra pasada rápida
+        setSave('Guardado');clearTimeout(this.lz);this.lz=setTimeout(()=>{if(doc===d&&!this.busy)this.save()},15000);return;
+      }
+    }
+    this.save();
+  },
   /* Guardar ya: si hay un guardado en curso, lo espera y vuelve a guardar (nunca se pierden los últimos cambios) */
-  async saveNow(){clearTimeout(this.t);if(this.busy&&this.cur)await this.cur;clearTimeout(this.t);this.again=false;await this.save(true)},
+  async saveNow(){clearTimeout(this.t);clearTimeout(this.lz);if(this.busy&&this.cur)await this.cur;clearTimeout(this.t);this.again=false;await this.save(true)},
   save(force){
     if(!doc||!this.ok)return Promise.resolve();
     if(this.busy){this.again=true;return this.cur}
     return this.cur=this._save(force);
   },
   async _save(force){
-    if(!force&&(Stroke.live||Magic.on||P.act)){this.schedule();return}
-    this.busy=true;setSave('Guardando…');const d=doc;
+    if(!force&&(Stroke.live||Magic.on||P.act||Float.cur)){this.schedule();return}
+    this.busy=true;setSave('Guardando…');const d=doc;clearTimeout(this.lz);
     try{
+      if(Journal.busy)await Journal.busy;
+      /* Todo lo anotado hasta aquí queda dentro de este guardado completo */
+      const jseq=Journal.seq;Journal.pend.clear();Journal.count=0;Journal.bytes=0;Journal.needFull=false;
       const layers=[];
       for(const L of d.layers){
         if(!force&&Enc.ok===false&&(P.act||Stroke.live)){this.busy=false;this.schedule();return} // sin segundo plano: nunca codificar mientras dibujas
         /* Solo se guarda la zona con contenido (las capas vacías no ocupan nada): guardar y abrir es más rápido */
         if(L.saved!==L.ver){const v=L.ver,B=L.bounds?{...L.bounds}:null;if(!B){L.box=null;L.pack=null}else{L.pack=await Enc.raw(L.canvas,B);L.box=B}L.saved=v}
-        layers.push({id:L.id,name:L.name,visible:L.visible,opacity:L.opacity,blend:L.blend,clip:L.clip,lockAlpha:L.lockAlpha,ref:L.ref,blob:L.pack||null,box:L.box||null});
+        layers.push({id:L.id,name:L.name,visible:L.visible,opacity:L.opacity,blend:L.blend,clip:L.clip,lockAlpha:L.lockAlpha,ref:L.ref,locked:!!L.locked,blob:L.pack||null,box:L.box||null});
       }
       const k=360/Math.max(d.w,d.h),tw=Math.round(d.w*k),th=Math.round(d.h*k);
       const thumb=d===doc?await Enc.encode(W.comp,{type:'image/jpeg',q:.86,tw,th,bg:d.paperVisible?d.paper:'#f2f0f4'}):null;
       await DB.put('data',{id:d.id,layers});
+      try{await DB.delRange('journal',jkey(d.id,0),jkey(d.id,jseq))}catch(e){console.warn(e)}
+      d.base=true;
       const meta={id:d.id,name:d.name,w:d.w,h:d.h,paper:d.paper,paperVisible:d.paperVisible,guide:d.guide,active:d.active,created:d.created,updated:d.updated};
       if(thumb)meta.thumb=await packBlob(thumb);else{const old=await DB.get('meta',d.id);if(old&&old.thumb)meta.thumb=old.thumb}
       await DB.put('meta',meta);
       if(d===doc)setSave('Guardado');
+      if(Safe.persisted===null&&!this.asked){this.asked=true;Safe.persist()}
     }catch(e){console.warn(e);this.ok=false;setSave('Sin guardado automático');toast('Este navegador no permite guardar aquí. Usa «Guardar copia del proyecto».',4200)}
     this.busy=false;if(this.again){this.again=false;this.schedule()}
   }
@@ -446,7 +466,7 @@ async function renderGallery(){
   const seq=++gallerySeq;let metas=[];try{metas=await DB.all('meta')}catch(e){Store.ok=false}
   if(seq!==gallerySeq)return; // una lectura más reciente ya está en camino: no pintar datos viejos
   metas.sort((a,b)=>b.updated-a.updated);
-  thumbURLs.forEach(u=>URL.revokeObjectURL(u));thumbURLs=[];
+  thumbURLs.forEach(u=>URL.revokeObjectURL(u));thumbURLs=[];renderGalleryNote();
   $('#g-count').textContent=metas.length?(metas.length===1?'1 personaje':metas.length+' personajes'):'';
   const g=$('#g-grid');
   g.innerHTML=`<button class="card new" type="button" id="g-new2"><span class="plus">${ic('plus')}</span>Nuevo personaje</button>`+metas.map(m=>{const tb=unpackBlob(m.thumb),u=tb?URL.createObjectURL(tb):'';if(u)thumbURLs.push(u);return`<div class="card" data-id="${esc(m.id)}" role="button" tabindex="0"><div class="th">${u?`<img src="${u}" alt="">`:''}</div><div class="nm">${esc(m.name)}</div><div class="dt">${esc(fmtDate(m.updated))}</div><button class="more" type="button" data-more="${esc(m.id)}" aria-label="Opciones de ${esc(m.name)}">${ic('more')}</button></div>`}).join('')+(Store.ok?'':`<p class="hint" style="grid-column:1/-1">Este navegador no permite guardar personajes. Exporta una copia del proyecto desde el estudio para conservarlos.</p>`);
@@ -454,6 +474,7 @@ async function renderGallery(){
 function bindGallery(){
   $('#g-new').onclick=()=>newProjectDialog();
   $('#g-import').onclick=()=>$('#f-proj').click();
+  $('#g-safe').onclick=openSafe;
   $('#g-grid').addEventListener('click',async e=>{
     if(e.target.closest('#g-new2')){newProjectDialog();return}
     const mb=e.target.closest('[data-more]');
@@ -464,14 +485,15 @@ function bindGallery(){
 async function cardMenu(id){
   const m=await DB.get('meta',id);if(!m)return;
   const modal=$('#modal');
-  modal.innerHTML=`<div class="dlg"><h2></h2><div class="menu" style="margin-top:8px"><button type="button" data-a="ren">${ic('pencil')}Cambiar nombre</button><button type="button" data-a="dup">${ic('copy')}Duplicar</button><button type="button" data-a="del" style="color:var(--danger)">${ic('trash')}Eliminar</button></div><div class="foot"><button class="btn ghost" type="button" data-a="x">Cerrar</button></div></div>`;
+  modal.innerHTML=`<div class="dlg"><h2></h2><div class="menu" style="margin-top:8px"><button type="button" data-a="ren">${ic('pencil')}Cambiar nombre</button><button type="button" data-a="dup">${ic('copy')}Duplicar</button><button type="button" data-a="ver">${ic('reset')}Versiones anteriores</button><button type="button" data-a="del" style="color:var(--danger)">${ic('trash')}Eliminar</button></div><div class="foot"><button class="btn ghost" type="button" data-a="x">Cerrar</button></div></div>`;
   $('h2',modal).textContent=m.name;modal.hidden=false;
   modal.onpointerdown=e=>{if(e.target===modal){modal.hidden=true}};
   modal.onclick=async e=>{
     const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;modal.hidden=true;
     if(a==='ren'){const v=await dialog({title:'Cambiar nombre',input:m.name,ok:'Guardar'});if(v){m.name=v.slice(0,60);await DB.put('meta',m);renderGallery()}}
-    else if(a==='dup'){const d=await DB.get('data',id);const nid=uid();await DB.put('data',{...d,id:nid});await DB.put('meta',{...m,id:nid,name:m.name+' copia',updated:Date.now(),created:Date.now()});renderGallery()}
-    else if(a==='del'){const ok=await dialog({title:'Eliminar «'+m.name+'»',text:'Este personaje se borrará de este iPad. No se puede deshacer.',ok:'Eliminar',danger:true});if(ok){await DB.del('meta',id);await DB.del('data',id);renderGallery()}}
+    else if(a==='dup'){const d=await DB.get('data',id);const nid=uid();await DB.put('data',{...d,id:nid});for(const j of await DB.range('journal',jkey(id,0),jkey(id,999999999999)))await DB.put('journal',{...j,k:jkey(nid,j.seq),doc:nid});await DB.put('meta',{...m,id:nid,name:m.name+' copia',updated:Date.now(),created:Date.now()});renderGallery()}
+    else if(a==='ver')snapsDialog(id);
+    else if(a==='del'){const ok=await dialog({title:'Eliminar «'+m.name+'»',text:'Este personaje se borrará de este iPad. No se puede deshacer.',ok:'Eliminar',danger:true});if(ok){await DB.del('meta',id);await DB.del('data',id);try{await DB.delRange('journal',jkey(id,0),jkey(id,999999999999));await DB.delRange('snaps',id+'|',id+'|\uffff');await DB.del('kv','var:'+id);await DB.del('kv','ref:'+id)}catch(e){}renderGallery()}}
   };
 }
 async function openProject(id){
@@ -479,9 +501,12 @@ async function openProject(id){
     const m=await DB.get('meta',id),d=await DB.get('data',id);if(!m||!d)throw new Error('falta');
     doc={id:m.id,name:m.name,w:m.w,h:m.h,paper:m.paper,paperVisible:m.paperVisible,guide:m.guide||{tpl:'libre',opacity:.6,visible:false},layers:[],active:0,created:m.created,updated:m.updated};
     allocWork();
-    for(const l of d.layers){const L=newLayer(l.name,{id:l.id,visible:l.visible,opacity:l.opacity,blend:l.blend,clip:l.clip,lockAlpha:l.lockAlpha,ref:l.ref});const b=l.box;if(await drawStored(l.blob,L.ctx,b?b.x:0,b?b.y:0))L.bounds=b?{...b}:{x:0,y:0,w:doc.w,h:doc.h};L.pack=l.blob instanceof Blob?null:l.blob||null;L.box=b||null;L.saved=l.blob instanceof Blob?0:L.ver;doc.layers.push(L)}
+    for(const l of d.layers){const L=newLayer(l.name,{id:l.id,visible:l.visible,opacity:l.opacity,blend:l.blend,clip:l.clip,lockAlpha:l.lockAlpha,ref:l.ref,locked:!!l.locked});const b=l.box;if(await drawStored(l.blob,L.ctx,b?b.x:0,b?b.y:0))L.bounds=b?{...b}:{x:0,y:0,w:doc.w,h:doc.h};L.pack=l.blob instanceof Blob?null:l.blob||null;L.box=b||null;L.saved=l.blob instanceof Blob?0:L.ver;doc.layers.push(L)}
     doc.active=clamp(m.active==null?doc.layers.length-1:m.active,0,doc.layers.length-1);
+    doc.base=true;
+    const rec=await Journal.replay(doc);
     Hist.reset();enterStudio();setSave('Guardado');
+    const d0=doc;(async()=>{try{if(rec&&doc===d0)await Store.saveNow();await Snaps.auto(d0.id)}catch(e){console.warn(e)}})();
   }catch(e){console.warn(e);toast('No se pudo abrir este personaje')}
 }
 function enterStudio(){
@@ -538,8 +563,10 @@ function bindUI(){
   $('#coach-ok').onclick=()=>{$('#coach').hidden=true;lsSet('coach',true)};
   $('#f-img').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)importRefImage(f)};
   $('#f-proj').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)importProject(f)};
+  $('#f-resp').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)restoreFromFile(f)};
   SZ=vslider($('#s-size'),{get:()=>curBrushState().size,set:v=>{curBrushState().size=v},toT:v=>Math.log(v)/LN500,fromT:t=>Math.max(1,Math.round(Math.exp(t*LN500))),fmt:v=>v+' px',dot:()=>clamp(curBrushState().size*V.s,2,40)});
   OP=vslider($('#s-opa'),{get:()=>curBrushState().opacity,set:v=>{curBrushState().opacity=v},toT:v=>v,fromT:t=>Math.max(.01,Math.round(t*100)/100),fmt:v=>Math.round(v*100)+'%'});
-  addEventListener('visibilitychange',()=>{if(document.hidden&&doc&&!$('#studio').hidden)Store.saveNow()});
-  addEventListener('pagehide',()=>{if(doc)Store.saveNow()});
+  const leave=()=>{if(!doc||$('#studio').hidden)return;if(Float.cur)Float.commit();if(Journal.canZone())Journal.flush();Store.saveNow()};
+  addEventListener('visibilitychange',()=>{if(document.hidden)leave()});
+  addEventListener('pagehide',leave);addEventListener('freeze',leave);
 }
